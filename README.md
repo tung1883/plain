@@ -1,6 +1,149 @@
-<h1><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Plain icon" width="40" align="left" /> Plain</h1>
+<h1>
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Plain logo" width="128">
+  <br>Plain
+</h1>
+  <p align="center">
+    A minimal Android phone that still gets work done.
+    <br />
+    Go back in time and turn your smartphone into a brick.
+    <br />
+    <a href="#about">About</a>
+    ·
+    <a href="#download">Download</a>
+    ·
+    <a href="#documentation">Documentation</a>
+    ·
+    <a href="CONTRIBUTING.md">Contributing</a>
+    ·
+    <a href="HACKING.md">Developing</a>
+  </p>
+</p>
 
-Go back in time and turn your smartphones into bricks. Together we will stop doomscrolling
+## About
+
+Plain is a home screen for people who open their phone for one thing and look
+up an hour later. Apps get no icons, the distracting ones make you wait, and
+changing the settings costs a few maths problems. What is left is quick to use:
+one search over everything, and a workstation look with a shell, notes and
+more when you have real work to do.
+
+## Download
+
+There is no packaged app release yet. Build the APK yourself:
+[Developing Plain](HACKING.md).
+
+## Documentation
+
+- The features are described below.
+- [plaind](https://github.com/tung1883/plaind) is the companion program for the developer tools.
+
+## Contributing and Developing
+
+Ideas and bug reports are welcome. Read
+[Contributing to Plain](CONTRIBUTING.md) before you open a pull request, and
+[Developing Plain](HACKING.md) to build it.
+
+## Roadmap and Status
+
+Plain is usable as a daily launcher. The developer tools are the youngest part.
+
+The plan, roughly in order:
+
+|  #  | Step | Status |
+| :-: | --- | :----: |
+| 1 | Plain home screen | ✅ |
+| 2 | Stage workstation look | ✅ |
+| 3 | Gating of distracting apps | ✅ |
+| 4 | Search across apps, notes and files | ✅ |
+| 5 | Predictive typing in the shell | ⚠️ |
+| 6 | Correct shell display | ⚠️ |
+| 7 | A GitHub screen | ❌ |
+| 8 | A Vercel screen | ❌ |
+| 9 | Termux | ❌ |
+| 10 | Clipboard sync with the computer | ❌ |
+| 11 | Scheduled sync | ❌ |
+| 12 | Recorder goes to the next recording | ❌ |
+| 13 | Recorder playback is easy to stop | ❌ |
+| 14 | Chosen plugins work while locked | ❌ |
+| 15 | No jobs run while locked | ⚠️ |
+| 16 | One PIN prompt | ⚠️ |
+| 17 | A dependable job queue | ⚠️ |
+| 18 | Offline map areas | ✅ |
+| 19 | Maps from OpenAndroMaps data | ❌ |
+| 20 | Fewer permissions | ❌ |
+
+### Developer tools
+
+#### Predictive typing in the shell
+
+Echo prediction in the style of mosh is in the code. Try it on slow links.
+
+#### Correct shell display
+
+Fix the printing and formatting errors.
+
+#### A GitHub screen
+
+See and act on repositories from the phone.
+
+#### A Vercel screen
+
+See deployments and their logs from the phone.
+
+#### Termux
+
+Use a Termux environment from Plain.
+
+### Sync
+
+#### Clipboard sync with the computer
+
+Copy on one device, paste on the other.
+
+#### Scheduled sync
+
+Sync at set times without opening the app.
+
+### Recorder
+
+#### Recorder goes to the next recording
+
+Play recordings one after another.
+
+#### Recorder playback is easy to stop
+
+One obvious control that stops it at once.
+
+### Locking
+
+#### Chosen plugins work while locked
+
+Decide for each plugin whether the lock covers it.
+
+#### No jobs run while locked
+
+Known problem: recorder and developer jobs can still run.
+
+#### One PIN prompt
+
+Known problem: some third-party video apps cause repeated prompts.
+
+### Reliability
+
+#### A dependable job queue
+
+Go through the queue logic again.
+
+### Later
+
+#### Maps from OpenAndroMaps data
+
+Offline areas exist today. Add OpenAndroMaps as a source.
+
+#### Fewer permissions
+
+Ask Android for less, and explain what remains.
 
 ## Features
 
@@ -11,100 +154,6 @@ Go back in time and turn your smartphones into bricks. Together we will stop doo
 
 And when you ever want to change the settings, you need to wait and solve some math problems (we all know you ain't doing no math)
 
-## Requirements
+## License
 
-- Android 8.0+
-- JDK 21 (JDK 17 is not supported; `pdfiumandroid` requires JDK 21)
-- Gradle 8.7
-- Android SDK Platform 36
-- Python 3.12
-
-## Setup
-
-### 1. Install JDK 21
-
-Install JDK 21 and make sure `JAVA_HOME` points to its installation directory and that its `bin` directory is on your `PATH`.
-
-Verify the installation:
-
-```bash
-java -version
-```
-
-### 2. Install Gradle 8.7
-
-Install Gradle 8.7 and add its `bin` directory to your `PATH`.
-
-This repository does not include a Gradle wrapper, so use the installed Gradle command.
-
-Verify the installation:
-
-```bash
-gradle --version
-```
-
-### 3. Install the Android SDK
-
-Install the Android SDK command-line tools or use Android Studio's SDK Manager.
-
-Install **Android SDK Platform 36**.
-
-Make sure sdk.dir points to the Android SDK root directory, not the platforms subdirectory.
-
-Create a `local.properties` file in the repository root and set `sdk.dir` to your Android SDK root directory:
-
-```properties
-sdk.dir=/path/to/your/Android/Sdk
-```
-
-On Windows, use forward slashes in the path, for example:
-
-```properties
-sdk.dir=C:/Users/YourName/AppData/Local/Android/Sdk
-```
-
-`local.properties` is machine-specific and should not be committed.
-
-### 4. Install Python 3.12
-
-Install Python 3.12 and make sure it is available on your `PATH`.
-
-Verify the installation:
-
-```bash
-python --version
-```
-
-Chaquopy will try to find Python 3.12 automatically. If it cannot locate the correct installation, set `CHAQUOPY_PYTHON` to the full path of your Python 3.12 executable.
-
-On Windows PowerShell:
-
-```powershell
-$env:CHAQUOPY_PYTHON = "C:\Path\To\Python312\python.exe"
-& $env:CHAQUOPY_PYTHON --version
-```
-
-On macOS/Linux:
-
-```bash
-export CHAQUOPY_PYTHON=/path/to/python3.12
-"$CHAQUOPY_PYTHON" --version
-```
-
-The environment variable only needs to be set when Chaquopy cannot locate Python 3.12 automatically.
-
-## Building
-
-From the repository root, run:
-
-```bash
-gradle assembleDebug
-```
-
-The build automatically fetches the Stockfish binary if it is not already present.
-
-The debug APK is produced at:
-
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+[GPL-3.0](LICENSE)
