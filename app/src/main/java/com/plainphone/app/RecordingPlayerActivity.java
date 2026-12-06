@@ -141,20 +141,9 @@ public class RecordingPlayerActivity extends Activity {
         outer.setOrientation(LinearLayout.VERTICAL);
         outer.setBackgroundColor(Skin.cur().bg);
         LinearLayout headerBar = UiKit.header(this, title);
-        TextView stopBtn = new TextView(this);
-        stopBtn.setText("■");
-        stopBtn.setTextColor(0xFFE84C3D);
-        stopBtn.setTextSize(18);
-        stopBtn.setTypeface(font);
-        stopBtn.setGravity(Gravity.CENTER);
-        stopBtn.setContentDescription("Stop playback");
-        stopBtn.setOnClickListener(v -> {
-            if (svc != null) svc.stop();
-        });
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(
-                UiKit.dp(this, 44), LinearLayout.LayoutParams.MATCH_PARENT);
-        sp.rightMargin = UiKit.dp(this, 8);
-        headerBar.addView(stopBtn, sp);
+        
+        // (دکمه توقف بالای صفحه حذف شد تا به جای آن از دکمه اصلی در مرکز استفاده کنیم)
+        
         outer.addView(headerBar, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         View hair = new View(this);
@@ -179,6 +168,7 @@ public class RecordingPlayerActivity extends Activity {
         mp.topMargin = 4;
         content.addView(meta, mp);
 
+        // Play/Pause button
         playBtn = new TextView(this);
         playBtn.setText("❚❚");
         playBtn.setTextColor(Color.WHITE);
@@ -217,11 +207,33 @@ public class RecordingPlayerActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         content.addView(times, tp);
 
+        // --- دکمه جدید و واضح برای توقف (Stop) ---
+        TextView stopButton = new TextView(this);
+        stopButton.setText("Stop Playback");
+        stopButton.setTextColor(Color.WHITE);
+        stopButton.setTextSize(16);
+        stopButton.setTypeface(font);
+        stopButton.setGravity(Gravity.CENTER);
+        stopButton.setBackgroundColor(0xFFE84C3D); // قرمز
+        stopButton.setPadding(24, 16, 24, 16);
+        
+        LinearLayout.LayoutParams stopParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        stopParams.gravity = Gravity.CENTER_HORIZONTAL;
+        stopParams.topMargin = UiKit.dp(this, 24);
+        
+        stopButton.setOnClickListener(v -> {
+            if (svc != null) {
+                svc.stop(); // متوقف کردن پخش
+                finish();   // بستن صفحه
+            }
+        });
+        content.addView(stopButton, stopParams);
+
         if (Skin.cur().stage) arrangeForStage(outer, content, times);
         setContentView(outer);
     }
 
-    /** Stage: the waveform on glass at the top, the times large, and a round play button under them. */
     private void arrangeForStage(LinearLayout outer, LinearLayout content, LinearLayout times) {
         outer.setFitsSystemWindows(true);
         int gap = UiKit.dp(this, 14);
