@@ -392,8 +392,14 @@ public class RecorderService extends Service {
 
     /** Prev / next track. "Prev" past 3 s into a track restarts it instead. */
     private void skipTrack(int dir) {
+        skipTrack(dir, isPlayingNow());
+    }
+
+    /** Prev / next track, with explicit control over whether the new track auto-starts. */
+    private void skipTrack(int dir, boolean autoStart) {
         if (mode != Mode.PLAYING) return;
         if (playlist == null) loadPlaylist();
+        if (playIndex < 0 || playIndex >= playlist.size()) return;   // guard: current not in queue
         if (dir < 0 && position() > 3000) {
             seekTo(0);
             return;
@@ -408,7 +414,7 @@ public class RecorderService extends Service {
             if (dir < 0) seekTo(0);                         // already first -> restart
             return;
         }
-        switchToIndex(next, isPlayingNow() || vaultPausedByLock);
+        switchToIndex(next, autoStart);
     }
 
     private void switchToIndex(int idx, boolean autoStart) {
@@ -481,14 +487,16 @@ public class RecorderService extends Service {
         vaultPlay = playDocId != null;
         if (playDocId != null) Config.setVaultRecDuration(this, playDocId, dur);
         else Recorder.healDuration(this, playRecId, dur);
-        // Loop the current track rather than auto-advancing the queue — a recording ending
-        // used to jump straight into the next one, which is surprising for voice memos (each
-        // one is its own thing, not a continuous playlist); prev/next stay manual-only.
+        // When a recording ends, auto-advance to the next track in the queue. If we are
+        // already at the last track (or the current track isn't in the queue), stop playback
+        // instead of looping.
         player.setOnCompletionListener(mp -> {
-            mp.seekTo(0);
-            mp.start();
-            updateSessionState();
-            updateNotification();
+            if (mode != Mode.PLAYING) return;
+            int previous = playIndex;
+            skipTrack(+1, true);
+            if (mode == Mode.PLAYING && playIndex == previous) {
+                finishAndStop();   // end of queue — nothing left to play
+            }
         });
         return true;
     }
