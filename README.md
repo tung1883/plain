@@ -63,7 +63,7 @@ The plan, roughly in order:
 | 9 | Termux | ❌ |
 | 10 | Clipboard sync with the computer | ❌ |
 | 11 | Scheduled sync | ❌ |
-| 12 | Recorder goes to the next recording | ❌ |
+| 12 | Recorder goes to the next recording | ✅ |
 | 13 | Recorder playback is easy to stop | ❌ |
 | 14 | Chosen plugins work while locked | ❌ |
 | 15 | No jobs run while locked | ⚠️ |
