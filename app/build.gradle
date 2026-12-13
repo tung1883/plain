@@ -28,10 +28,12 @@ android {
         targetSdk 34
         versionCode 1
         versionName "0.1"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Bundled Stockfish binary (jniLibs/arm64-v8a/libstockfish.so) is arm64 only —
             // don't let the build claim ABIs we haven't compiled a copy for.
-            abiFilters "arm64-v8a"
+            // -Pabi=x86_64 builds for an emulator (instrumented tests); Stockfish won't run there.
+            abiFilters project.findProperty("abi") ?: "arm64-v8a"
         }
     }
 
@@ -89,6 +91,9 @@ dependencies {
     testImplementation("org.json:json:20231013")
     // XmlPullParser implementation for JVM tests of the document extractors (Android has its own).
     testImplementation("net.sf.kxml:kxml2:2.3.0")
+    // Instrumented tests (emulator only: the run uninstalls the app afterwards).
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 
 // Stockfish binary isn't tracked in git (100MB) — fetch it from the GitHub release once,
