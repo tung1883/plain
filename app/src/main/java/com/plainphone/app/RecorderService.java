@@ -392,18 +392,18 @@ public class RecorderService extends Service {
 
     /** Prev / next track. "Prev" past 3 s into a track restarts it instead. */
     private void skipTrack(int dir) {
-        skipTrack(dir, isPlayingNow());
+        skipTrack(dir, isPlayingNow() || vaultPausedByLock);
     }
 
     /** Prev / next track, with explicit control over whether the new track auto-starts. */
     private void skipTrack(int dir, boolean autoStart) {
         if (mode != Mode.PLAYING) return;
         if (playlist == null) loadPlaylist();
-        if (playIndex < 0 || playIndex >= playlist.size()) return;   // guard: current not in queue
         if (dir < 0 && position() > 3000) {
             seekTo(0);
             return;
         }
+        if (playIndex < 0 || playIndex >= playlist.size()) return;   // guard: current not in queue
         int next = playIndex + dir;
         boolean vaultOpen = VaultSession.get().isUnlocked();
         while (next >= 0 && next < playlist.size()
