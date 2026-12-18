@@ -5,11 +5,13 @@ import android.content.pm.PackageManager;
 import android.provider.Settings;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The few system settings Plain writes once {@code WRITE_SECURE_SETTINGS} has been granted with
- * adb (see {@link HowToActivity}): its own accessibility switch, and the colour-correction
+ * adb (see {@link HowToActivity}): its own accessibility switches, and the colour-correction
  * setting used for monochrome.
  */
 final class SecureSettings {
@@ -28,14 +30,29 @@ final class SecureSettings {
 
     // --- accessibility switch ---
 
-    /** Turn Plain's accessibility service off (banking app in front). Returns true if it did. */
+    /**
+     * Turn Plain's accessibility services off (banking app in front), remembering which were on.
+     * Returns true if it turned any off.
+     */
     static boolean suspendAccessibility(Context context) {
         if (!canWrite(context)) return false;
         String list = Settings.Secure.getString(context.getContentResolver(),
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (list == null) return false;
         String pkg = context.getPackageName();
-        String updated = removeComponent(list, pkg, AppMonitorService.class.getName());
-        if (updated.equals(list == null ? "" : list)) return false;
+        Set<String> removed = new HashSet<>();
+        String updated = list;
+        for (String cls : new String[]{AppMonitorService.class.getName(),
+                AutomationService.class.getName()}) {
+            if (!hasComponent(updated, pkg, cls)) continue;
+            updated = removeComponent(updated, pkg, cls);
+            removed.add(cls);
+        }
+        if (removed.isEmpty()) return false;
+        // A flow being recorded or run would be lost with the service.
+        AutomationService.wrapUp();
+        if (Config.isA11ySuspended(context)) removed.addAll(Config.getSuspendedServices(context));
+        Config.setSuspendedServices(context, removed);
         Config.setA11ySuspended(context, true);
         Settings.Secure.putString(context.getContentResolver(),
                 Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, updated);
@@ -43,21 +60,33 @@ final class SecureSettings {
         return true;
     }
 
-    /** Undo {@link #suspendAccessibility}. No-op unless Plain itself switched the service off. */
+    /** Undo {@link #suspendAccessibility}. No-op unless Plain itself switched a service off. */
     static void resumeAccessibility(Context context) {
         if (!Config.isA11ySuspended(context)) return;
         if (canWrite(context)) {
             String list = Settings.Secure.getString(context.getContentResolver(),
                     Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            Set<String> were = Config.getSuspendedServices(context);
+            // Switched off by a version that only knew the one service.
+            if (were.isEmpty()) were.add(AppMonitorService.class.getName());
+            for (String cls : were) list = addComponent(list, context.getPackageName(), cls);
             Settings.Secure.putString(context.getContentResolver(),
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    addComponent(list, context.getPackageName(), AppMonitorService.class.getName()));
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, list);
             Settings.Secure.putInt(context.getContentResolver(),
                     Settings.Secure.ACCESSIBILITY_ENABLED, 1);
         }
+        Config.setSuspendedServices(context, new HashSet<>());
         Config.setA11ySuspended(context, false);
         ForegroundExtras.keepWatching(10_000L);
         ForegroundWatcher.sync(context);
+    }
+
+    static boolean hasComponent(String list, String pkg, String cls) {
+        if (list == null) return false;
+        for (String entry : list.split(":")) {
+            if (isComponent(entry, pkg, cls)) return true;
+        }
+        return false;
     }
 
     /** {@code list} is the colon-separated enabled-services setting; drops our entry, either spelling. */

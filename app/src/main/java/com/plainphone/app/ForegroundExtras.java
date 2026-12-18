@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * Per-app reactions to the foreground app that don't gate anything: greyscale for chosen apps,
- * and switching Plain's own accessibility service off while a banking app is open. Fed by
+ * and switching Plain's own accessibility services off while a banking app is open. Fed by
  * whichever source sees the foreground change (the watcher, or the accessibility service).
  * Both need {@code WRITE_SECURE_SETTINGS}. Main thread only.
  */
@@ -14,6 +14,15 @@ final class ForegroundExtras {
 
     private static final long GATE_PENDING_MILLIS = 60_000L;
     private static final long LAUNCH_PENDING_MILLIS = 8_000L;
+    /** A screen off this long ends a visit to a blocking app, short of one still in front. */
+    private static final long AWAY_MILLIS = 2 * 60_000L;
+
+    /** Until then, what was in front before is not acted on. */
+    private static volatile long seedHeldUntil;
+
+    /** The app last seen in front, and when the screen went off (0: it is on). Not wall time. */
+    private static String frontPackage;
+    private static long screenOffAt;
 
     /**
      * A gate (PIN, wait, time block) is up for a blocking app: its screens are Plain's own, so
@@ -48,7 +57,7 @@ final class ForegroundExtras {
     private ForegroundExtras() {}
 
     static void markGatePending(String packageName, Context context) {
-        if (Config.isNerdMode(context) && Config.getBankingPackages(context).contains(packageName)) {
+        if (Config.getBankingPackages(context).contains(packageName)) {
             gatePendingUntil = System.currentTimeMillis() + GATE_PENDING_MILLIS;
             gateGeneration++;
         }
@@ -63,7 +72,7 @@ final class ForegroundExtras {
      * off now, so it is well and truly off by the time the PIN has been typed.
      */
     static void beforeOpen(Context context, String packageName) {
-        if (Config.isNerdMode(context) && Config.getBankingPackages(context).contains(packageName)) {
+        if (Config.getBankingPackages(context).contains(packageName)) {
             SecureSettings.suspendAccessibility(context);
             gatePendingUntil = System.currentTimeMillis() + GATE_PENDING_MILLIS;
             gateGeneration++;
@@ -71,19 +80,19 @@ final class ForegroundExtras {
     }
 
     /**
-     * Run {@code action} (opening a blocking app) once the accessibility service has really let go.
-     * A banking app that starts while the service is still bound can notice it and close itself.
+     * Run {@code action} (opening a blocking app) once the accessibility services have really let go.
+     * A banking app that starts while one is still bound can notice it and close itself.
      */
     static void afterA11yOff(Context context, Runnable action) {
         android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
-        if (!Config.isA11ySuspended(context) || !AppMonitorService.isBound()) {
+        if (!Config.isA11ySuspended(context) || !serviceBound()) {
             action.run();
             return;
         }
         long deadline = android.os.SystemClock.elapsedRealtime() + 1200L;
         Runnable[] check = new Runnable[1];
         check[0] = () -> {
-            if (!AppMonitorService.isBound()) {
+            if (!serviceBound()) {
                 handler.postDelayed(action, 120L);   // let the system finish tearing it down
             } else if (android.os.SystemClock.elapsedRealtime() >= deadline) {
                 action.run();
@@ -92,6 +101,10 @@ final class ForegroundExtras {
             }
         };
         handler.post(check[0]);
+    }
+
+    private static boolean serviceBound() {
+        return AppMonitorService.isBound() || AutomationService.running() != null;
     }
 
     /** A gate screen closed without opening the app: nothing is holding accessibility off any more. */
@@ -108,11 +121,11 @@ final class ForegroundExtras {
     /** Whether anything here is configured and could act, so the watcher has a reason to run. */
     static boolean needed(Context context) {
         if (!SecureSettings.canWrite(context)) return false;
+        // In either mode: someone has to notice when the blocking app is left.
+        if (Config.isA11ySuspended(context)) return true;
         if (Config.isNerdMode(context)) {
             // The accessibility service reports foreground changes itself. The watcher is only
-            // needed while Plain has switched that service off for a blocking app (to notice
-            // when you leave it), or when the service isn't on at all.
-            if (Config.isA11ySuspended(context)) return true;
+            // needed while that service is reconnecting, or when it isn't on at all.
             if (System.currentTimeMillis() < keepWatchingUntil) return true;
             return !AppMonitorService.isEnabled(context) && tracksMonochromeApps(context);
         }
@@ -162,14 +175,50 @@ final class ForegroundExtras {
             SecureSettings.monochromeOff(context);
         }
 
-        if (Config.isNerdMode(context)) {
-            if (Config.getBankingPackages(context).contains(packageName)) {
-                gatePendingUntil = 0;   // the app is up; leaving it switches accessibility back on
-                SecureSettings.suspendAccessibility(context);
-            } else {
-                SecureSettings.resumeAccessibility(context);
-            }
+        frontPackage = packageName;
+        if (Config.getBankingPackages(context).contains(packageName)) {
+            suspendIfBlocking(context, packageName);
+        } else if (Config.isA11ySuspended(context) && isHome(context, packageName, className)) {
+            // Only Home counts as leaving. A blocking app opens other apps over itself (a browser
+            // tab for a code, the camera, a file picker) and checks again when it is back.
+            SecureSettings.resumeAccessibility(context);
         }
+    }
+
+    private static boolean isHome(Context context, String packageName, String className) {
+        android.content.Intent home = new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_HOME);
+        android.content.pm.ResolveInfo r = context.getPackageManager()
+                .resolveActivity(home, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        if (r == null || r.activityInfo == null || !r.activityInfo.packageName.equals(packageName)) {
+            return false;
+        }
+        // By activity: a launcher's other screens (Samsung's recents) are not Home.
+        return r.activityInfo.name.equals(className)
+                || className != null && className.equals(r.activityInfo.targetActivity);
+    }
+
+    static void screenOff() {
+        screenOffAt = android.os.SystemClock.elapsedRealtime();
+    }
+
+    static void screenOn(Context context) {
+        boolean longAway = screenOffAt != 0
+                && android.os.SystemClock.elapsedRealtime() - screenOffAt >= AWAY_MILLIS;
+        screenOffAt = 0;
+        if (longAway && !Config.getBankingPackages(context).contains(frontPackage)) {
+            SecureSettings.resumeAccessibility(context);
+        }
+    }
+
+    /**
+     * The switch-off alone, for the automation service: it may be the only one on, so it has to
+     * notice a blocking app itself. Switching back on is left to the usual sources.
+     */
+    static void suspendIfBlocking(Context context, String packageName) {
+        if (!Config.getBankingPackages(context).contains(packageName)) return;
+        gatePendingUntil = 0;   // the app is up; leaving it switches accessibility back on
+        SecureSettings.suspendAccessibility(context);
     }
 
     /** Called before Plain itself opens {@code packageName}: switch accessibility off first if it's a banking app. */
@@ -177,7 +226,7 @@ final class ForegroundExtras {
         // The gate is done but the app is not up yet. Plain's own screens closing (Home flashing
         // by) must not switch accessibility back on in that gap, or the app sees it and quits.
         gatePendingUntil = System.currentTimeMillis() + LAUNCH_PENDING_MILLIS;
-        if (Config.isNerdMode(context) && Config.getBankingPackages(context).contains(packageName)) {
+        if (Config.getBankingPackages(context).contains(packageName)) {
             SecureSettings.suspendAccessibility(context);
         }
     }
@@ -187,8 +236,14 @@ final class ForegroundExtras {
      * may have missed the moment it opened (the accessibility service right after being switched
      * back on, the watcher on start). Extras only — nothing gets gated for an app already open.
      */
+    /** Accessibility was switched on by hand: only what opens from now on may switch it off. */
+    static void holdSeeding() {
+        seedHeldUntil = System.currentTimeMillis() + 10_000L;
+    }
+
     @SuppressWarnings("deprecation")
     static void seedFromRecent(Context context) {
+        if (System.currentTimeMillis() < seedHeldUntil) return;
         if (!AllAppsUsage.hasUsageAccess(context)) return;
         android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager)
                 context.getSystemService(Context.USAGE_STATS_SERVICE);
