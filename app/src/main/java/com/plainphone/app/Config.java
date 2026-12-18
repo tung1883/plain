@@ -1661,13 +1661,23 @@ class Config {
         prefs(context).edit().putString("monochrome_mode", mode).apply();
     }
 
-    /** True while Plain has switched its own accessibility service off for a banking app. */
+    /** True while Plain has switched its own accessibility services off for a banking app. */
     static boolean isA11ySuspended(Context context) {
         return prefs(context).getBoolean("a11y_suspended", false);
     }
 
     static void setA11ySuspended(Context context, boolean suspended) {
         prefs(context).edit().putBoolean("a11y_suspended", suspended).apply();
+    }
+
+    /** Class names of the services that were on when Plain switched them off. */
+    static Set<String> getSuspendedServices(Context context) {
+        Set<String> stored = prefs(context).getStringSet("a11y_suspended_services", null);
+        return stored != null ? new HashSet<>(stored) : new HashSet<>();
+    }
+
+    static void setSuspendedServices(Context context, Set<String> services) {
+        prefs(context).edit().putStringSet("a11y_suspended_services", services).apply();
     }
 
     /** "enabled,type" of the system colour correction from before monochrome was applied; null when idle. */

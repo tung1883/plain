@@ -79,7 +79,8 @@ public class AutomationService extends AccessibilityService {
 
     /**
      * Asks for screen events only while recording or running. Left on, every change in every
-     * app would be reported to Plain, on the same thread that serves its keyboard.
+     * app would be reported to Plain, on the same thread that serves its keyboard. Window
+     * changes are always asked for, to switch off when a blocking app opens; they are rare.
      */
     private void listen(boolean on) {
         AccessibilityServiceInfo info = getServiceInfo();
@@ -92,7 +93,8 @@ public class AutomationService extends AccessibilityService {
                 | AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED
                 | AccessibilityEvent.TYPE_VIEW_SCROLLED
                 | AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                | AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED : 0;
+                | AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                : AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         info.flags = on ? info.flags | detail : info.flags & ~detail;
         setServiceInfo(info);
     }
@@ -183,10 +185,33 @@ public class AutomationService extends AccessibilityService {
                 .putExtra(AutoScriptActivity.EXTRA_ID, done.script.id));
     }
 
+    /**
+     * The service is about to be switched off for a blocking app: keep what was recorded and end
+     * what is running. Opens nothing, so the blocking app stays in front.
+     */
+    static void wrapUp() {
+        AutomationService service = instance;
+        if (service == null) return;
+        if (service.player != null) service.finish("Stopped: a blocking app opened");
+        AutoRecorder done = service.recorder;
+        if (done == null) return;
+        service.recorder = null;
+        service.listen(false);
+        service.removeCatcher();
+        service.removeBar();
+        if (done.script.steps.isEmpty()) return;
+        AutoStore.save(service, done.script);
+        Toast.makeText(service, "Recording saved: a blocking app opened", Toast.LENGTH_LONG).show();
+    }
+
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        if (recorder == null || event.getPackageName() == null) return;
+        if (event.getPackageName() == null) return;
         String app = event.getPackageName().toString();
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            ForegroundExtras.suspendIfBlocking(this, app);
+        }
+        if (recorder == null) return;
         if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (homeScreens.contains(app + "/" + event.getClassName())) recorder.wentHome();
             else if (!isKeyboard(app)) recorder.changedScreen(event.getEventTime());

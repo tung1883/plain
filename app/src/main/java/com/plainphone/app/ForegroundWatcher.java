@@ -27,6 +27,8 @@ public class ForegroundWatcher extends Service {
 
     // Importance can't be lowered on an existing channel, so the quiet one has its own id.
     private static final String CHANNEL_ID = "foreground_watcher_quiet";
+    /** Shown in the status bar, for as long as Plain holds accessibility off. */
+    private static final String OFF_CHANNEL_ID = "accessibility_off";
     private static final String OLD_CHANNEL_ID = "foreground_watcher";
     private static final int NOTIF_ID = 0x4657; // 'FW'
     private static final long POLL_MILLIS = 400L;
@@ -75,10 +77,14 @@ public class ForegroundWatcher extends Service {
         return !Config.getTimeBlocks(context).isEmpty();
     }
 
-    /** After a reboot or update no banking app is open, so undo any switch-off left behind. */
+    /**
+     * After a reboot or update no banking app is open, so undo any switch-off left behind. Also
+     * what a tap on the "Accessibility is off" notification sends.
+     */
     public static class Receiver extends BroadcastReceiver {
         @Override
         public void onReceive(Context context, Intent intent) {
+            ForegroundExtras.holdSeeding();   // or the last app on record switches it off again
             SecureSettings.resumeAccessibility(context);
             sync(context);
         }
@@ -95,8 +101,10 @@ public class ForegroundWatcher extends Service {
             @Override
             public void onReceive(Context c, Intent i) {
                 if (Intent.ACTION_SCREEN_ON.equals(i.getAction())) {
+                    ForegroundExtras.screenOn(ForegroundWatcher.this);
                     startPolling();
                 } else {
+                    ForegroundExtras.screenOff();
                     stopPolling();
                 }
             }
@@ -177,10 +185,35 @@ public class ForegroundWatcher extends Service {
         }
     }
 
+    private Notification buildOffNotification(NotificationManager manager) {
+        if (manager.getNotificationChannel(OFF_CHANNEL_ID) == null) {
+            // LOW: silent, but with a status-bar icon.
+            NotificationChannel channel = new NotificationChannel(OFF_CHANNEL_ID, "Accessibility off",
+                    NotificationManager.IMPORTANCE_LOW);
+            channel.setShowBadge(false);
+            manager.createNotificationChannel(channel);
+        }
+        PendingIntent turnOn = PendingIntent.getBroadcast(this, 0, new Intent(this, Receiver.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder builder = new Notification.Builder(this, OFF_CHANNEL_ID)
+                .setContentTitle("Accessibility is off")
+                .setContentText("Tap to turn it on")
+                .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+                .setOngoing(true)
+                .setShowWhen(false)
+                .setContentIntent(turnOn);
+        // Otherwise Android 12+ may hold it back for ten seconds.
+        if (Build.VERSION.SDK_INT >= 31) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
+        return builder.build();
+    }
+
     private Notification buildNotification() {
         boolean nerd = Config.isNerdMode(this);
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.deleteNotificationChannel(OLD_CHANNEL_ID);
+        if (Config.isA11ySuspended(this)) return buildOffNotification(manager);
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             // MIN: no status-bar icon, no sound, tucked at the bottom of the shade. Android
             // insists a foreground service has a notification; this is the quietest it gets.
@@ -194,9 +227,8 @@ public class ForegroundWatcher extends Service {
                 new Intent(this, AppAccessActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle(nerd ? "Plain is waiting for you to leave a blocking app"
-                        : "Plain is watching app opens")
-                .setContentText(nerd ? "Then it switches accessibility back on"
+                .setContentTitle("Plain is watching app opens")
+                .setContentText(nerd ? "Needed for per-app extras"
                         : "Needed for wait screens, PINs and time blocks")
                 .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
                 .setOngoing(true)
