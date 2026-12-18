@@ -490,13 +490,21 @@ public class AutomationService extends AccessibilityService {
         Toast.makeText(this, done, Toast.LENGTH_LONG).show();
     }
 
-    /** Takes back the pass into locked apps. */
-    private void lock(boolean leave) {
+    /**
+     * Takes back the pass into locked apps. A run cut short goes Home from one of them; after a
+     * finished run the app in front stays open until it is left, without asking for the PIN.
+     */
+    private void lock(boolean cutShort) {
         Set<String> were = AutoPass.close();
         for (String app : were) Config.clearAppUnlock(this, app);
-        AccessibilityNodeInfo root = leave && !were.isEmpty() ? getRootInActiveWindow() : null;
-        if (root != null && were.contains(text(root.getPackageName()))) {
+        AccessibilityNodeInfo root = were.isEmpty() ? null : getRootInActiveWindow();
+        String front = root == null ? "" : text(root.getPackageName());
+        if (!were.contains(front)) return;
+        if (cutShort) {
             performGlobalAction(GLOBAL_ACTION_HOME);
+        } else {
+            Config.markAppUnlocked(this, front);
+            GateEngine.skipGateFor(front);
         }
     }
 
