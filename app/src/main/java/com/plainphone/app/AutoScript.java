@@ -27,6 +27,8 @@ final class AutoScript {
         WAIT,
         /** Stop unless something showing exactly this text is on screen. */
         CHECK,
+        /** Stop unless one particular element, {@link Step#target}, shows this text. */
+        CHECK_AT,
         /** Run the steps up to ELSE or END only if this text is (or is not) on screen. */
         IF_SEEN, IF_MISSING,
         /** The other half of an IF. */
@@ -99,6 +101,8 @@ final class AutoScript {
     String each = "";
     /** The word that runs this flow from search; empty for none. */
     String command = "";
+    /** With rows: a row that fails is noted and the next one started, rather than ending the run. */
+    boolean skipFailed;
 
     /** Key of the text holding the rows, in the values a run is started with. */
     static final String ROWS = "\n";
@@ -168,12 +172,16 @@ final class AutoScript {
         int changed = 0;
         String input = "{" + name + "}";
         for (Step s : steps) {
-            if ((s.kind == Kind.TYPE || s.kind == Kind.CHECK) && s.value.equals(recorded)) {
+            if ((s.kind == Kind.TYPE || s.kind == Kind.CHECK || s.kind == Kind.CHECK_AT)
+                    && s.value.equals(recorded)) {
                 s.value = input;
                 changed++;
             }
             // Only a name that is the text, whole: part of a longer label is something else.
-            if (s.target.label.trim().equalsIgnoreCase(recorded.trim())) {
+            // For a check the target only says where to look.
+            if (s.kind == Kind.CHECK_AT) continue;
+            if (AutoMatcher.title(s.target.label).equalsIgnoreCase(recorded.trim())
+                    || s.target.label.trim().equalsIgnoreCase(recorded.trim())) {
                 s.target.label = input;
                 changed++;
             }
@@ -184,6 +192,10 @@ final class AutoScript {
                     && s.target.desc.toLowerCase().contains(recorded.trim().toLowerCase())) {
                 // "Name, online": a description of the one recorded, no use for anyone else.
                 s.target.desc = "";
+            } else if (AutoMatcher.title(s.target.desc).equalsIgnoreCase(recorded.trim())) {
+                // Named only by such a description: what is asked for is its first part.
+                s.target.desc = input;
+                changed++;
             }
         }
         return changed;
@@ -345,6 +357,7 @@ final class AutoScript {
                     .put("x", t.x).put("y", t.y));
         }
         return new JSONObject().put("id", id).put("name", name).put("each", each).put("command", command)
+                .put("skipFailed", skipFailed)
                 .put("steps", list);
     }
 
@@ -352,6 +365,7 @@ final class AutoScript {
         AutoScript script = new AutoScript(o.getString("id"), o.optString("name"));
         script.each = o.optString("each");
         script.command = o.optString("command");
+        script.skipFailed = o.optBoolean("skipFailed");
         JSONArray list = o.optJSONArray("steps");
         for (int i = 0; list != null && i < list.length(); i++) {
             JSONObject j = list.getJSONObject(i);
