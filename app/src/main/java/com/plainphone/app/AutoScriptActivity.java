@@ -25,6 +25,8 @@ public class AutoScriptActivity extends Activity {
     static final String EXTRA_ARGS = "args";
     static final String EXTRA_RUN = "autorun";
     private boolean argsApplied;
+    /** How the last run went, when rows were skipped; shown once. */
+    static String report;
     private static final int ASK_PIN = 1;
 
     private AutoScript script;
@@ -65,6 +67,11 @@ public class AutoScriptActivity extends Activity {
             AutoScript fresh = AutoStore.find(this, script.id);
             if (fresh != null) script = fresh;
             render();
+            takePicked();
+            if (report != null) {
+                VaultUi.confirm(this, "Run finished", report, "OK", () -> {}, "Close", null);
+                report = null;
+            }
             if (!argsApplied) {
                 argsApplied = true;
                 applyArgs();
@@ -90,6 +97,52 @@ public class AutoScriptActivity extends Activity {
             }
         }
         if (go) page.column.post(this::run);
+    }
+
+    /** Opens {@code app} with a bar over it for tapping what is wanted. */
+    private void startPicking(AutoPicker.Request request, String app) {
+        keepTyped();
+        AutomationService service = AutomationService.running();
+        if (service == null) {
+            Toast.makeText(this, "Turn automation on first", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (service.busy()) return;
+        Intent open = app.isEmpty() ? null : getPackageManager().getLaunchIntentForPackage(app);
+        moveTaskToBack(true);
+        service.pick(request);
+        if (open != null) startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** The first app the flow opens or acts in. */
+    private String firstApp() {
+        for (AutoScript.Step s : script.steps) if (!s.app.isEmpty()) return s.app;
+        return "";
+    }
+
+    /** Puts what was tapped on screen where it was wanted. */
+    private void takePicked() {
+        AutoPicker.Result picked = AutoPicker.result;
+        if (picked == null || !picked.request.scriptId.equals(script.id)) return;
+        AutoPicker.result = null;
+        if (picked.request.input != null) {
+            String key = picked.request.input;
+            String words = String.join("\n", picked.names);
+            if (!script.rowNames().contains(key)) toggleEach(key);
+            EditText box = fields.get(key);
+            if (box != null) box.setText(words);
+            typed.put(key, words);
+            return;
+        }
+        int at = Math.min(picked.request.at, script.steps.size());
+        UiKit.textPrompt(this, "It must show ({name} for an input)", picked.names.get(0), "Add", value -> {
+            if (value == null || value.trim().isEmpty()) return;
+            AutoScript.Step check = new AutoScript.Step(AutoScript.Kind.CHECK_AT, picked.app);
+            check.target = picked.target;
+            check.value = value.trim();
+            script.steps.add(at, check);
+            changed();
+        });
     }
 
     private void commandMenu() {
@@ -248,6 +301,18 @@ public class AutoScriptActivity extends Activity {
                     : rowNames.isEmpty() ? "Tap to run once per line of this"
                     : "Tap to make this part of the rows";
             column.addView(savedLinks(name, name, link(words, () -> toggleEach(name))));
+            // Picked names are one per line, so not for an input that shares rows with others.
+            if (!table && (rowNames.isEmpty() || list)) {
+                column.addView(link("Pick from screen", () -> startPicking(
+                        new AutoPicker.Request(script.id, name, -1), firstApp())));
+            }
+        }
+        if (!rowNames.isEmpty()) {
+            column.addView(link(script.skipFailed ? "If one fails: skip it and go on (tap to change)"
+                    : "If one fails: stop (tap to skip it and go on)", () -> {
+                script.skipFailed = !script.skipFailed;
+                changed();
+            }));
         }
 
         column.addView(CloudUi.pill(this, "Run", true, this::run), CloudUi.spaced(this, 8));
@@ -314,7 +379,8 @@ public class AutoScriptActivity extends Activity {
         }
         boolean plain = !AutoScript.isStructure(k) && k != AutoScript.Kind.SCRIPT;
         String recorded = k == AutoScript.Kind.TYPE || k == AutoScript.Kind.CHECK
-                ? s.value : !s.target.label.isEmpty() ? s.target.label : s.target.desc;
+                || k == AutoScript.Kind.CHECK_AT ? s.value
+                : AutoMatcher.title(!s.target.label.isEmpty() ? s.target.label : s.target.desc);
         if (plain && !recorded.isEmpty() && !AutoScript.hasInput(recorded)) {
             labels.add("Ask for this when running");
             choices.add(() -> UiKit.textPrompt(this, "Name the input", "", "Use", name -> {
@@ -325,7 +391,7 @@ public class AutoScriptActivity extends Activity {
             }));
         }
         if (k == AutoScript.Kind.TYPE || k == AutoScript.Kind.CHECK || k == AutoScript.Kind.WAIT
-                || AutoScript.opensBlock(k)) {
+                || k == AutoScript.Kind.CHECK_AT || AutoScript.opensBlock(k)) {
             labels.add(k == AutoScript.Kind.REPEAT ? "Change the number" : "Edit value");
             choices.add(() -> UiKit.textPrompt(this, k == AutoScript.Kind.REPEAT ? "How many times" : "Value",
                     s.value, "Save", value -> {
@@ -352,6 +418,9 @@ public class AutoScriptActivity extends Activity {
                 script.steps.add(at, check);
                 changed();
             }));
+            labels.add("Add an element check before this");
+            choices.add(() -> startPicking(new AutoPicker.Request(script.id, null, at),
+                    s.app.isEmpty() ? firstApp() : s.app));
             labels.add("Add a pause before this");
             choices.add(() -> {
                 AutoScript.Step wait = new AutoScript.Step(AutoScript.Kind.WAIT, "");

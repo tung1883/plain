@@ -68,7 +68,23 @@ public class AutomationService extends AccessibilityService {
     }
 
     boolean busy() {
-        return recorder != null || player != null;
+        return recorder != null || player != null || picker != null;
+    }
+
+    private AutoPicker picker;
+
+    /** Lets the user tap things on screen: names for an input, or one element for a check. */
+    void pick(AutoPicker.Request request) {
+        if (busy()) return;
+        findKeyboards();
+        listen(true);
+        picker = new AutoPicker(this, request);
+        picker.start();
+    }
+
+    void pickingEnded() {
+        picker = null;
+        listen(false);
     }
 
     @Override
@@ -104,6 +120,8 @@ public class AutomationService extends AccessibilityService {
         instance = null;
         recorder = null;
         player = null;
+        if (picker != null) picker.close();
+        picker = null;
         main.removeCallbacksAndMessages(null);
         removeCatcher();
         lock(false);
@@ -192,6 +210,7 @@ public class AutomationService extends AccessibilityService {
     static void wrapUp() {
         AutomationService service = instance;
         if (service == null) return;
+        if (service.picker != null) service.picker.cancel();
         if (service.player != null) service.finish("Stopped: a blocking app opened");
         AutoRecorder done = service.recorder;
         if (done == null) return;
@@ -373,7 +392,7 @@ public class AutomationService extends AccessibilityService {
      * The app's windows, the one on top first: lists of suggestions and menus are windows of
      * their own, above the one called active.
      */
-    private List<AccessibilityNodeInfo> windowsOf(String app, AccessibilityNodeInfo active) {
+    List<AccessibilityNodeInfo> windowsOf(String app, AccessibilityNodeInfo active) {
         List<android.view.accessibility.AccessibilityWindowInfo> windows = new ArrayList<>(getWindows());
         windows.sort((a, b) -> b.getLayer() - a.getLayer());
         List<AccessibilityNodeInfo> out = new ArrayList<>();
@@ -488,6 +507,13 @@ public class AutomationService extends AccessibilityService {
         String done = p == null ? "" : p.report(why);
         getSharedPreferences("automation", MODE_PRIVATE).edit().putString("last", done).apply();
         Toast.makeText(this, done, Toast.LENGTH_LONG).show();
+        // Too much for a toast: show it on the flow's own page.
+        if (p != null && !p.skipped.isEmpty() && p.run >= p.runs.size()) {
+            AutoScriptActivity.report = done;
+            startActivity(new Intent(this, AutoScriptActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(AutoScriptActivity.EXTRA_ID, p.script.id));
+        }
     }
 
     /**
@@ -658,6 +684,15 @@ public class AutomationService extends AccessibilityService {
                 if (showing(sc.seen, want)) return Turn.done(STEP_PAUSE_MS);
                 return late ? Turn.fail("\"" + want + "\" is not on screen") : Turn.again();
             }
+            if (s.kind == AutoScript.Kind.CHECK_AT) {
+                String want = AutoScript.fill(s.value, values).trim();
+                AutoMatcher.Seen there = AutoMatcher.at(s.target, sc.seen);
+                if (!want.isEmpty() && there != null && AutoMatcher.called(there, want)) {
+                    return Turn.done(STEP_PAUSE_MS);
+                }
+                return late ? Turn.fail("the checked element does not show \"" + want + "\"")
+                        : Turn.again();
+            }
             if (s.kind == AutoScript.Kind.SCROLL_DOWN || s.kind == AutoScript.Kind.SCROLL_UP) {
                 return scroll(sc, late);
             }
@@ -725,6 +760,8 @@ public class AutomationService extends AccessibilityService {
         /** Loops being run: {step that opened it, times left (repeat) or times round (while)}. */
         private final java.util.ArrayDeque<int[]> frames = new java.util.ArrayDeque<>();
         private final List<String> log = new ArrayList<>();
+        /** Rows that failed and were passed over, and why. */
+        final List<String> skipped = new ArrayList<>();
         private int run, step, finished, turns;
         private long passStart = android.os.SystemClock.elapsedRealtime();
         private StepRunner current;
@@ -740,6 +777,7 @@ public class AutomationService extends AccessibilityService {
         String report(String why) {
             StringBuilder out = new StringBuilder(why).append(" (").append(finished).append(" of ")
                     .append(runs.size()).append(" done)");
+            for (String line : skipped) out.append("\nSkipped ").append(line);
             int from = Math.max(0, log.size() - 8);
             for (int i = from; i < log.size() && out.length() < 700; i++) out.append('\n').append(log.get(i));
             return out.toString();
@@ -766,11 +804,22 @@ public class AutomationService extends AccessibilityService {
             List<String> names = script.rowNames();
             String who = names.isEmpty() || runs.get(run).get(names.get(0)) == null ? ""
                     : " for " + runs.get(run).get(names.get(0));
+            // A protected screen is not something to carry on past.
+            if (script.skipFailed && runs.size() > 1 && !why.equals("a protected screen opened")) {
+                String row = names.isEmpty() ? "row " + (run + 1) : runs.get(run).get(names.get(0));
+                skipped.add(row + ": step " + (step + 1) + ", " + why);
+                nextRun();
+                return;
+            }
             finish("Step " + (step + 1) + who + ": " + why);
         }
 
         private void endPass() {
             finished++;
+            nextRun();
+        }
+
+        private void nextRun() {
             run++;
             step = 0;
             turns = 0;
@@ -780,7 +829,11 @@ public class AutomationService extends AccessibilityService {
             if (run >= runs.size()) {
                 finish("Finished " + script.name);
             } else {
-                setBarText("Next in a moment (" + finished + " of " + runs.size() + ")");
+                setBarText("Next in a moment (" + run + " of " + runs.size() + ")");
+                // A flow that does not open its app first starts again from Home at least.
+                if (!skipped.isEmpty() && script.steps.get(0).kind != AutoScript.Kind.LAUNCH) {
+                    performGlobalAction(GLOBAL_ACTION_HOME);
+                }
                 main.postDelayed(this, REPEAT_PAUSE_MS);
             }
         }
@@ -1141,7 +1194,7 @@ public class AutomationService extends AccessibilityService {
     }
 
     /** The visible elements of the screen, with what the matcher needs to know about each. */
-    private static void collect(AccessibilityNodeInfo root, List<AccessibilityNodeInfo> nodes,
+    static void collect(AccessibilityNodeInfo root, List<AccessibilityNodeInfo> nodes,
                                 List<AutoMatcher.Seen> seen) {
         if (root == null) return;
         List<AccessibilityNodeInfo> queue = new ArrayList<>();
@@ -1167,6 +1220,13 @@ public class AutomationService extends AccessibilityService {
                 s.label = presses ? t.label : text(n.getText());
                 s.x = t.x;
                 s.y = t.y;
+                s.presses = presses;
+                Rect r = new Rect();
+                n.getBoundsInScreen(r);
+                s.left = r.left;
+                s.top = r.top;
+                s.right = r.right;
+                s.bottom = r.bottom;
             }
             for (int c = 0; c < n.getChildCount(); c++) {
                 AccessibilityNodeInfo child = n.getChild(c);

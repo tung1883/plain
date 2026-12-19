@@ -65,6 +65,9 @@ final class Auto {
             case SCROLL_UP: return "Scroll up";
             case WAIT: return "Wait " + s.value + " ms";
             case CHECK: return "Check \"" + s.value + "\" is showing";
+            case CHECK_AT: return "Check " + (s.target.cls.isEmpty() ? "an element"
+                    : "the chosen " + s.target.cls.substring(s.target.cls.lastIndexOf('.') + 1))
+                    + " shows \"" + s.value + "\"";
             case IF_SEEN: return "If \"" + s.value + "\" is showing";
             case IF_MISSING: return "If \"" + s.value + "\" is not showing";
             case ELSE: return "Otherwise";
