@@ -72,6 +72,14 @@ The plan, roughly in order:
 | 18 | Offline map areas | ✅ |
 | 19 | Maps from OpenAndroMaps data | ❌ |
 | 20 | Fewer permissions | ❌ |
+| 21 | Authenticator | ❌ |
+| 22 | Payment QR, bookkeeping and subscriptions | ❌ |
+| 23 | Commands typed from the keyboard | ❌ |
+| 24 | Notification digest, history and triggers | ❌ |
+| 25 | One file viewer and search by meaning | ❌ |
+| 26 | Heavy AI work on the computer | ❌ |
+| 27 | Plugins (later milestone) | ❌ |
+| 28 | Password manager (later milestone) | ❌ |
 
 ### Developer tools
 
@@ -135,11 +143,49 @@ Known problem: some third-party video apps cause repeated prompts.
 
 Go through the queue logic again.
 
+### Everyday tools
+
+#### Authenticator
+
+One-time codes made on the phone, with an encrypted backup.
+
+#### Payment QR, bookkeeping and subscriptions
+
+Scan or show a payment QR, record what is spent and see what renews next. Plain
+never pays by itself.
+
+#### Commands typed from the keyboard
+
+Type `;otp github` or `;qr 50k` in any app and insert the result.
+
+#### Notification digest, history and triggers
+
+Hold back flagged apps until a digest, search past notifications and start a flow
+from one. Needs notification access, which is optional.
+
+#### One file viewer and search by meaning
+
+Open images, video, audio and documents in one place, and find them by describing
+them. Models are downloaded only when wanted.
+
+#### Heavy AI work on the computer
+
+Small models run on the phone. Larger ones run on a paired computer.
+
 ### Later
 
 #### Maps from OpenAndroMaps data
 
 Offline areas exist today. Add OpenAndroMaps as a source.
+
+#### Plugins
+
+A later milestone: scripts that users write to add their own commands, with
+permissions granted one by one.
+
+#### Password manager
+
+A later milestone, in a format other password managers can open.
 
 #### Fewer permissions
 
