@@ -12,6 +12,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -172,9 +173,11 @@ final class ScreenSurface extends LinearLayout {
                 send(DevProtocol.inputKey(null, "Backspace"));
                 return true;
             }
-            // A keyboard's Tab, Esc, arrows and so on never reach the text watcher, and Android
-            // would use Tab and the arrows to move focus; send them to the host like the key bar does.
+            // A keyboard's Tab, Esc, arrows, F keys and Ctrl/Alt chords never reach the text watcher,
+            // and Android would use Tab and the arrows to move focus; send them to the host like the
+            // key bar does.
             String named = namedKey(code);
+            if (named == null) named = chordKey(ev);
             if (named == null) return false;
             if (ev.getAction() == KeyEvent.ACTION_DOWN) {
                 List<String> mods = consumeMods();
@@ -753,8 +756,23 @@ final class ScreenSurface extends LinearLayout {
             case KeyEvent.KEYCODE_MOVE_END: return "End";
             case KeyEvent.KEYCODE_PAGE_UP: return "PageUp";
             case KeyEvent.KEYCODE_PAGE_DOWN: return "PageDown";
-            default: return null;
+            case KeyEvent.KEYCODE_INSERT: return "Insert";
+            default:
+                if (code >= KeyEvent.KEYCODE_F1 && code <= KeyEvent.KEYCODE_F12)
+                    return "F" + (code - KeyEvent.KEYCODE_F1 + 1);
+                return null;
         }
+    }
+
+    /**
+     * For a Ctrl or Alt chord (Ctrl+\, Ctrl+C ...), the character the key types without modifiers,
+     * which the host presses as that key; null for anything else.
+     */
+    private static String chordKey(KeyEvent ev) {
+        if (!ev.isCtrlPressed() && !ev.isAltPressed()) return null;
+        int c = ev.getUnicodeChar(0);
+        if (c <= ' ' || (c & KeyCharacterMap.COMBINING_ACCENT) != 0) return c == ' ' ? "Space" : null;
+        return new String(Character.toChars(c));
     }
 
     private void sendKey(String named) {
