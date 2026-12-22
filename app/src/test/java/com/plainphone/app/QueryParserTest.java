@@ -141,6 +141,10 @@ public class QueryParserTest {
         ParsedQuery note = p("Note   an idea");
         assertEquals("note", note.command);
         assertEquals("an idea", note.commandText);
+        ParsedQuery spend = p("spend 35k coffee");
+        assertEquals("spend", spend.command);
+        assertEquals("35k coffee", spend.commandText);
+        assertNull(p("spend").command);
         assertNull(p("todo").command);                 // nothing after it: it is just a search
         assertNull(p("buy todo list").command);
         assertNull(p("\"todo list\" x").command);

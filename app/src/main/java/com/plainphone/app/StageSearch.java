@@ -114,7 +114,9 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     private final Host host;
     private final SearchEngine engine;
     private final EditText input;
-    private final FlowLayout chips;
+    private final LinearLayout chips;
+    private android.widget.HorizontalScrollView chipScroll;
+    private TextView chevLeft, chevRight;
     private final ScrollView scroll;
     private final LinearLayout results;
     private Filter filter = Filter.ALL;
@@ -175,9 +177,36 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         card.addView(line, new LinearLayout.LayoutParams(StageViews.MATCH, dp(48)));
         card.addView(rule());
 
-        chips = new FlowLayout(activity, dp(6), dp(6));
-        chips.setPadding(dp(2), dp(9), 0, dp(4));
-        card.addView(chips);
+        // One line that scrolls sideways like the Minimal header: it springs back at either end,
+        // a chevron shows while there is more that way, and a tag cut by the edge is dimmed.
+        chips = new LinearLayout(activity);
+        chips.setGravity(Gravity.CENTER_VERTICAL);
+        chipScroll = new android.widget.HorizontalScrollView(activity) {
+            @Override
+            protected boolean overScrollBy(int dx, int dy, int sx, int sy, int rangeX, int rangeY,
+                                           int maxOverX, int maxOverY, boolean isTouch) {
+                return super.overScrollBy(dx, dy, sx, sy, rangeX, rangeY, dp(40), 0, isTouch);
+            }
+
+            @Override
+            protected void onScrollChanged(int l, int t, int ol, int ot) {
+                super.onScrollChanged(l, t, ol, ot);
+                updateChipEdges();
+            }
+        };
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        chipScroll.setOverScrollMode(OVER_SCROLL_ALWAYS);
+        chipScroll.addView(chips);
+        chipScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(this::updateChipEdges));
+        chevLeft = chipChevron("‹");
+        chevRight = chipChevron("›");
+        LinearLayout chipLine = new LinearLayout(activity);
+        chipLine.setGravity(Gravity.CENTER_VERTICAL);
+        chipLine.setPadding(0, dp(9), 0, dp(4));
+        chipLine.addView(chevLeft, new LinearLayout.LayoutParams(dp(16), StageViews.WRAP));
+        chipLine.addView(chipScroll, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        chipLine.addView(chevRight, new LinearLayout.LayoutParams(dp(16), StageViews.WRAP));
+        card.addView(chipLine, new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP));
 
         scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(false);
@@ -264,6 +293,25 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         if (!pending.isEmpty()) results.postOnAnimation(drainer);
     }
 
+    private TextView chipChevron(String glyph) {
+        TextView t = StageViews.text(activity, glyph, 16, 0xA6FFFFFF, 700);
+        t.setGravity(Gravity.CENTER);
+        t.setVisibility(INVISIBLE);   // the space is kept, so the line never shifts
+        return t;
+    }
+
+    /** Chevrons only while there is more that way; a tag the edge cuts through is dimmed. */
+    private void updateChipEdges() {
+        if (chipScroll == null || chevLeft == null) return;
+        chevLeft.setVisibility(chipScroll.canScrollHorizontally(-1) ? VISIBLE : INVISIBLE);
+        chevRight.setVisibility(chipScroll.canScrollHorizontally(1) ? VISIBLE : INVISIBLE);
+        int start = chipScroll.getScrollX(), end = start + chipScroll.getWidth();
+        for (int i = 0; i < chips.getChildCount(); i++) {
+            View chip = chips.getChildAt(i);
+            chip.setAlpha(chip.getLeft() < start || chip.getRight() > end ? 0.35f : 1f);
+        }
+    }
+
     private void renderChips() {
         if (chipsFor == filter && chips.getChildCount() > 0) return;
         chipsFor = filter;
@@ -279,7 +327,10 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
                 render();
                 scroll.scrollTo(0, 0);
             });
-            chips.addView(chip);
+            LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(StageViews.WRAP, StageViews.WRAP);
+            chipLp.rightMargin = dp(6);
+            chips.addView(chip, chipLp);
+            chip.post(this::updateChipEdges);
         }
     }
 
@@ -348,7 +399,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         section("Computers", rows);
         List<Row> windows = new ArrayList<>();
         for (StageKind k : StageKind.values()) {
-            if (!k.needsHost() && TextMatch.score(k.label, query) != TextMatch.NO_MATCH) {
+            if (!k.legacy() && !k.needsHost() && TextMatch.score(k.label, query) != TextMatch.NO_MATCH) {
                 windows.add(windowRow(k, "Window"));
             }
         }

@@ -75,6 +75,9 @@ final class KeyboardRoot extends LinearLayout {
 
         /** The cursor's cap mode (TextUtils.CAP_MODE_*): non-zero when the next letter should be a capital. */
         int capsMode();
+
+        /** Commit a picture into the field; false if the field would not take it. */
+        boolean sendPicture(java.io.File png);
     }
 
     // panels, in the order of the toolbar icons
@@ -110,6 +113,11 @@ final class KeyboardRoot extends LinearLayout {
     private int langIdx;
     private View langSheet;      // the language picker, while open
     private final TypingController typing;
+    /** ";command" suggestions for the text before the cursor; empty when none. */
+    private java.util.List<KeyCommands.Suggestion> cmdSugg = new java.util.ArrayList<>();
+    private KeyCommands.Active cmdActive;
+    private final KeyCommandRunner commands;
+    private final Host hostRef;
     private final CandidateBar strip;
     private final View stripWrap;
     private SpellChecker speller;
@@ -325,7 +333,15 @@ final class KeyboardRoot extends LinearLayout {
         stripBox.setVisibility(GONE);
         addView(stripBox, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        strip = new CandidateBar(ctx, typing::pick);
+        hostRef = host;
+        commands = new KeyCommandRunner(ctx, new KeyCommandRunner.Output() {
+            @Override public void insert(String text) { host.finishComposing(); host.insertText(text); }
+            @Override public void deleteBefore(int n) { host.finishComposing(); host.deleteBefore(n); }
+            @Override public boolean sendImage(java.io.File png) { return host.sendPicture(png); }
+            @Override public void copyImage(java.io.File png) { host.copyImage(png); }
+            @Override public void startActivity(android.content.Intent intent) { ctx.startActivity(intent); }
+        });
+        strip = new CandidateBar(ctx, this::pickStrip);
         LinearLayout stripCol = new LinearLayout(ctx);
         stripCol.setOrientation(VERTICAL);
         stripCol.addView(strip, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PanelKit.dp(ctx, CandidateBar.HEIGHT_DP)));
@@ -373,6 +389,7 @@ final class KeyboardRoot extends LinearLayout {
     /** What kind of field the keyboard is in; call before {@link #refresh()}. */
     void setFieldKind(boolean secure, boolean noLearning) {
         this.secure = secure;
+        if (secure) { cmdSugg = new java.util.ArrayList<>(); cmdActive = null; }
         search.setField(secure, noLearning);
         emoji.setSecure(secure);
         clip.setSecure(secure);
@@ -488,12 +505,53 @@ final class KeyboardRoot extends LinearLayout {
         });
     }
 
+    /** A tap on the strip: a command suggestion while one is showing, else a word. */
+    private void pickStrip(int i) {
+        if (!cmdSugg.isEmpty() && open < 0 && !composing && !secure) {
+            if (i < 0 || i >= cmdSugg.size() || cmdActive == null) return;
+            KeyCommands.Suggestion s = cmdSugg.get(i);
+            String typed = cmdActive.typed;
+            hostRef.finishComposing();
+            cmdSugg = new java.util.ArrayList<>();
+            cmdActive = null;
+            commands.run(s, typed);
+            updateStrip();
+            return;
+        }
+        typing.pick(i);
+    }
+
+    /** Looks at the text before the cursor for a ";command" and shows what it offers. Never in password fields. */
+    private void refreshCommands() {
+        java.util.List<KeyCommands.Suggestion> next = new java.util.ArrayList<>();
+        KeyCommands.Active a = null;
+        if (!secure) {
+            String before = hostRef.textBefore(120);
+            if (before.indexOf(';') >= 0) {
+                a = KeyCommands.active(before);
+                if (a != null) next = KeyCommands.suggest(a, commands);
+            }
+        }
+        boolean changed = next.size() != cmdSugg.size();
+        for (int i = 0; !changed && i < next.size(); i++) changed = !next.get(i).label.equals(cmdSugg.get(i).label);
+        cmdSugg = next;
+        cmdActive = next.isEmpty() ? null : a;
+        if (changed) updateStrip();
+    }
+
     /** The strip's contents or visibility changed. */
     private void updateStrip() {
-        boolean show = open < 0 && !composing && typing.wantsStrip();
+        boolean cmd = open < 0 && !composing && !secure && !cmdSugg.isEmpty();
+        boolean show = cmd || (open < 0 && !composing && typing.wantsStrip());
         stripWrap.setVisibility(show ? VISIBLE : GONE);
         applyBodyHeight();
-        if (show) strip.set(typing.candidates(), typing.tags(), typing.note(), stripHint);
+        if (cmd) {
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            for (KeyCommands.Suggestion s : cmdSugg) labels.add(s.label);
+            strip.set(labels, java.util.Collections.<String>emptyList(), "", "");
+        } else if (show) {
+            strip.set(typing.candidates(), typing.tags(), typing.note(), stripHint);
+        }
         // auto-capital: arm Shift once the key that caused this change has finished (it clears Shift itself)
         post(this::armShiftNow);
     }
@@ -515,6 +573,7 @@ final class KeyboardRoot extends LinearLayout {
         } else {
             typing.cursorMoved();
         }
+        refreshCommands();
     }
 
     /** Globe tap: the next language in the cycle. */
@@ -784,6 +843,8 @@ final class KeyboardRoot extends LinearLayout {
     }
 
     void release() {
+        cmdSugg = new java.util.ArrayList<>();
+        cmdActive = null;
         dismissLanguagePicker();
         typing.reset();
         translate.release();

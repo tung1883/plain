@@ -54,6 +54,7 @@ final class SearchEngine {
     private List<SearchResult> deviceFiles = new ArrayList<>();
     private List<SearchResult> deviceContacts = new ArrayList<>();
     private List<SearchResult> deviceContent = new ArrayList<>();
+    private List<SearchResult> deviceMeaning = new ArrayList<>();
     private Runnable pendingDeviceSearch;
     private int deviceSearchToken;
 
@@ -177,6 +178,11 @@ final class SearchEngine {
                     .putExtra("name", Notes.vaultNoteName(a, id)));
             return;
         }
+        Note opened = Note.findById(Config.getNotes(a), id);
+        if (opened != null && opened.isSketch()) {
+            android.widget.Toast.makeText(a, "Sketches open in the Stage home", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (Lock.NOTES.isLocked(a)) Lock.NOTES.keepUnlocked(a);
         Intent intent = new Intent(a, NoteEditActivity.class);
         intent.putExtra("noteId", id);
@@ -235,6 +241,8 @@ final class SearchEngine {
         }
         return results;
     }
+
+    static void openRecordingById(Activity a, String id) { openRecording(a, id); }
 
     private static void openRecording(Activity a, String id) {
         if (Lock.RECORDER.isLocked(a)) Lock.RECORDER.keepUnlocked(a);

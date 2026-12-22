@@ -42,6 +42,19 @@ final class MovesGrid extends LinearLayout {
         this.afterJump = afterJump;
     }
 
+    /** Stage shows a piece's own icon for N, B, R, Q and K: Nc8 reads as ♞c8. Pawns and castling stay as typed. */
+    static String figurine(String san) {
+        if (san == null || san.isEmpty() || !Skin.cur().stage) return san;
+        switch (san.charAt(0)) {
+            case 'N': return "♞" + san.substring(1);
+            case 'B': return "♝" + san.substring(1);
+            case 'R': return "♜" + san.substring(1);
+            case 'Q': return "♛" + san.substring(1);
+            case 'K': return "♚" + san.substring(1);
+            default: return san;
+        }
+    }
+
     void refresh() {
         Activity host = (Activity) getContext();
         removeAllViews();
@@ -134,6 +147,7 @@ final class MovesGrid extends LinearLayout {
         int numW = Math.round(metrics.measureText("88."));
         int pairWidth = numW + moveW + tightGap + moveW;
         int movesPerRow = Math.max(1, (availWidth + moveGap) / (pairWidth + moveGap));
+        if (Skin.cur().stage) movesPerRow = Math.min(movesPerRow, 2);
 
         // A position cut from mid-game with Black to move starts with an empty White slot,
         // so the first row reads "1. …  Nf3" and every later row still pairs White/Black.
@@ -264,7 +278,7 @@ final class MovesGrid extends LinearLayout {
             num.setSingleLine(true);
             num.setTextColor(textColor);
             TextView move = new TextView(host);
-            move.setText(node.san);
+            move.setText(figurine(node.san));
             move.setTypeface(ChessStyle.font(host));
             move.setTextSize(TEXT_SP);
             move.setSingleLine(true);
@@ -278,7 +292,7 @@ final class MovesGrid extends LinearLayout {
             cell = box;
         } else {
             TextView move = new TextView(host);
-            move.setText(node.san);
+            move.setText(figurine(node.san));
             move.setTypeface(ChessStyle.font(host));
             move.setTextSize(TEXT_SP);
             move.setSingleLine(true);

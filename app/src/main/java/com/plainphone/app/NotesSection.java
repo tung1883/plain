@@ -19,11 +19,30 @@ final class NotesSection {
 
     private NotesSection() {}
 
+    /** What the Stage search box above the cards holds; empty shows every note. */
+    static volatile String query = "";
+    /** "all", "pinned" or "sketches". */
+    static volatile String scope = "all";
+
     static void render(SectionHost host, Consumer<String> openNote, List<Object> rows) {
         Activity a = host.activity();
         SearchResult.Kind K = SearchResult.Kind.NOTE;
 
         boolean open = host.settingsOpen(HomeMode.NOTES);
+        boolean stage = Skin.cur().stage;
+        if (stage) {
+            rows.add(new SearchResult(K, "Notes settings", null, -1,
+                    () -> a.startActivity(new Intent(a, NoteSettingsActivity.class))));
+            rows.add(new SearchResult(K, "Export folder: " + Notes.exportFolderLabel(a), null, -1,
+                    host::pickNotesFolder));
+            rows.add(new SearchResult(K, "Locked: " + (Lock.NOTES.isLocked(a) ? "On" : "Off"), null, -1,
+                    () -> Lock.NOTES.toggleLock(a, host::refresh)));
+            int plainCount = Config.getNotes(a).size();
+            if (plainCount > 0 && VaultFormat.exists(VaultSession.vaultRoot(a))) {
+                rows.add(new SearchResult(K, "Move all notes to vault", null, -1,
+                        () -> moveAllToVault(host, plainCount)));
+            }
+        } else {
         rows.add(new SearchResult(K, (open ? "▾  " : "▸  ") + "Notes settings", null, -1,
                 () -> { host.setSettingsOpen(HomeMode.NOTES, !open); host.refresh(); }));
         if (open) {
@@ -36,6 +55,7 @@ final class NotesSection {
                 rows.add(new SearchResult(K, "Move all notes to vault", null, -1,
                         () -> moveAllToVault(host, plainCount)));
             }
+        }
         }
 
         if (SectionJobs.pendingFor(a, HomeMode.NOTES)) {
@@ -54,11 +74,25 @@ final class NotesSection {
             Config.setNotes(a, all);
             openNote.accept(n.id);
         }));
+        if (stage) {
+            rows.add(new SearchResult(K, "+ New sketch", null, -1, () -> {
+                Note n = Note.createSketch();
+                List<Note> all = Config.getNotes(a);
+                all.add(n);
+                Config.setNotes(a, all);
+                openNote.accept(n.id);
+            }));
+        }
 
         List<Note> notes = new ArrayList<>(Config.getNotes(a));
         notes.addAll(Notes.vaultNotes(a));
-        Collections.sort(notes, (x, y) -> Long.compare(y.updatedAt, x.updatedAt));
+        Collections.sort(notes, (x, y) -> x.pinned != y.pinned ? (x.pinned ? -1 : 1) : Long.compare(y.updatedAt, x.updatedAt));
+        String q = query == null ? "" : query.trim().toLowerCase(java.util.Locale.US);
         for (Note note : notes) {
+            if (!q.isEmpty() && !(note.title().toLowerCase(java.util.Locale.US).contains(q)
+                    || note.text.toLowerCase(java.util.Locale.US).contains(q))) continue;
+            if ("pinned".equals(scope) && !note.pinned) continue;
+            if ("sketches".equals(scope) && !note.isSketch()) continue;
             final String id = note.id;
             rows.add(new SearchResult(K, note.title(), note.preview(), -1, () -> {
                 if (Notes.isVaulted(id)) {
@@ -89,7 +123,7 @@ final class NotesSection {
 
         List<Note> list = new ArrayList<>(Config.getNotes(a));
         list.addAll(Notes.vaultNotes(a));
-        Collections.sort(list, (x, y) -> Long.compare(y.updatedAt, x.updatedAt));
+        Collections.sort(list, (x, y) -> x.pinned != y.pinned ? (x.pinned ? -1 : 1) : Long.compare(y.updatedAt, x.updatedAt));
 
         List<String> ids = new ArrayList<>();
         for (Note n : list) ids.add(n.id);
@@ -133,6 +167,17 @@ final class NotesSection {
                     }
                 }
                 Sharing.sendFiles(a, uris, Notes.EXPORT_MIME, "Send notes");
+            }));
+        }
+        if (locals > 0) {
+            boolean anyPinned = false;
+            for (Note n : sel) if (n.pinned) anyPinned = true;
+            final boolean unpin = anyPinned;
+            actions.add(0, new BarAction(unpin ? "Unpin" : "Pin", () -> {
+                List<Note> keep = Config.getNotes(a);
+                for (Note n : keep) if (host.selection().contains(n.id)) n.pinned = !unpin;
+                Config.setNotes(a, keep);
+                host.exitSelection();
             }));
         }
         actions.add(new BarAction("Delete", () -> VaultUi.confirm(a,

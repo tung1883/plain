@@ -59,7 +59,8 @@ final class RecordingSurface extends LinearLayout {
             timeView.setText(fmt(svc.recElapsedMs()));
             boolean paused = svc.recPaused();
             if (!paused) wave.pushLevel(svc.recLevel());
-            pauseBtn.setText(paused ? "Resume" : "Pause");
+            if (pauseBtn != null) pauseBtn.setText(paused ? "Resume" : "Pause");
+            if (stagePause != null) stagePause.setText(paused ? "▶" : "❚❚");
             sub.setText(paused ? "Paused" : "Recording…");
             handler.postDelayed(this, 60);
         }
@@ -172,6 +173,10 @@ final class RecordingSurface extends LinearLayout {
         bp.topMargin = 36;
         addView(buttons, bp);
 
+        if (Skin.cur().stage) {
+            buildStageButtons(buttons);
+            return;
+        }
         pauseBtn = new Button(ctx);
         pauseBtn.setText("Pause");
         UiKit.style(ctx, pauseBtn);
@@ -188,6 +193,58 @@ final class RecordingSurface extends LinearLayout {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stopParams.leftMargin = 20;
         buttons.addView(stopBtn, stopParams);
+    }
+
+    /** The moments flagged during this take, in milliseconds. */
+    java.util.List<Long> marks() { return new java.util.ArrayList<>(flagged); }
+
+    private TextView stagePause;
+    private TextView marks;
+    private final java.util.List<Long> flagged = new java.util.ArrayList<>();
+
+    /** Stage: a flag, a big red Stop and Pause, all round and flat. */
+    private void buildStageButtons(LinearLayout buttons) {
+        pauseBtn = null;
+        TextView flag = round("⚑", 16, 0xFF283250, 46, false, v -> {
+            if (svc == null) return;
+            flagged.add(svc.recElapsedMs());
+            StringBuilder sb = new StringBuilder();
+            for (long ms : flagged) sb.append(sb.length() == 0 ? "⚑ " : "   ⚑ ").append(fmt(ms));
+            marks.setText(sb);
+        });
+        TextView stop = round("■", 24, 0xFFFFFFFF, 68, true, v -> stop());
+        stagePause = round("❚❚", 15, 0xFF283250, 46, false, v -> {
+            if (svc != null) svc.recTogglePause();
+        });
+        buttons.addView(flag, size(46, 0));
+        buttons.addView(stop, size(68, 22));
+        buttons.addView(stagePause, size(46, 22));
+        marks = StageViews.text(ctx, "Tap ⚑ to mark a moment while you record.", 12, 0xFF6A7488, 500);
+        marks.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mp.topMargin = UiKit.dp(ctx, 16);
+        addView(marks, mp);
+        TextView keeps = StageViews.text(ctx, "Keeps recording with the screen off.", 11.5f, 0xFF8A94A6, 500);
+        LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        kp.topMargin = UiKit.dp(ctx, 8);
+        addView(keeps, kp);
+        timeView.setTextColor(0xFFFFFFFF);
+    }
+
+    private LinearLayout.LayoutParams size(int dp, int left) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(ctx, dp), UiKit.dp(ctx, dp));
+        p.leftMargin = UiKit.dp(ctx, left);
+        return p;
+    }
+
+    private TextView round(String label, float sp, int ink, int dp, boolean red, OnClickListener click) {
+        TextView t = StageViews.text(ctx, label, sp, red ? 0xFFFFFFFF : 0xFFFFFFFF, 700);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(StageViews.pressable(ctx, red ? 0xFFD83A4A : 0x33FFFFFF, red ? 0xFFD83A4A : 0x40FFFFFF, dp / 2f));
+        t.setOnClickListener(click);
+        return t;
     }
 
     private static String fmt(long ms) {

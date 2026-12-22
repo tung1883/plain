@@ -48,6 +48,17 @@ class QuickActions {
                 Todos.quickAdd(host.getApplicationContext(), text);
                 android.widget.Toast.makeText(host, "Added to your to-dos", android.widget.Toast.LENGTH_SHORT).show();
             }).guarded());
+        } else if (parsed.command.equals("spend") && !Lock.MONEY.gateActive(host)) {
+            MoneyAmount.Parsed p = MoneyAmount.split(text);
+            if (p != null) {
+                String note = p.rest;
+                out.add(new SearchResult(SearchResult.Kind.ACTION, "Spent " + MoneyAmount.format(p.amount)
+                        + (note.isEmpty() ? "" : ": " + note), "Money", 0, () -> {
+                    Ledger.add(host.getApplicationContext(), p.amount, note, null, "search");
+                    android.widget.Toast.makeText(host, "Recorded " + MoneyAmount.format(p.amount),
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }).guarded());
+            }
         } else if (parsed.command.equals("note") && !Lock.NOTES.gateActive(host)) {
             out.add(new SearchResult(SearchResult.Kind.ACTION, "Add note: " + text, "Notes", 0, () -> {
                 Note note = Note.create();

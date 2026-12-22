@@ -39,6 +39,9 @@ final class MapSearchOverlay {
         void clearPin(String id);
         void moveCameraToBounds(List<LatLng> points);
         LatLng lastKnownLocation();
+        /** A chosen place, as a card at the foot of the map; {@code directions} fills the start with where you are. */
+        void showPlaceCard(String name, LatLng point, Runnable directions);
+        void hidePlaceCard();
         Activity activity();
     }
 
@@ -189,6 +192,7 @@ final class MapSearchOverlay {
     }
 
     private void setExpanded(boolean expanded) {
+        if (!expanded) host.hidePlaceCard();
         pill.setVisibility(expanded ? View.GONE : View.VISIBLE);
         card.setVisibility(expanded ? View.VISIBLE : View.GONE);
         if (!expanded) hideSuggestions();
@@ -319,6 +323,11 @@ final class MapSearchOverlay {
         if (isFrom) from = endpoint;
         else to = endpoint;
         host.showPin(isFrom ? PIN_FROM : PIN_TO, endpoint.point);
+        if (!isFrom && from == null && !"My Location".equals(endpoint.label)) {
+            host.showPlaceCard(endpoint.label, endpoint.point, () -> onUseCurrentLocation(fromField));
+        } else {
+            host.hidePlaceCard();
+        }
         maybeRoute();
     }
 

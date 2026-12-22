@@ -65,7 +65,10 @@ final class SectionListView extends ListView implements StageLight {
         if (stage != null) stage.setPalette(StagePalette.LIGHT);
     }
 
-    void setLongPress(OnLongPress l) { this.longPress = l; }
+    void setLongPress(OnLongPress l) {
+        this.longPress = l;
+        if (stage != null) stage.setLongPress(l);
+    }
 
     void setProvider(Provider p) {
         this.provider = p;

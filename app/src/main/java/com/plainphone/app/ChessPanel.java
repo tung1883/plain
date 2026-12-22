@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -145,18 +146,286 @@ final class ChessPanel implements PanelContent {
         scroll.setBackgroundColor(Skin.cur().bg);
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        if (Skin.cur().stage) {
-            // A window can be short: keep the whole board in it, and the controls a scroll away.
-            content.setPadding(UiKit.dp(host, 6), UiKit.dp(host, 6), UiKit.dp(host, 6), UiKit.dp(host, 16));
-            LinearLayout.LayoutParams centred = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            centred.gravity = Gravity.CENTER_HORIZONTAL;
-            board.setLayoutParams(centred);
-            scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-                if (b > t) board.setMaxSide(Math.max(UiKit.dp(host, 200), b - t - UiKit.dp(host, 12)));
-            });
-        }
+        if (Skin.cur().stage) return stagePage(scroll, content);
         return scroll;
+    }
+
+
+    private View lobby;
+    private LinearLayout game;
+
+    /** Stage: a lobby of four cards; the game page keeps the board in view while the rest scrolls. */
+    private View stagePage(ScrollView scroll, LinearLayout content) {
+        content.setPadding(UiKit.dp(host, 6), UiKit.dp(host, 6), UiKit.dp(host, 6), UiKit.dp(host, 16));
+        content.removeView(board);
+
+        // Status line: the turn, and icon buttons for flip and theme in place of text buttons.
+        View statusRow = content.getChildAt(0);
+        if (statusRow instanceof LinearLayout) {
+            LinearLayout line = (LinearLayout) statusRow;
+            line.addView(StageViews.iconButton(host, StageIcon.SYNC, 0xFFFFFFFF, 18, "Flip the board", () -> board.toggleFlip()),
+                    new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
+            line.addView(StageViews.iconButton(host, StageIcon.GRID, 0xFFFFFFFF, 18, "Choose chess theme", this::chooseThemeType),
+                    new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
+        }
+        // The old theme row at the bottom is now the grid button above.
+        for (int i = content.getChildCount() - 1; i >= 0; i--) {
+            View v = content.getChildAt(i);
+            if (v == themeLine || (v instanceof LinearLayout && ((LinearLayout) v).getChildCount() == 1
+                    && ((LinearLayout) v).getChildAt(0) instanceof TextView
+                    && "Choose chess theme".contentEquals(((TextView) ((LinearLayout) v).getChildAt(0)).getContentDescription() == null
+                    ? "" : ((TextView) ((LinearLayout) v).getChildAt(0)).getContentDescription()))) content.removeView(v);
+        }
+
+        reviewBox = new LinearLayout(host);
+        reviewBox.setOrientation(LinearLayout.VERTICAL);
+        reviewBox.setPadding(UiKit.dp(host, 8), UiKit.dp(host, 4), UiKit.dp(host, 8), UiKit.dp(host, 4));
+        TextView reviewBtn = StageViews.text(host, "Review game", 13, 0xFFFFFFFF, 700);
+        reviewBtn.setGravity(Gravity.CENTER);
+        reviewBtn.setPadding(0, UiKit.dp(host, 10), 0, UiKit.dp(host, 10));
+        reviewBtn.setBackground(StageViews.pressable(host, StageUi.VIOLET, StageUi.VIOLET, 14));
+        reviewBtn.setOnClickListener(v -> startReview(reviewBtn));
+        reviewBox.addView(reviewBtn);
+        content.addView(reviewBox, 1);
+
+        game = new LinearLayout(host);
+        game.setOrientation(LinearLayout.VERTICAL);
+        TextView back = StageViews.text(host, "Chess", 14, 0xFFFFFFFF, 700);
+        back.setGravity(Gravity.CENTER_VERTICAL);
+        StageIcon arrow = new StageIcon(StageIcon.BACK, 0xFFFFFFFF, 2.2f);
+        arrow.setBounds(0, 0, UiKit.dp(host, 18), UiKit.dp(host, 18));
+        back.setCompoundDrawables(arrow, null, null, null);
+        back.setCompoundDrawablePadding(UiKit.dp(host, 10));
+        back.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 10), UiKit.dp(host, 14), UiKit.dp(host, 6));
+        game.addView(back);
+        FrameLayout boardHolder = new FrameLayout(host);
+        boardHolder.addView(board, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
+        game.addView(boardHolder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        game.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        game.setVisibility(View.GONE);
+
+        lobby = buildLobby();
+        FrameLayout stack = new FrameLayout(host);
+        stack.setBackgroundColor(Skin.cur().bg);
+        stack.addView(game, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        stack.addView(lobby, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        back.setOnClickListener(v -> { lobby.setVisibility(View.VISIBLE); game.setVisibility(View.GONE); });
+        stack.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int w = r - l, h = b - t;
+            if (w > 0 && h > 0) board.setMaxSide(Math.max(UiKit.dp(host, 180), Math.min(w - UiKit.dp(host, 12), (int) (h * 0.46f))));
+        });
+        return stack;
+    }
+
+
+    private LinearLayout reviewBox;
+    private boolean reviewing;
+
+    private void startReview(TextView button) {
+        if (reviewing) return;
+        if (board.totalMoves() < 2) {
+            android.widget.Toast.makeText(host, "Play or open a game first.", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        reviewing = true;
+        button.setText("Reviewing… 0%");
+        new Thread(() -> {
+            ChessReview result = null;
+            try {
+                result = ChessReview.run(host, board, (done, total) -> host.runOnUiThread(() ->
+                        button.setText("Reviewing… " + (done * 100 / total) + "%")));
+            } catch (Exception ignored) { }
+            final ChessReview done = result;
+            host.runOnUiThread(() -> {
+                reviewing = false;
+                button.setText("Review game");
+                if (done == null) {
+                    android.widget.Toast.makeText(host, "The engine could not run.", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                showReview(done);
+            });
+        }).start();
+    }
+
+    private void showReview(ChessReview r) {
+        while (reviewBox.getChildCount() > 1) reviewBox.removeViewAt(1);
+        LinearLayout card = new LinearLayout(host);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 12), UiKit.dp(host, 14), UiKit.dp(host, 12));
+        card.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 14));
+        LinearLayout acc = new LinearLayout(host);
+        acc.addView(accuracy("White", r.whiteAccuracy), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        acc.addView(accuracy("Black", r.blackAccuracy), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(acc);
+        final java.util.List<ChessBoardView.MoveNode> line = board.mainlineNodes();
+        View graph = new View(host) {
+            private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                int n = r.evals.length;
+                if (n == 0) return;
+                float w = getWidth() / (float) n, mid = getHeight() / 2f;
+                for (int i = 0; i < n; i++) {
+                    double v = Math.max(-1, Math.min(1, r.evals[i] / 600.0));
+                    p.setColor(v >= 0 ? 0xFF8F9BFF : 0xFF4A5380);
+                    float top = (float) (mid - v * mid * 0.95f);
+                    c.drawRect(i * w + 1, Math.min(top, mid), (i + 1) * w - 1, Math.max(top, mid) + 1, p);
+                }
+                p.setColor(0x55FFFFFF);
+                c.drawRect(0, mid, getWidth(), mid + 1, p);
+            }
+            @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+                if (e.getAction() == android.view.MotionEvent.ACTION_UP || e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    int i = (int) (e.getX() / (getWidth() / (float) r.evals.length));
+                    i = Math.max(0, Math.min(line.size() - 1, i));
+                    board.jumpToNode(line.get(i));
+                    updateUi();
+                }
+                return true;
+            }
+        };
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(host, 64));
+        gp.topMargin = UiKit.dp(host, 10);
+        card.addView(graph, gp);
+        if (!r.moments.isEmpty()) {
+            TextView head = StageViews.text(host, "Key moments", 11, StagePalette.DARK.dim, 800);
+            head.setPadding(0, UiKit.dp(host, 12), 0, UiKit.dp(host, 2));
+            card.addView(head);
+            for (ChessReview.Moment m : r.moments) {
+                int colour = m.label.equals("Blunder") ? 0xFFFF6B6B : m.label.equals("Mistake") ? 0xFFFFB347 : 0xFFFFD25A;
+                TextView row = StageViews.text(host, "Move " + ((m.ply + 1) / 2) + (m.ply % 2 == 1 ? "" : "…") + " · " + m.label
+                        + "   " + MovesGrid.figurine(m.san), 13.5f, 0xFFFFFFFF, 600);
+                row.setPadding(0, UiKit.dp(host, 8), 0, UiKit.dp(host, 8));
+                row.setCompoundDrawablePadding(UiKit.dp(host, 8));
+                android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+                dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                dot.setColor(colour);
+                dot.setBounds(0, 0, UiKit.dp(host, 9), UiKit.dp(host, 9));
+                row.setCompoundDrawables(dot, null, null, null);
+                row.setOnClickListener(v -> { board.jumpToNode(line.get(m.ply)); updateUi(); });
+                card.addView(row);
+            }
+        }
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cp.topMargin = UiKit.dp(host, 8);
+        reviewBox.addView(card, cp);
+    }
+
+    private View accuracy(String who, double pct) {
+        LinearLayout l = new LinearLayout(host);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.addView(StageViews.text(host, who, 11.5f, StagePalette.DARK.dim, 600));
+        l.addView(StageViews.text(host, Math.round(pct) + "% accuracy", 17, 0xFFFFFFFF, 800));
+        return l;
+    }
+
+    private View buildLobby() {
+        ScrollView sv = new ScrollView(host);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout col = new LinearLayout(host);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(UiKit.dp(host, 12), UiKit.dp(host, 12), UiKit.dp(host, 12), UiKit.dp(host, 16));
+        TextView hello = StageViews.text(host, "Chess", 20, 0xFFFFFFFF, 800);
+        hello.setPadding(UiKit.dp(host, 4), 0, 0, UiKit.dp(host, 10));
+        col.addView(hello);
+        String[][] cards = {
+                {"Play", "Board and engine", StageIcon.PAWN, "0xFF8F7BFF"},
+                {"Puzzles", "Rated tactics", StageIcon.BOLT_ICON, "0xFFFFB347"},
+                {"Library", "Your games and PGN files", StageIcon.FILE, "0xFF38D0C7"},
+                {"Analyse", "Find the best moves", StageIcon.BARS, "0xFFFF7AA8"}};
+        LinearLayout line = null;
+        for (int i = 0; i < cards.length; i++) {
+            if (i % 2 == 0) {
+                line = new LinearLayout(host);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = UiKit.dp(host, 8);
+                col.addView(line, lp);
+            }
+            final int which = i;
+            int tint = (int) Long.parseLong(cards[i][3].substring(2), 16);
+            LinearLayout card = new LinearLayout(host);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 14), UiKit.dp(host, 14), UiKit.dp(host, 14));
+            card.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 16));
+            FrameLayout tile = new FrameLayout(host);
+            tile.setBackground(StageUi.glass(host, tint, tint, 12));
+            tile.addView(StageViews.icon(host, cards[i][2], 0xFFFFFFFF, 2f, 22),
+                    new FrameLayout.LayoutParams(UiKit.dp(host, 22), UiKit.dp(host, 22), Gravity.CENTER));
+            card.addView(tile, new LinearLayout.LayoutParams(UiKit.dp(host, 42), UiKit.dp(host, 42)));
+            TextView t = StageViews.text(host, cards[i][0], 15, 0xFFFFFFFF, 700);
+            t.setPadding(0, UiKit.dp(host, 10), 0, 0);
+            card.addView(t);
+            card.addView(StageViews.text(host, cards[i][1], 11.5f, StagePalette.DARK.dim, 500));
+            card.setOnClickListener(v -> openCard(which));
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            cp.leftMargin = i % 2 == 1 ? UiKit.dp(host, 8) : 0;
+            line.addView(card, cp);
+        }
+        TextView recent = StageViews.text(host, "Recent games", 12, StagePalette.DARK.dim, 800);
+        recent.setPadding(UiKit.dp(host, 4), UiKit.dp(host, 18), 0, UiKit.dp(host, 6));
+        col.addView(recent);
+        recentBox = new LinearLayout(host);
+        recentBox.setOrientation(LinearLayout.VERTICAL);
+        col.addView(recentBox);
+        loadRecent();
+        sv.addView(col);
+        return sv;
+    }
+
+    private LinearLayout recentBox;
+
+    /** The last few imported or saved games; tap one to open it on the board. */
+    private void loadRecent() {
+        new Thread(() -> {
+            List<ChessLibrary.Entry> games = ChessLibrary.loadAll(host);
+            host.runOnUiThread(() -> {
+                recentBox.removeAllViews();
+                if (games.isEmpty()) {
+                    recentBox.addView(StageViews.text(host, "No games yet. Import a PGN in the Library.", 12.5f, StagePalette.DARK.dim, 500));
+                    return;
+                }
+                for (int i = 0; i < Math.min(4, games.size()); i++) {
+                    ChessLibrary.Entry g = games.get(i);
+                    LinearLayout row = new LinearLayout(host);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(UiKit.dp(host, 12), UiKit.dp(host, 10), UiKit.dp(host, 12), UiKit.dp(host, 10));
+                    row.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 14));
+                    LinearLayout words = new LinearLayout(host);
+                    words.setOrientation(LinearLayout.VERTICAL);
+                    words.addView(StageViews.line(host, g.white + " vs " + g.black, 14, 0xFFFFFFFF, 700));
+                    String sub = (g.event == null || g.event.isEmpty() ? g.src : g.event)
+                            + (g.date == null || g.date.isEmpty() || g.date.startsWith("?") ? "" : " · " + g.date);
+                    words.addView(StageViews.line(host, sub, 11.5f, StagePalette.DARK.dim, 500));
+                    row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                    row.addView(StageViews.text(host, g.result == null ? "" : g.result, 13, 0xFFFFFFFF, 800));
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    lp.bottomMargin = UiKit.dp(host, 6);
+                    row.setOnClickListener(v -> openGame(g.id));
+                    recentBox.addView(row, lp);
+                }
+            });
+        }).start();
+    }
+
+    private void openGame(String id) {
+        new Thread(() -> {
+            ChessLibrary.Entry e = ChessLibrary.findById(host, id);
+            if (e == null) return;
+            host.runOnUiThread(() -> {
+                board.loadSanMovesAsync(e.sans(), e.commentsForSans(), e.result, this::updateUi);
+                lobby.setVisibility(View.GONE);
+                game.setVisibility(View.VISIBLE);
+            });
+        }).start();
+    }
+
+    private void openCard(int which) {
+        if (which == 1) { host.startActivity(new android.content.Intent(host, ChessPuzzleListActivity.class)); return; }
+        if (which == 2) { host.startActivity(new android.content.Intent(host, ChessLibraryActivity.class)); return; }
+        lobby.setVisibility(View.GONE);
+        game.setVisibility(View.VISIBLE);
     }
 
     private LinearLayout.LayoutParams matchWrap() {

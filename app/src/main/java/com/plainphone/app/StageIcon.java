@@ -47,6 +47,9 @@ final class StageIcon extends Drawable {
     static final String CHECK = "P:M5 12l5 5L20 7";
     static final String PENCIL = "P:M4 20h4L19 9l-4-4L4 16z|P:M13 7l4 4";
     static final String CHECK_CIRCLE = "C:12,12,9|P:M8 12l3 3 5-6";
+    static final String SHIELD = "P:M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z|P:M9 12l2 2 4-4";
+    static final String WALLET = "R:3,6,18,13,2.5|P:M3 10h18M16 14.5h2";
+    static final String BELL = "P:M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4";
     static final String LOCK = "R:5,11,14,10,2|P:M8 11V8a4 4 0 018 0v3";
     static final String PAWN = "C:12,7,3|P:M9 11h6M10 11l-1 8M14 11l1 8M7 21h10";
     static final String MIC = "R:9,3,6,11,3|P:M5 11a7 7 0 0014 0M12 18v3";
@@ -60,6 +63,23 @@ final class StageIcon extends Drawable {
     static final String SEARCH = "C:11,11,7|P:M21 21l-4.3-4.3";
     static final String CLOSE = "P:M6 6l12 12M18 6L6 18";
     static final String CHEVRON_LEFT = "P:M15 6l-6 6 6 6";
+    static final String CURSOR = "P:M5 3l14 7-6 2-2 6z";
+    static final String RECT = "R:4,6,16,12,2";
+    static final String ELLIPSE = "P:M20 12a8 6 0 11-16 0 8 6 0 0116 0z";
+    static final String ARROW_DIAG = "P:M5 19L19 5M10 5h9v9";
+    static final String TYPE = "P:M5 6V4h14v2M12 4v16M9 20h6";
+    static final String ERASER = "P:M4 16l9-9 6 6-6 6H8zM9 11l6 6";
+    static final String UNDO = "P:M4 8h11a5 5 0 010 10h-4M8 4L4 8l4 4";
+    static final String REDO = "P:M20 8H9a5 5 0 000 10h4M16 4l4 4-4 4";
+    static final String COMPASS = "C:12,12,9|P:M15.5 8.5l-2 5-5 2 2-5z";
+    static final String DOWNLOAD = "P:M12 4v11M7 11l5 5 5-5M5 20h14";
+    static final String BOLT_ICON = "P:M13 3L5 13h6l-1 8 8-10h-6z";
+    static final String GEAR = "C:12,12,3|P:M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1";
+    static final String PIN = "P:M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3z";
+    static final String MORE = "C:5,12,1.4|C:12,12,1.4|C:19,12,1.4";
+    static final String SHARE = "C:6,12,2.5|C:18,6,2.5|C:18,18,2.5|P:M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6";
+    static final String TRASH = "P:M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13";
+    static final String FOLDER = "P:M3 6h6l2 2h10v11H3z";
     static final String CHEVRON_RIGHT = "P:M9 6l6 6-6 6";
 
     private final List<Object[]> ops = new ArrayList<>();

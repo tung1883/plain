@@ -18,7 +18,10 @@ enum Lock {
     RECORDER("recorder", "Unlocking the recorder"),
     APPS("apps", "Unlocking the app list"),
     SEARCH("search", "Unlocking search"),
-    DEV("dev", "Unlocking Dev");
+    DEV("dev", "Unlocking Dev"),
+    CODES("codes", "Unlocking the authenticator"),
+    MONEY("money", "Unlocking money"),
+    NOTIFS("notifs", "Unlocking notifications");
 
     static final String EXTRA_LOCK = "lock";
 

@@ -9,6 +9,20 @@ final class SearchJobs {
 
     static final String TYPE_FILE_INDEX = "search.file-index";
     static final String TYPE_CONTENT_INDEX = "search.content-index";
+    static final String TYPE_SCREENSHOTS = "search.screenshots";
+
+    /** Read new screenshots for payments (does nothing unless switched on in Money). */
+    static void startScreenshots(Context context) {
+        if (!ScreenshotScanner.enabled(context)) return;
+        if (JobQueue.anyOfType(context, TYPE_SCREENSHOTS)) {
+            JobQueue.resumeIfPending(context);
+            return;
+        }
+        if (ScreenshotScanner.candidates(context).isEmpty()) return;
+        JobQueue.enqueue(context, new JobQueue.Spec(TYPE_SCREENSHOTS)
+                .label("Reading screenshots for payments")
+                .priority(-34));
+    }
 
     static void startFileIndex(Context context) {
         if (JobQueue.anyOfType(context, TYPE_FILE_INDEX)) {
@@ -45,6 +59,6 @@ final class SearchJobs {
     }
 
     static boolean isType(String type) {
-        return TYPE_FILE_INDEX.equals(type) || TYPE_CONTENT_INDEX.equals(type);
+        return TYPE_FILE_INDEX.equals(type) || TYPE_CONTENT_INDEX.equals(type) || TYPE_SCREENSHOTS.equals(type);
     }
 }

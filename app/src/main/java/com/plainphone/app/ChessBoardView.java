@@ -1129,6 +1129,40 @@ final class ChessBoardView extends View {
         return sb.toString();
     }
 
+    /** FEN of the position at a move of the tree; en passant and move counters are rough. */
+    String fenOf(MoveNode n) {
+        StringBuilder sb = new StringBuilder();
+        for (int r = 0; r < 8; r++) {
+            int empty = 0;
+            for (int c = 0; c < 8; c++) {
+                char p = n.board[r][c];
+                if (p == 0) { empty++; continue; }
+                if (empty > 0) { sb.append(empty); empty = 0; }
+                sb.append(p);
+            }
+            if (empty > 0) sb.append(empty);
+            if (r < 7) sb.append('/');
+        }
+        sb.append(n.whiteTurn ? " w " : " b ");
+        int cr = n.castleRights;
+        String castling = "" + ((cr & 1) != 0 ? "K" : "") + ((cr & 2) != 0 ? "Q" : "")
+                + ((cr & 4) != 0 ? "k" : "") + ((cr & 8) != 0 ? "q" : "");
+        sb.append(castling.isEmpty() ? "-" : castling).append(" - 0 ").append(n.ply() / 2 + 1);
+        return sb.toString();
+    }
+
+    /** The start position followed by every move of the main line. */
+    List<MoveNode> mainlineNodes() {
+        List<MoveNode> out = new ArrayList<>();
+        MoveNode n = root;
+        out.add(n);
+        while (!n.children.isEmpty()) {
+            n = n.children.get(0);
+            out.add(n);
+        }
+        return out;
+    }
+
     private String uciMove(int fromRow, int fromCol, int toRow, int toCol) {
         char moving = position[fromRow][fromCol];
         boolean promotes = Character.toUpperCase(moving) == 'P' && (toRow == 0 || toRow == 7);

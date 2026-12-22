@@ -743,9 +743,29 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     private void renderRail() {
         rail.removeAllViews();
         List<String> parked = model.rail;
+        // Beyond seven the rest tuck behind a +N chip that opens them as a list.
+        final int visible = 7;
+        int shownCount = 0;
         for (String id : parked) {
             StageKind k = StageKind.of(id);
-            if (k != null) rail.addView(thumb(k), thumbParams(RAIL_DP));
+            if (k == null) continue;
+            if (shownCount++ >= visible) continue;
+            rail.addView(thumb(k), thumbParams(RAIL_DP));
+        }
+        if (parked.size() > visible) {
+            final List<String> more = new ArrayList<>(parked.subList(visible, parked.size()));
+            TextView chip = StageViews.text(activity, "+" + more.size(), 14, 0xFFFFFFFF, 800);
+            chip.setGravity(Gravity.CENTER);
+            chip.setBackground(StageViews.pressable(activity, 0x29FFFFFF, 0x47FFFFFF, 12));
+            chip.setContentDescription(more.size() + " more windows");
+            chip.setOnClickListener(v -> {
+                StagePopups.Card card = popups.bottom("More windows", null);
+                for (String id : more) {
+                    StageKind k = StageKind.of(id);
+                    if (k != null) card.window(k, null, () -> open(k.id, null));
+                }
+            });
+            rail.addView(chip, thumbParams(RAIL_DP));
         }
         if (parked.isEmpty()) {
             TextView none = StageViews.text(activity, "Nothing in the rail yet  +", 12, 0xCCFFFFFF, 700);
@@ -797,9 +817,58 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         t.addView(cross, corner);
         t.setContentDescription(kind.label + " window");
         t.setOnClickListener(v -> open(kind.id, null));
-        t.setOnLongClickListener(v -> {
-            showWindowMenu(kind.id);
-            return true;
+        // Hold, then drag along the rail to reorder; hold and let go to get the window menu.
+        final float[] down = new float[2];
+        final boolean[] armed = {false};
+        final boolean[] moved = {false};
+        final Runnable arm = () -> {
+            armed[0] = true;
+            t.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            t.animate().scaleX(1.12f).scaleY(1.12f).setDuration(90).start();
+            railScroll.requestDisallowInterceptTouchEvent(true);
+        };
+        t.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    down[0] = e.getRawX();
+                    down[1] = e.getRawY();
+                    armed[0] = false;
+                    moved[0] = false;
+                    v.postDelayed(arm, 420);
+                    return false;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (!armed[0]) {
+                        if (Math.hypot(e.getRawX() - down[0], e.getRawY() - down[1]) > dp(10)) v.removeCallbacks(arm);
+                        return false;
+                    }
+                    if (Math.abs(e.getRawX() - down[0]) > dp(8)) moved[0] = true;
+                    v.setTranslationX(e.getRawX() - down[0]);
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    v.removeCallbacks(arm);
+                    if (!armed[0]) return false;
+                    v.animate().scaleX(1f).scaleY(1f).translationX(0).setDuration(90).start();
+                    armed[0] = false;
+                    if (moved[0] && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                        float centre = v.getX() + v.getWidth() / 2f + (e.getRawX() - down[0]);
+                        int target = 0;
+                        for (int i = 0; i < rail.getChildCount(); i++) {
+                            View c = rail.getChildAt(i);
+                            if (c == v) continue;
+                            if (c.getX() + c.getWidth() / 2f < centre) target++;
+                        }
+                        int own = model.rail.indexOf(kind.id);
+                        if (own >= 0 && own < target) target = Math.max(0, target);
+                        model.moveRail(kind.id, target);
+                        render();
+                    } else {
+                        showWindowMenu(kind.id);
+                    }
+                    return true;
+                default:
+                    return false;
+            }
         });
         return t;
     }
@@ -965,9 +1034,48 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             });
             card.divider();
         }
-        for (StageKind k : StageKind.values()) {
-            if (model.onStage(k.id)) continue;
-            card.window(k, model.rail.contains(k.id) ? "In the rail" : null, () -> open(k.id, null));
+        LinearLayout[] holder = new LinearLayout[1];
+        Runnable[] refill = new Runnable[1];
+        String[] query = {""};
+        card.searchBox("Search windows", q -> { query[0] = q; refill[0].run(); });
+        holder[0] = card.section();
+        refill[0] = () -> {
+            holder[0].removeAllViews();
+            String q = query[0].toLowerCase(java.util.Locale.US);
+            int shown = 0;
+            for (StageKind k : StageKind.values()) {
+                if (k.legacy() || model.onStage(k.id)) continue;
+                if (!q.isEmpty() && !k.label.toLowerCase(java.util.Locale.US).contains(q)
+                        && !k.id.contains(q) && !keywords(k).contains(q)) continue;
+                shown++;
+                card.window(k, model.rail.contains(k.id) ? "In the rail" : null, () -> open(k.id, null));
+            }
+            if (shown == 0) {
+                TextView none = StageViews.text(activity, "No window matches “" + query[0] + "”.", 13, 0xA6FFFFFF, 500);
+                none.setPadding(dp(12), dp(14), dp(12), dp(14));
+                holder[0].addView(none);
+            }
+        };
+        refill[0].run();
+    }
+
+    /** Words that find a window besides its name: "2fa" finds Authenticator, "voice" the Recorder. */
+    private static String keywords(StageKind k) {
+        switch (k) {
+            case AUTH: return "2fa otp code login";
+            case RECORDER: return "voice audio mic memo recording";
+            case NOTES: return "write text sketch draw";
+            case TODO: return "task checklist calendar";
+            case VAULT: return "private encrypted secret files";
+            case CLOUD: return "github vercel supabase deploy server";
+            case MAP: return "places navigate offline compass";
+            case CHESS: return "game puzzles";
+            case MONEY: return "spend bank qr subscription";
+            case NOTIFS: return "digest history mute";
+            case SHELL: return "terminal computer";
+            case SCREEN: return "mirror remote computer";
+            case WEB: return "browser internet";
+            default: return "";
         }
     }
 

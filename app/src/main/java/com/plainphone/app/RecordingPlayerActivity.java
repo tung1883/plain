@@ -241,11 +241,125 @@ public class RecordingPlayerActivity extends Activity {
             t.setTypeface(StageUi.mono(this, 700));
         }
         playBtn.setTextSize(24);
-        playBtn.setBackground(StageViews.pressable(this, StageUi.VIOLET, StageUi.VIOLET, 38));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(this, 76), UiKit.dp(this, 76));
-        p.gravity = Gravity.CENTER_HORIZONTAL;
-        p.topMargin = UiKit.dp(this, 22);
-        content.addView(playBtn, p);
+        playBtn.setBackground(StageViews.pressable(this, StageUi.VIOLET, StageUi.VIOLET, 30));
+        LinearLayout transport = new LinearLayout(this);
+        transport.setGravity(Gravity.CENTER);
+        transport.addView(roundText(speedLabel(), 13, v -> {
+            float[] steps = {1f, 1.5f, 2f, 0.75f};
+            speedIndex = (speedIndex + 1) % steps.length;
+            if (svc != null) svc.playSpeed(steps[speedIndex]);
+            ((TextView) v).setText(speedLabel());
+        }), tp(52, 38, 0));
+        transport.addView(roundText("−10", 12, v -> { if (svc != null) svc.playSeekBy(-10000); }), tp(46, 46, 10));
+        transport.addView(playBtn, tp(66, 66, 10));
+        transport.addView(roundText("+10", 12, v -> { if (svc != null) svc.playSeekBy(10000); }), tp(46, 46, 10));
+        transport.addView(roundText("⚑", 15, v -> addBookmark()), tp(42, 38, 10));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
+        p.topMargin = UiKit.dp(this, 16);
+        content.addView(transport, p);
+        addTabs(content, gap);
+    }
+
+    private int speedIndex;
+
+    private String speedLabel() {
+        return new String[]{"1×", "1.5×", "2×", "0.75×"}[speedIndex];
+    }
+
+    private LinearLayout.LayoutParams tp(int w, int h, int left) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(this, w), UiKit.dp(this, h));
+        p.leftMargin = UiKit.dp(this, left);
+        return p;
+    }
+
+    private TextView roundText(String s, float sp, View.OnClickListener click) {
+        TextView t = StageViews.text(this, s, sp, Skin.cur().ink, 700);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(StageViews.pressable(this, Skin.STAGE.press, Skin.STAGE.outline, 23));
+        t.setOnClickListener(click);
+        return t;
+    }
+
+    private String bookmarkKey() { return "bm_" + (recId != null ? recId : String.valueOf(docId)); }
+
+    private java.util.List<Integer> bookmarks() {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        String raw = getSharedPreferences("recorder_marks", MODE_PRIVATE).getString(bookmarkKey(), "");
+        for (String part : raw.split(",")) {
+            try { if (!part.isEmpty()) out.add(Integer.parseInt(part)); } catch (NumberFormatException ignored) { }
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    private void addBookmark() {
+        if (svc == null) return;
+        java.util.List<Integer> all = bookmarks();
+        all.add(svc.position());
+        StringBuilder sb = new StringBuilder();
+        for (int ms : all) sb.append(sb.length() == 0 ? "" : ",").append(ms);
+        getSharedPreferences("recorder_marks", MODE_PRIVATE).edit().putString(bookmarkKey(), sb.toString()).apply();
+        Toast.makeText(this, "Bookmark at " + fmt(svc.position()), Toast.LENGTH_SHORT).show();
+        if (tabBody != null) showTab(tabIndex);
+    }
+
+    private LinearLayout tabBody;
+    private int tabIndex;
+    private LinearLayout tabRow;
+
+    /** Bookmarks and Info under the controls. */
+    private void addTabs(LinearLayout content, int gap) {
+        tabRow = new LinearLayout(this);
+        tabRow.setBackground(StageUi.glass(this, Skin.STAGE.card, Skin.STAGE.outline, 12));
+        tabRow.setPadding(UiKit.dp(this, 3), UiKit.dp(this, 3), UiKit.dp(this, 3), UiKit.dp(this, 3));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
+        rp.topMargin = UiKit.dp(this, 16);
+        content.addView(tabRow, rp);
+        tabBody = new LinearLayout(this);
+        tabBody.setOrientation(LinearLayout.VERTICAL);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(tabBody);
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f);
+        bp.topMargin = UiKit.dp(this, 8);
+        content.addView(scroll, bp);
+        showTab(0);
+    }
+
+    private void showTab(int index) {
+        tabIndex = index;
+        tabRow.removeAllViews();
+        String[] names = {"Bookmarks", "Info"};
+        for (int i = 0; i < names.length; i++) {
+            final int at = i;
+            TextView t = StageViews.text(this, names[i], 12.5f, i == index ? 0xFFFFFFFF : Skin.cur().ink, 700);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(0, UiKit.dp(this, 8), 0, UiKit.dp(this, 8));
+            if (i == index) t.setBackground(StageViews.pressable(this, StageUi.VIOLET, StageUi.VIOLET, 9));
+            t.setOnClickListener(v -> showTab(at));
+            tabRow.addView(t, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        }
+        tabBody.removeAllViews();
+        if (index == 0) {
+            java.util.List<Integer> marks = bookmarks();
+            if (marks.isEmpty()) tabBody.addView(StageViews.text(this, "Tap ⚑ while playing to mark a moment.", 13, Skin.cur().dim, 500));
+            for (int ms : marks) {
+                TextView row = StageViews.text(this, "⚑  " + fmt(ms), 14.5f, Skin.cur().ink, 600);
+                row.setPadding(0, UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
+                row.setOnClickListener(v -> {
+                    if (svc != null && svc.duration() > 0) svc.playSeekFraction(ms / (float) svc.duration());
+                });
+                tabBody.addView(row);
+            }
+        } else {
+            String[] kv = {"Length", svc != null ? fmt(svc.duration()) : "", "Details", metaLine()};
+            for (int i = 0; i < kv.length; i += 2) {
+                LinearLayout line = new LinearLayout(this);
+                line.setPadding(0, UiKit.dp(this, 8), 0, UiKit.dp(this, 8));
+                line.addView(StageViews.text(this, kv[i], 13, Skin.cur().dim, 600), new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+                line.addView(StageViews.text(this, kv[i + 1], 13, Skin.cur().ink, 600));
+                tabBody.addView(line);
+            }
+        }
     }
 
     private TextView smallTime(String s) {

@@ -128,6 +128,18 @@ class Todos {
         save(context, todos);
     }
 
+    /** Set ({@code value} non-null) or remove ({@code null}) a {@code key:value} tag on one task. */
+    static void setTag(Context context, int index, String key, String value) {
+        List<Todo> todos = load(context);
+        if (index < 0 || index >= todos.size()) return;
+        Todo t = todos.get(index);
+        String d = t.description.replaceAll("(?:^|\\s)" + java.util.regex.Pattern.quote(key) + ":\\S+", " ")
+                .replaceAll("\\s{2,}", " ").trim();
+        if (value != null) d = (d + " " + key + ":" + value).trim();
+        t.description = d;
+        save(context, todos);
+    }
+
     static void delete(Context context, int index) {
         List<Todo> todos = load(context);
         if (index < 0 || index >= todos.size()) return;

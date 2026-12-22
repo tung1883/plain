@@ -13,10 +13,14 @@ enum StageKind {
     CHESS("chess", "Chess", StageIcon.PAWN, 0xFF2B3440, 0xFF0F141B),
     MAP("map", "Map", StageIcon.GLOBE, 0xFF2FCB8E, 0xFF128F63),
     STATS("stats", "Stats", StageIcon.BARS, 0xFF4C8DFF, 0xFF2753D6),
+    CLOUD("cloud", "Cloud", StageIcon.CLOUD, 0xFF6FA8FF, 0xFF3B5BDB),
     GITHUB("github", "GitHub", StageIcon.FILE_CODE, 0xFF2B3440, 0xFF0F141B),
     VERCEL("vercel", "Vercel", StageIcon.CHIP, 0xFF2B3440, 0xFF0F141B),
     SUPABASE("supabase", "Supabase", StageIcon.SERVER, 0xFF2FCB8E, 0xFF128F63),
-    ART("art", "Home art", StageIcon.IMAGE, 0xFFB46BFF, 0xFF6D5EF5);
+    ART("art", "Home art", StageIcon.IMAGE, 0xFFB46BFF, 0xFF6D5EF5),
+    AUTH("auth", "Authenticator", StageIcon.SHIELD, 0xFF4CC9F0, 0xFF2A82B8),
+    MONEY("money", "Money", StageIcon.WALLET, 0xFF2FCB8E, 0xFF128F63),
+    NOTIFS("notifs", "Notifications", StageIcon.BELL, 0xFFFF9A4D, 0xFFE5571C);
 
     final String id;
     final String label;
@@ -30,6 +34,11 @@ enum StageKind {
         this.icon = icon;
         this.top = top;
         this.bottom = bottom;
+    }
+
+    /** The three per-service windows the single Cloud window replaces; still restored, no longer offered. */
+    boolean legacy() {
+        return this == GITHUB || this == VERCEL || this == SUPABASE;
     }
 
     /** Whether the window is pale frosted glass rather than dark. */

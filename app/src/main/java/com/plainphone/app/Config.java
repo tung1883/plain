@@ -1547,7 +1547,7 @@ class Config {
                 .remove("relock_seconds")
                 .remove("applock_enabled").remove("settings_lock_enabled")
                 .remove("locked_packages");
-        for (String area : new String[]{"notes", "todos", "recorder", "apps", "search", "dev"}) {
+        for (String area : new String[]{"notes", "todos", "recorder", "apps", "search", "dev", "codes", "money", "notifs"}) {
             e.remove(area + "_locked").remove(area + "_unlock_until");
         }
         for (String key : p.getAll().keySet()) {

@@ -34,7 +34,7 @@ final class AutoCommands {
 
     static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_-]{0,19}");
     /** Words search already uses. */
-    private static final String[] RESERVED = {"todo", "note"};
+    private static final String[] RESERVED = {"todo", "note", "spend", "otp", "qr", "sub", "snip", "unsnip"};
     private static final String FILE = "automation_commands.json";
 
     // ------------------------------------------------------------------ names

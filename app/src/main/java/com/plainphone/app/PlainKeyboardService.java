@@ -407,6 +407,13 @@ public class PlainKeyboardService extends InputMethodService
     }
 
     @Override
+    public boolean sendPicture(java.io.File png) {
+        java.util.List<String> accepted = fieldMimeTypes();
+        if (!accepted.isEmpty() && !mimeAccepted(accepted, "image/png")) return false;
+        return commitFile(png, "image/png");
+    }
+
+    @Override
     public void attachFile(java.io.File file) {
         String ext = android.webkit.MimeTypeMap.getFileExtensionFromUrl(android.net.Uri.fromFile(file).toString());
         String mime = ext == null || ext.isEmpty() ? null

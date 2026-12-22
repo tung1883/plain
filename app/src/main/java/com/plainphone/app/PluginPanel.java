@@ -40,6 +40,17 @@ abstract class PluginPanel implements PanelContent, SelectionHost {
 
     void afterRoot() {}
 
+    /** The settings page of this window, or null; Stage shows it as a gear in the title bar. */
+    Class<?> settingsPage() { return null; }
+
+    @Override
+    public View[] titleButtons(Context ctx) {
+        Class<?> page = settingsPage();
+        if (page == null || !Skin.cur().stage) return null;
+        return new View[]{StageViews.iconButton(ctx, StageIcon.GEAR, 0xFF9FB0CF, 15, "Settings",
+                () -> ctx.startActivity(new android.content.Intent(ctx, page)))};
+    }
+
     private Lock lock() {
         HomeMode s = section();
         if (s == null) return null;
@@ -67,12 +78,15 @@ abstract class PluginPanel implements PanelContent, SelectionHost {
         });
         // Column like the home screen: selection bar on top (under the header), list below it.
         bar = new SelectionBar(ctx);
+        bar.useBottomActions();
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         col.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        if (bar.bottomBar() != null) col.addView(bar.bottomBar(), new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(col, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 

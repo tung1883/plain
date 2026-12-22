@@ -100,6 +100,9 @@ final class StagePopups {
         scroll.addView(card.rows);
         card.rows.setClickable(true);   // taps between rows must not fall through to the scrim
         layer.addView(scroll, p);
+        card.scroll = scroll;
+        card.place = p;
+        card.restBottom = p.bottomMargin;
         host.addView(layer, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         open = layer;
         changed.run();
@@ -110,6 +113,18 @@ final class StagePopups {
     /** The rows of an open card. Tapping a row closes the card and then runs its action. */
     final class Card {
         final LinearLayout rows;
+        /** Where new rows go: the card itself, or a part of it that can be rebuilt. */
+        private LinearLayout dest;
+        ScrollView scroll;
+        FrameLayout.LayoutParams place;
+        int restBottom;
+
+        /** With the keyboard up the card drops to the screen's foot; the dock's gap is only for when it is down. */
+        void typing(boolean on) {
+            if (place == null || scroll == null) return;
+            place.bottomMargin = on ? dp(8) : restBottom;
+            scroll.setLayoutParams(place);
+        }
         private final boolean light;
         private final int ink;
         private final int dim;
@@ -121,6 +136,39 @@ final class StagePopups {
             rows = new LinearLayout(c);
             rows.setOrientation(LinearLayout.VERTICAL);
             rows.setPadding(dp(9), dp(9), dp(9), dp(9));
+            dest = rows;
+        }
+
+        /** A part of the card that can be emptied and filled again; later rows go into it. */
+        LinearLayout section() {
+            LinearLayout part = new LinearLayout(host.getContext());
+            part.setOrientation(LinearLayout.VERTICAL);
+            rows.addView(part);
+            dest = part;
+            return part;
+        }
+
+        /** A search box under the heading; {@code onQuery} runs on every change. */
+        void searchBox(String hint, java.util.function.Consumer<String> onQuery) {
+            Context c = host.getContext();
+            android.widget.EditText box = new android.widget.EditText(c);
+            box.setHint(hint);
+            box.setSingleLine(true);
+            box.setTextSize(14.5f);
+            box.setTypeface(StageUi.font(c, 500));
+            box.setTextColor(ink);
+            box.setHintTextColor(dim);
+            box.setBackground(StageUi.glass(c, light ? 0x0F000000 : 0x24FFFFFF, light ? 0x1F000000 : 0x38FFFFFF, 14));
+            box.setPadding(dp(14), dp(10), dp(14), dp(10));
+            box.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int b, int n) {}
+                public void onTextChanged(CharSequence s, int a, int b, int n) { onQuery.accept(s.toString().trim()); }
+                public void afterTextChanged(android.text.Editable s) {}
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
+            lp.setMargins(dp(4), 0, dp(4), dp(6));
+            rows.addView(box, lp);
+            box.setOnFocusChangeListener((v, focused) -> typing(focused));
         }
 
         private Drawable background() {
@@ -154,7 +202,7 @@ final class StagePopups {
                 s.setPadding(dp(6), 0, 0, 0);
                 row.addView(s);
             }
-            rows.addView(row);
+            dest.addView(row);
         }
 
         /** A plain action with an icon. */
@@ -164,7 +212,7 @@ final class StagePopups {
             int colour = destructive ? (light ? 0xFFD83A4A : 0xFFFF8A8A) : ink;
             row.addView(StageViews.icon(c, icon, colour, 2.1f, 18), new LinearLayout.LayoutParams(dp(18), dp(18)));
             row.addView(words(label, detail, colour), wordsParams());
-            rows.addView(row);
+            dest.addView(row);
         }
 
         /** A row led by a window kind's tile. */
@@ -173,7 +221,7 @@ final class StagePopups {
             LinearLayout row = row(click);
             row.addView(StageViews.tile(c, kind.top, kind.bottom, kind.icon, 32));
             row.addView(words(kind.label, detail, ink), wordsParams());
-            rows.addView(row);
+            dest.addView(row);
         }
 
         void divider() {
@@ -181,7 +229,7 @@ final class StagePopups {
             line.setBackgroundColor(light ? 0x1F000000 : 0x24FFFFFF);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, 1);
             p.setMargins(dp(7), dp(7), dp(7), dp(7));
-            rows.addView(line, p);
+            dest.addView(line, p);
         }
 
         private LinearLayout row(Runnable click) {

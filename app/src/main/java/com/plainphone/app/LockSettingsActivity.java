@@ -91,6 +91,9 @@ public class LockSettingsActivity extends Activity {
         lockRow("Voice recorder", Lock.RECORDER.area, Lock.RECORDER.isLocked(this));
         lockRow("Search", Lock.SEARCH.area, Lock.SEARCH.isLocked(this));
         lockRow("Dev", Lock.DEV.area, Lock.DEV.isLocked(this));
+        lockRow("Authenticator", Lock.CODES.area, Lock.CODES.isLocked(this));
+        lockRow("Money", Lock.MONEY.area, Lock.MONEY.isLocked(this));
+        lockRow("Notifications", Lock.NOTIFS.area, Lock.NOTIFS.isLocked(this));
 
         lockRow("Plain Settings", "settings", Config.isSettingsLockEnabled(this));
     }

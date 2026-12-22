@@ -319,6 +319,62 @@ final class MapPanel implements MapSearchOverlay.Host {
         if (source != null) source.setGeoJson(FeatureCollection.fromFeatures(new Feature[0]));
     }
 
+    private LinearLayout placeCard;
+
+    @Override
+    public void showPlaceCard(String name, LatLng point, Runnable directions) {
+        hidePlaceCard();
+        placeCard = new LinearLayout(activity);
+        placeCard.setGravity(Gravity.CENTER_VERTICAL);
+        placeCard.setPadding(UiKit.dp(activity, 14), UiKit.dp(activity, 12), UiKit.dp(activity, 10), UiKit.dp(activity, 12));
+        placeCard.setBackground(UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
+        LinearLayout words = new LinearLayout(activity);
+        words.setOrientation(LinearLayout.VERTICAL);
+        TextView title = new TextView(activity);
+        title.setText(name);
+        title.setTextColor(Color.BLACK);
+        title.setTextSize(15);
+        title.setTypeface(Fonts.current(activity));
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        words.addView(title);
+        TextView sub = new TextView(activity);
+        LatLng here = lastKnownLocation();
+        String distance = "";
+        if (here != null) {
+            double km = here.distanceTo(point) / 1000.0;
+            distance = km < 1 ? " · " + Math.round(km * 1000) + " m away" : String.format(java.util.Locale.US, " · %.1f km away", km);
+        }
+        sub.setText(String.format(java.util.Locale.US, "%.4f, %.4f", point.getLatitude(), point.getLongitude()) + distance);
+        sub.setTextColor(0xFF777777);
+        sub.setTextSize(12);
+        sub.setTypeface(Fonts.current(activity));
+        words.addView(sub);
+        placeCard.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView go = new TextView(activity);
+        go.setText("Directions");
+        go.setTextColor(Color.WHITE);
+        go.setTextSize(13);
+        go.setTypeface(Fonts.current(activity));
+        go.setGravity(Gravity.CENTER);
+        go.setPadding(UiKit.dp(activity, 14), UiKit.dp(activity, 9), UiKit.dp(activity, 14), UiKit.dp(activity, 9));
+        go.setBackground(UiKit.rounded(activity, Skin.cur().stage ? StageUi.VIOLET : Color.BLACK, 0, 0f, UiKit.R_SM));
+        go.setOnClickListener(v -> { directions.run(); hidePlaceCard(); });
+        placeCard.addView(go);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        lp.setMargins(UiKit.dp(activity, 12), 0, UiKit.dp(activity, 12), UiKit.dp(activity, 14));
+        root.addView(placeCard, lp);
+    }
+
+    @Override
+    public void hidePlaceCard() {
+        if (placeCard != null) {
+            root.removeView(placeCard);
+            placeCard = null;
+        }
+    }
+
     @Override
     public void showPin(String id, LatLng point) {
         if (style == null) return;

@@ -69,11 +69,49 @@ final class NavPanel {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         root.addView(root2, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (Skin.cur().stage) stageChrome(activity, tabs);
 
         activeTab = 0;
         restyleTabs();
         compassPanel.view().setVisibility(View.GONE);
         areasPanel.view().setVisibility(View.GONE);
+    }
+
+    private LinearLayout rail;
+    private TextView backToMap;
+
+    /** Stage: the map fills the window; compass and offline areas are round buttons over it. */
+    private void stageChrome(Activity a, LinearLayout tabs) {
+        tabs.setVisibility(View.GONE);
+        tabContainer.setPadding(0, 0, 0, 0);
+        rail = new LinearLayout(a);
+        rail.setOrientation(LinearLayout.VERTICAL);
+        String[] icons = {StageIcon.GLOBE, StageIcon.ARROW_UP, StageIcon.SERVER};
+        String[] names = {"Map", "Compass", "Offline areas"};
+        for (int i = 1; i < icons.length; i++) {
+            final int idx = i;
+            android.widget.FrameLayout b = StageViews.roundButton(a, i == 1 ? StageIcon.COMPASS : StageIcon.DOWNLOAD, names[i], () -> selectTab(idx));
+            b.setBackground(StageViews.pressable(a, 0xE60F141F, 0x55FFFFFF, 20));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(a, 40), UiKit.dp(a, 40));
+            p.topMargin = UiKit.dp(a, 8);
+            rail.addView(b, p);
+        }
+        FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.TOP);
+        rp.topMargin = UiKit.dp(a, 64);
+        rp.rightMargin = UiKit.dp(a, 10);
+        root.addView(rail, rp);
+
+        backToMap = StageViews.text(a, "←  Map", 13, 0xFFFFFFFF, 700);
+        backToMap.setPadding(UiKit.dp(a, 14), UiKit.dp(a, 9), UiKit.dp(a, 14), UiKit.dp(a, 9));
+        backToMap.setBackground(StageViews.pressable(a, 0xE60F141F, 0x55FFFFFF, 18));
+        backToMap.setOnClickListener(v -> selectTab(0));
+        backToMap.setVisibility(View.GONE);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.START | Gravity.TOP);
+        bp.topMargin = UiKit.dp(a, 10);
+        bp.leftMargin = UiKit.dp(a, 10);
+        root.addView(backToMap, bp);
     }
 
     View view() { return root; }
@@ -93,6 +131,10 @@ final class NavPanel {
         compassPanel.view().setVisibility(index == 1 ? View.VISIBLE : View.GONE);
         areasPanel.view().setVisibility(index == 2 ? View.VISIBLE : View.GONE);
         if (index == 2) areasPanel.refresh();
+        if (rail != null) {
+            rail.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+            backToMap.setVisibility(index == 0 ? View.GONE : View.VISIBLE);
+        }
         compassPanel.setActive(sectionActive && index == 1);
         restyleTabs();
     }

@@ -1,6 +1,7 @@
 package com.plainphone.app;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,6 +25,7 @@ final class RecorderPanel extends PluginPanel implements StageLight {
     @Override public String kind() { return "recorder"; }
     @Override public String title() { return "Recorder"; }
     @Override HomeMode section() { return HomeMode.RECORDER; }
+    @Override Class<?> settingsPage() { return RecorderSettingsActivity.class; }
 
     @Override void renderNormal(List<Object> rows) { RecorderSection.render(this, rows); }
     @Override void renderSelectionRows(List<Object> rows) { RecorderSection.renderSelection(this, rows); }
@@ -92,6 +94,19 @@ final class RecorderPanel extends PluginPanel implements StageLight {
     }
 
     private void onTakeDone() {
+        java.util.List<Long> marks = take.marks();
+        if (!marks.isEmpty()) {
+            // The service saves the take a moment later; hang the flags on the newest recording then.
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                Recording newest = null;
+                for (Recording r : Recorder.all(ctx)) if (newest == null || r.createdAt > newest.createdAt) newest = r;
+                if (newest == null) return;
+                StringBuilder sb = new StringBuilder();
+                for (long ms : marks) sb.append(sb.length() == 0 ? "" : ",").append(ms);
+                ctx.getSharedPreferences("recorder_marks", Context.MODE_PRIVATE).edit()
+                        .putString("bm_" + newest.id, sb.toString()).apply();
+            }, 1200);
+        }
         take.release();
         take.setVisibility(View.GONE);
         RecorderSection.suppressCard();
