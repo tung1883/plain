@@ -157,7 +157,7 @@ final class RecordingSurface extends LinearLayout {
 
         timeView = new TextView(ctx);
         timeView.setText("0:00");
-        timeView.setTextColor(0xFFFFFFFF);
+        timeView.setTextColor(ink());
         timeView.setTextSize(44);
         timeView.setTypeface(font);
         timeView.setGravity(Gravity.CENTER);
@@ -168,6 +168,7 @@ final class RecordingSurface extends LinearLayout {
         addView(timeView, tp);
 
         wave = new WaveformView(ctx);
+        if (light) wave.setColors(0xFFD83A4A, 0x33283250, 0xFF1B2030);
         addView(wave, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (density * 76)));
 
@@ -215,6 +216,18 @@ final class RecordingSurface extends LinearLayout {
     /** The moments flagged during this take, in milliseconds. */
     java.util.List<Long> marks() { return new java.util.ArrayList<>(flagged); }
 
+    private boolean light;
+
+    /** Draw for a pale Stage window: dark text, a red waveform, quiet grey buttons. */
+    void setLight(boolean on) {
+        light = on;
+        if (uiBuilt) { uiBuilt = false; flagged.clear(); }
+    }
+
+    private int ink() { return light ? 0xFF1B2030 : 0xFFFFFFFF; }
+    private int soft() { return light ? 0x14283250 : 0x33FFFFFF; }
+    private int edge() { return light ? 0x24283250 : 0x40FFFFFF; }
+
     private View levelFill;
     private boolean discarded;
 
@@ -233,7 +246,7 @@ final class RecordingSurface extends LinearLayout {
             StringBuilder sb = new StringBuilder();
             for (long ms : flagged) sb.append(sb.length() == 0 ? "⚑ " : "     ⚑ ").append(fmt(ms));
             marks.setText(sb);
-            marks.setTextColor(0xFFFFFFFF);
+            marks.setTextColor(ink());
         });
         TextView stop = round("■", 24, 0xFFFFFFFF, 68, true, v -> stop());
         stagePause = round("❚❚", 15, 0xFF283250, 46, false, v -> {
@@ -244,7 +257,7 @@ final class RecordingSurface extends LinearLayout {
         buttons.addView(stagePause, size(46, 22));
         // the input level, under the waveform
         LinearLayout track = new LinearLayout(ctx);
-        track.setBackground(StageUi.glass(ctx, 0x33FFFFFF, 0x00000000, 4));
+        track.setBackground(StageUi.glass(ctx, soft(), 0x00000000, 4));
         levelFill = new View(ctx);
         levelFill.setBackground(StageUi.glass(ctx, 0xFF2FCB8E, 0, 4));
         track.addView(levelFill, new LinearLayout.LayoutParams(0, UiKit.dp(ctx, 7)));
@@ -263,11 +276,11 @@ final class RecordingSurface extends LinearLayout {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         kp.topMargin = UiKit.dp(ctx, 8);
         addView(keeps, kp);
-        timeView.setTextColor(0xFFFFFFFF);
-        TextView discard = StageViews.text(ctx, "Discard", 13, 0xFFFFFFFF, 700);
+        timeView.setTextColor(ink());
+        TextView discard = StageViews.text(ctx, "Discard", 13, ink(), 700);
         discard.setGravity(Gravity.CENTER);
         discard.setPadding(UiKit.dp(ctx, 18), UiKit.dp(ctx, 9), UiKit.dp(ctx, 18), UiKit.dp(ctx, 9));
-        discard.setBackground(StageViews.pressable(ctx, 0x33FFFFFF, 0x40FFFFFF, 16));
+        discard.setBackground(StageViews.pressable(ctx, soft(), edge(), 16));
         discard.setOnClickListener(v -> { discarded = true; stop(); });
         LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dp.topMargin = UiKit.dp(ctx, 14);
@@ -281,9 +294,9 @@ final class RecordingSurface extends LinearLayout {
     }
 
     private TextView round(String label, float sp, int ink, int dp, boolean red, OnClickListener click) {
-        TextView t = StageViews.text(ctx, label, sp, red ? 0xFFFFFFFF : 0xFFFFFFFF, 700);
+        TextView t = StageViews.text(ctx, label, sp, red ? 0xFFFFFFFF : ink(), 700);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(StageViews.pressable(ctx, red ? 0xFFD83A4A : 0x33FFFFFF, red ? 0xFFD83A4A : 0x40FFFFFF, dp / 2f));
+        t.setBackground(StageViews.pressable(ctx, red ? 0xFFD83A4A : soft(), red ? 0xFFD83A4A : edge(), dp / 2f));
         t.setOnClickListener(click);
         return t;
     }

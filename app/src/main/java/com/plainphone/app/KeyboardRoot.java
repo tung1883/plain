@@ -275,7 +275,10 @@ final class KeyboardRoot extends LinearLayout {
 
         LinearLayout bar = new LinearLayout(ctx);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 3), PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 3));
+        // In Stage the keyboard has rounded top corners (20 dp, clipped), and the highlighted ABC sits in the
+        // left one: keep it clear of the curve, or its corner is cut off and runs over the keyboard's border.
+        if (PanelKit.stage) bar.setPadding(PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 7), PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 3));
+        else bar.setPadding(PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 3), PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 3));
         abc = new PanelKit.IconView(ctx, KeyIcons.KEYS);
         abc.setOnClickListener(v -> show(P_KEYS));
         LayoutParams abcLp = new LayoutParams(PanelKit.dp(ctx, 40), PanelKit.dp(ctx, 30));

@@ -37,7 +37,7 @@ final class CloudPanel implements PanelContent {
     @Override
     public View[] titleButtons(Context c) {
         if (!Skin.cur().stage) return null;
-        android.widget.FrameLayout gear = StageViews.iconButton(c, StageIcon.GEAR, 0xFF9FB0CF, 15, "Cloud settings", () -> {});
+        android.widget.FrameLayout gear = StageViews.gearButton(c, "Cloud settings", () -> {});
         gear.setOnClickListener(v -> StageMenu.show(gear, new String[]{"Add a service", "Alerts and all services"}, i ->
                 c.startActivity(new Intent(c, i == 0 ? CloudAddActivity.class : CloudActivity.class))));
         return new View[]{gear};

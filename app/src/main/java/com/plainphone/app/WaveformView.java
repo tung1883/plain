@@ -43,6 +43,14 @@ class WaveformView extends View {
         head.setColor(Color.WHITE);
     }
 
+    /** Other colours for the bars, for a pale window: lit and dim ones and the playhead. */
+    void setColors(int litColor, int dimColor, int headColor) {
+        lit.setColor(litColor);
+        dim.setColor(dimColor);
+        head.setColor(headColor);
+        invalidate();
+    }
+
     void pushLevel(int level) {
         staticMode = false;
         if (ringLen < LIVE_BARS) {

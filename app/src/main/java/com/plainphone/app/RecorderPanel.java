@@ -48,7 +48,8 @@ final class RecorderPanel extends PluginPanel implements StageLight {
     /** The take surface keeps its dark dials, on a panel of its own. */
     @Override
     public void useLightWindow() {
-        take.setBackgroundColor(0xF5161B28);
+        take.setBackgroundColor(0xFFF1F2F8);
+        take.setLight(true);
     }
 
     /** "+ New recording" or the live card: show the take here instead of opening a screen. */

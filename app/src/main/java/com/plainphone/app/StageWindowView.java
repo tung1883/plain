@@ -142,8 +142,17 @@ final class StageWindowView extends LinearLayout {
         if (extra != null) {
             for (View button : extra) {
                 if (button.getParent() != null) ((ViewGroup) button.getParent()).removeView(button);
-                button.setMinimumWidth(dp(34));
-                bar.addView(button, new LayoutParams(StageViews.WRAP, StageViews.MATCH));
+                // A window's own icon button (the gear) gets the bar's icon colour and width, so it matches the buttons beside it.
+                boolean iconOnly = button instanceof FrameLayout && ((FrameLayout) button).getChildCount() == 1
+                        && ((FrameLayout) button).getChildAt(0) instanceof android.widget.ImageView
+                        && ((android.widget.ImageView) ((FrameLayout) button).getChildAt(0)).getDrawable() instanceof StageIcon;
+                if (iconOnly) {
+                    ((StageIcon) ((android.widget.ImageView) ((FrameLayout) button).getChildAt(0)).getDrawable()).setColor(barIcon);
+                    bar.addView(button, new LayoutParams(dp(30), StageViews.MATCH));
+                } else {
+                    button.setMinimumWidth(dp(34));
+                    bar.addView(button, new LayoutParams(StageViews.WRAP, StageViews.MATCH));
+                }
                 extras.add(button);
             }
         }
@@ -185,6 +194,9 @@ final class StageWindowView extends LinearLayout {
             for (int i = 0; i < group.getChildCount(); i++) lighten(group.getChildAt(i));
         }
     }
+
+    /** Whether this window is drawn pale (so a menu opened from it should be too). */
+    boolean isLight() { return kind.light(); }
 
     /** The content's own title, shown after the window's name when it says something more. */
     void setTitle(String contentTitle, String hostLabel) {

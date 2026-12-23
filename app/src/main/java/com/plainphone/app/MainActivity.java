@@ -319,6 +319,11 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         return true;
     }
 
+    /** Stage: the window in front is pale. */
+    boolean focusedWindowIsPale() {
+        return stage != null && stage.focusedIsPale();
+    }
+
     void openStageChessPage() {
         if (stage != null) stage.openChess();
     }

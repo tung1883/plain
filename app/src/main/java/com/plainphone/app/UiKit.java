@@ -563,8 +563,47 @@ class UiKit {
 
     /** Step 2, once {@code dialog} was created from {@link #wrapScrim}'s return value and
      *  {@code content} has been fully populated — shows it and finishes window setup. */
+    private static double lum(int c) {
+        return (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+    }
+
+    /** Recolours a dialog built for the dark look into the pale one: dark boxes white, white text dark, grey text softer. */
+    private static void tintPale(View v) {
+        if (v instanceof android.widget.TextView) {
+            android.widget.TextView t = (android.widget.TextView) v;
+            int c = t.getCurrentTextColor(), a = c & 0xFF000000;
+            double l = lum(c);
+            if (l > 0.8) t.setTextColor(a | 0x1B2030);
+            else if (l > 0.35 && l < 0.8 && Math.abs(((c >> 16) & 255) - (c & 255)) < 24) t.setTextColor(a | 0x6A7488);
+            if (t instanceof android.widget.EditText) t.setHintTextColor(0xFF8A94A6);
+        }
+        android.graphics.drawable.Drawable bg = v.getBackground();
+        if (bg instanceof GradientDrawable) {
+            GradientDrawable g = (GradientDrawable) bg.mutate();
+            android.content.res.ColorStateList fill = g.getColor();
+            if (fill != null && Color.alpha(fill.getDefaultColor()) > 0x80 && lum(fill.getDefaultColor()) < 0.3) {
+                g.setColor(0xFFFFFFFF);
+                g.setStroke(Math.max(1, Math.round(v.getResources().getDisplayMetrics().density)), 0x24283250);
+            }
+        } else if (bg instanceof ColorDrawable) {
+            int c = ((ColorDrawable) bg).getColor();
+            if (Color.alpha(c) > 0 && Color.alpha(c) < 0x90 && lum(c) > 0.6) v.setBackgroundColor((Color.alpha(c) & 0xFF) << 24 | 0x283250);
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) tintPale(g.getChildAt(i));
+        }
+    }
+
     static void finishCentered(android.app.AlertDialog dialog, android.widget.FrameLayout scrim) {
         scrim.setOnClickListener(v -> dialog.dismiss());
+        // A dialog opened from a pale Stage window is pale too (rename, delete, new folder and the rest).
+        for (android.content.Context c = dialog.getContext(); c instanceof android.content.ContextWrapper; c = ((android.content.ContextWrapper) c).getBaseContext()) {
+            if (c instanceof MainActivity) {
+                if (Skin.cur().stage && ((MainActivity) c).focusedWindowIsPale()) tintPale(scrim);
+                break;
+            }
+        }
         dialog.show();
         unboxDialog(scrim);
         if (dialog.getWindow() != null) {

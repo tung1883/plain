@@ -34,7 +34,7 @@ final class ChessPanel implements PanelContent {
     /** In a Stage window: the way to the page with the library, puzzles and PGN files. */
     @Override public View[] titleButtons(Context ctx) {
         if (!Skin.cur().stage) return null;
-        FrameLayout gear = StageViews.iconButton(ctx, StageIcon.GEAR, 0xFF9FB0CF, 15, "Chess settings", () -> {});
+        FrameLayout gear = StageViews.gearButton(ctx, "Chess settings", () -> {});
         gear.setOnClickListener(v -> StageMenu.show(gear, new String[]{"Board and pieces", "Library", "Puzzles"}, i -> {
             if (i == 0) chooseThemeType();
             else ctx.startActivity(new android.content.Intent(ctx, i == 1 ? ChessLibraryActivity.class : ChessPuzzleListActivity.class));

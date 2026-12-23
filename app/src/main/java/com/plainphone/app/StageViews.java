@@ -65,6 +65,16 @@ final class StageViews {
         return b;
     }
 
+    /** The settings gear for a window's title bar: lighter strokes than the other bar icons, whose glyphs are simpler. */
+    static FrameLayout gearButton(Context c, String description, Runnable click) {
+        FrameLayout b = new FrameLayout(c);
+        ImageView i = icon(c, StageIcon.GEAR, 0xFF9FB0CF, 1.55f, 14);
+        b.addView(i, new FrameLayout.LayoutParams(dp(c, 14), dp(c, 14), Gravity.CENTER));
+        b.setContentDescription(description);
+        b.setOnClickListener(v -> click.run());
+        return b;
+    }
+
     /** The round frosted button of the menu bar. */
     static FrameLayout roundButton(Context c, String spec, String description, Runnable click) {
         FrameLayout b = iconButton(c, spec, 0xFFFFFFFF, 17, description, click);

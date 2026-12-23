@@ -177,16 +177,21 @@ final class RecorderPlayerView extends FrameLayout {
         int ink = danger ? 0xFFD83A4A : INK;
         TextView t = StageViews.text(host, label, 12.5f, ink, 700);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(UiKit.dp(host, 12), UiKit.dp(host, 8), UiKit.dp(host, 12), UiKit.dp(host, 8));
+        t.setPadding(UiKit.dp(host, 4), UiKit.dp(host, 10), UiKit.dp(host, 4), UiKit.dp(host, 10));
         t.setBackground(StageViews.pressable(host, SOFT, EDGE, 15));
         t.setOnClickListener(v -> run.run());
+        t.setSingleLine(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.rightMargin = UiKit.dp(host, 8);
+        t.setLayoutParams(lp);
         return t;
     }
 
     /** Trim, Share, To Vault and Delete under the tabs. */
     private void addActions(LinearLayout content) {
         Recording rec = recording();
-        FlowLayout flow = new FlowLayout(host, UiKit.dp(host, 8), UiKit.dp(host, 8));
+        // One row, the buttons sharing its whole width equally.
+        LinearLayout flow = new LinearLayout(host);
         flow.setPadding(0, UiKit.dp(host, 10), 0, UiKit.dp(host, 4));
         if (rec != null) {
             flow.addView(chip("Trim", null, false, () -> StageMenu.show(flow, new String[]{"Cut before this point", "Cut after this point"}, i -> trim(rec, i == 0))));
@@ -209,7 +214,8 @@ final class RecorderPlayerView extends FrameLayout {
             else if (docId != null) Recorder.deleteVaultRecording(host, Recorder.idOfDoc(docId));
             onClose.run();
         }, "Cancel", null)));
-        content.addView(flow);
+        if (flow.getChildCount() > 0) ((LinearLayout.LayoutParams) flow.getChildAt(flow.getChildCount() - 1).getLayoutParams()).rightMargin = 0;
+        content.addView(flow, new LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     /** Keep the part of the recording after (or before) where the player is, as a new recording. */

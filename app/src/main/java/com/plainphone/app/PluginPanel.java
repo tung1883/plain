@@ -47,7 +47,7 @@ abstract class PluginPanel implements PanelContent, SelectionHost {
     public View[] titleButtons(Context ctx) {
         Class<?> page = settingsPage();
         if (page == null || !Skin.cur().stage) return null;
-        return new View[]{StageViews.iconButton(ctx, StageIcon.GEAR, 0xFF9FB0CF, 15, "Settings",
+        return new View[]{StageViews.gearButton(ctx, "Settings",
                 () -> ctx.startActivity(new android.content.Intent(ctx, page)))};
     }
 

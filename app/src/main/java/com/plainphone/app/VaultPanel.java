@@ -49,7 +49,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
     @Override
     public View[] titleButtons(Context ctx) {
         if (!Skin.cur().stage) return null;
-        return new View[]{StageViews.iconButton(ctx, StageIcon.GEAR, 0xFF9FB0CF, 15, "Vault settings",
+        return new View[]{StageViews.gearButton(ctx, "Vault settings",
                 () -> ctx.startActivity(new Intent(ctx, VaultSettingsActivity.class)))};
     }
 
@@ -389,14 +389,17 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         labels.add("Vault (top level)");
         ids.add(VaultStore.ROOT_DOC_ID);
         for (VaultStore.Entry f : folders) { labels.add(f.name); ids.add(f.docId); }
-        new android.app.AlertDialog.Builder(ctx, R.style.Theme_PlainPhone_RoundedDialog)
-                .setTitle("Move to")
-                .setItems(labels.toArray(new String[0]), (d, which) -> {
-                    for (String id : new java.util.ArrayList<>(picked)) {
-                        try { VaultStore.move(ctx, id, ids.get(which)); } catch (java.io.IOException ignored) { }
-                    }
-                    exitSelection();
-                }).show();
+        VaultUi.Choice[] go = new VaultUi.Choice[ids.size()];
+        for (int i = 0; i < go.length; i++) {
+            final String dest = ids.get(i);
+            go[i] = () -> {
+                for (String id : new java.util.ArrayList<>(picked)) {
+                    try { VaultStore.move(ctx, id, dest); } catch (java.io.IOException ignored) { }
+                }
+                exitSelection();
+            };
+        }
+        VaultUi.menu((android.app.Activity) ctx, "Move to", labels.toArray(new String[0]), go);
     }
 
     @Override public java.util.Set<String> selection() { return picked; }

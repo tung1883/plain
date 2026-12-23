@@ -681,8 +681,14 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             stage.topMargin = gap;
             tiles.setLayoutParams(stage);
         }
-        systemBars(!whole);
+        systemBars(true);   // a full-screen window keeps the status and navigation bars: hiding them popped back whenever a menu or dialog opened
         refreshGlance();
+    }
+
+    /** Whether the window in front is a pale one, so a dialog opened from it should be pale too. */
+    boolean focusedIsPale() {
+        StageKind k = model.focus == null ? null : StageKind.of(model.focus);
+        return k != null && k.light() && model.onStage(model.focus);
     }
 
     /** Show or hide the status and navigation bars; a swipe from the edge brings hidden ones back. */
