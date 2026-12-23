@@ -177,13 +177,25 @@ final class MapPanel implements MapSearchOverlay.Host {
     /** (Re)build the map from every area now on the phone. Called once at start, and again
      *  whenever an area is downloaded or deleted, so the change shows without recreating the
      *  home screen. With no areas the map is hidden and a hint says how to get one. */
+    private boolean darkMap;
+
+    boolean isDark() { return darkMap; }
+
+    /** Draw the map in dark colours (the same tiles, recoloured) or in the normal ones. */
+    void setDark(boolean dark) {
+        if (dark == darkMap) return;
+        darkMap = dark;
+        reloadAreas();
+    }
+
     void reloadAreas() {
         List<MapArea> areas = MapAreas.all(activity);
         emptyHint.setVisibility(areas.isEmpty() ? View.VISIBLE : View.GONE);
         mapView.setVisibility(areas.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         if (areas.isEmpty()) return;
         MapArea primaryArea = areas.get(0);
-        String styleJson = buildMergedStyleJson(activity, areas);
+        String merged = buildMergedStyleJson(activity, areas);
+        String styleJson = darkMap ? MapDark.apply(merged) : merged;
         mapView.getMapAsync(m -> {
             boolean first = map == null;
             map = m;

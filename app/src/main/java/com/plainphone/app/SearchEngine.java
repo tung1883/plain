@@ -180,7 +180,7 @@ final class SearchEngine {
         }
         Note opened = Note.findById(Config.getNotes(a), id);
         if (opened != null && opened.isSketch()) {
-            android.widget.Toast.makeText(a, "Sketches open in the Stage home", android.widget.Toast.LENGTH_SHORT).show();
+            a.startActivity(new Intent(a, SketchActivity.class).putExtra("noteId", id));
             return;
         }
         if (Lock.NOTES.isLocked(a)) Lock.NOTES.keepUnlocked(a);

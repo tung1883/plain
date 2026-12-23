@@ -345,6 +345,8 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         java.util.List<String> ids = new java.util.ArrayList<>();
         for (VaultStore.Entry e : shown) ids.add(e.docId);
         java.util.List<BarAction> actions = new java.util.ArrayList<>();
+        actions.add(new BarAction("Export", () -> startExport("export")));
+        if (picked.size() > 1 || anyFolder()) actions.add(new BarAction("Zip", () -> startExport("zip")));
         actions.add(new BarAction("Move", this::pickFolder));
         if (picked.size() == 1) actions.add(new BarAction("Rename", this::renameOne));
         actions.add(new BarAction("Delete", () -> VaultUi.confirm((android.app.Activity) ctx,
@@ -356,6 +358,18 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
                 }, "Cancel", null)));
         selBar.bind(this, ids, actions);
         selBar.useLightWindow();
+    }
+
+    private boolean anyFolder() {
+        for (VaultStore.Entry e : shown) if (e.isDir && picked.contains(e.docId)) return true;
+        return false;
+    }
+
+    private void startExport(String mode) {
+        ctx.startActivity(new Intent(ctx, VaultExportActivity.class)
+                .putStringArrayListExtra(VaultExportActivity.EXTRA_IDS, new java.util.ArrayList<>(picked))
+                .putExtra(VaultExportActivity.EXTRA_MODE, mode));
+        exitSelection();
     }
 
     private void renameOne() {

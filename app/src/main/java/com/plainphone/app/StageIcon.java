@@ -80,6 +80,7 @@ final class StageIcon extends Drawable {
     static final String LAYERS = "P:M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5";
     static final String SKIP_FIRST = "P:M6 5v14M18 6l-8 6 8 6";
     static final String SKIP_LAST = "P:M18 5v14M6 6l8 6-8 6";
+    static final String HINT = "P:M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0012 3z";
     static final String PIN = "P:M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3z";
     static final String MORE = "C:5,12,1.4|C:12,12,1.4|C:19,12,1.4";
     static final String SHARE = "C:6,12,2.5|C:18,6,2.5|C:18,18,2.5|P:M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6";

@@ -175,6 +175,18 @@ final class ChessPanel implements PanelContent {
         View statusRow = content.getChildAt(0);
         if (statusRow instanceof LinearLayout) {
             LinearLayout line = (LinearLayout) statusRow;
+            line.addView(StageViews.iconButton(host, StageIcon.UNDO, 0xFFFFFFFF, 18, "Take back the last move", () -> {
+                ChessBoardView.MoveNode n = board.currentNode();
+                if (n != null && n.parent != null) { board.previous(); board.deleteNode(n); }
+            }), new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
+            line.addView(StageViews.iconButton(host, StageIcon.HINT, 0xFFFFFFFF, 18, "Hint", () -> {
+                board.requestAnalysis();
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    List<String> lines = board.engineSummary();
+                    android.widget.Toast.makeText(host, lines.isEmpty() ? "The engine is still thinking." : "Best: " + lines.get(0),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }, 1500);
+            }), new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
             line.addView(StageViews.iconButton(host, StageIcon.SYNC, 0xFFFFFFFF, 18, "Flip the board", () -> board.toggleFlip()),
                     new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
             line.addView(StageViews.iconButton(host, StageIcon.GRID, 0xFFFFFFFF, 18, "Choose chess theme", this::chooseThemeType),
@@ -433,7 +445,10 @@ final class ChessPanel implements PanelContent {
             ChessLibrary.Entry e = ChessLibrary.findById(host, id);
             if (e == null) return;
             host.runOnUiThread(() -> {
-                board.loadSanMovesAsync(e.sans(), e.commentsForSans(), e.result, this::updateUi);
+                board.loadSanMovesAsync(e.sans(), e.commentsForSans(), e.result, () -> {
+                    updateUi();
+                    if (reviewButton != null) startReview(reviewButton);
+                });
                 lobby.setVisibility(View.GONE);
                 game.setVisibility(View.VISIBLE);
             });

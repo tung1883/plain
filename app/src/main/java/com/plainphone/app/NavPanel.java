@@ -180,9 +180,14 @@ final class NavPanel {
             LinearLayout list = new LinearLayout(a);
             list.setOrientation(LinearLayout.VERTICAL);
             list.setPadding(UiKit.dp(a, 14), UiKit.dp(a, 6), UiKit.dp(a, 14), UiKit.dp(a, 6));
-            list.addView(layerRow(a, "Map", "Offline vector map, drawn on this phone", true));
+            boolean dark = mapPanel.isDark();
+            View plain = layerRow(a, "Map", "Offline vector map, drawn on this phone", !dark);
+            plain.setOnClickListener(v -> { mapPanel.setDark(false); openSheet(0); });
+            View night = layerRow(a, "Dark", "The same map in dark colours", dark);
+            night.setOnClickListener(v -> { mapPanel.setDark(true); openSheet(0); });
+            list.addView(plain);
+            list.addView(night);
             list.addView(layerRow(a, "Satellite", "Needs a connection, so it is not in the offline map", false));
-            list.addView(layerRow(a, "Dark", "Not available yet", false));
             sheetBody.addView(list);
         } else {
             View v = areasPanel.view();
