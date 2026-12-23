@@ -103,7 +103,8 @@ final class MapSearchOverlay {
         LinearLayout p = new LinearLayout(activity);
         p.setOrientation(LinearLayout.HORIZONTAL);
         p.setGravity(Gravity.CENTER_VERTICAL);
-        p.setBackground(UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
+        p.setBackground(Skin.cur().stage ? StageUi.glass(activity, 0xF2FFFFFF, 0x24283250, 20)
+                : UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
         p.setPadding(UiKit.dp(activity, 12), UiKit.dp(activity, 10),
                 UiKit.dp(activity, 12), UiKit.dp(activity, 10));
         p.addView(new PinIconView(activity, TO_COLOR), new LinearLayout.LayoutParams(

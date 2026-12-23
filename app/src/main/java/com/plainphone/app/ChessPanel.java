@@ -33,12 +33,13 @@ final class ChessPanel implements PanelContent {
 
     /** In a Stage window: the way to the page with the library, puzzles and PGN files. */
     @Override public View[] titleButtons(Context ctx) {
-        if (!Skin.cur().stage || !(ctx instanceof MainActivity)) return null;
-        TextView library = StageViews.text(ctx, "Library & puzzles", 11, 0xFFD8E0F0, 700);
-        library.setGravity(Gravity.CENTER);
-        library.setPadding(UiKit.dp(ctx, 8), 0, UiKit.dp(ctx, 8), 0);
-        library.setOnClickListener(v -> ((MainActivity) ctx).openStageChessPage());
-        return new View[]{library};
+        if (!Skin.cur().stage) return null;
+        FrameLayout gear = StageViews.iconButton(ctx, StageIcon.GEAR, 0xFF9FB0CF, 15, "Chess settings", () -> {});
+        gear.setOnClickListener(v -> StageMenu.show(gear, new String[]{"Board and pieces", "Library", "Puzzles"}, i -> {
+            if (i == 0) chooseThemeType();
+            else ctx.startActivity(new android.content.Intent(ctx, i == 1 ? ChessLibraryActivity.class : ChessPuzzleListActivity.class));
+        }));
+        return new View[]{gear};
     }
 
     @Override public View onCreate(Context ctx) {
@@ -88,6 +89,17 @@ final class ChessPanel implements PanelContent {
         String[] labels = {"|‹", "‹", "›", "›|"};
         for (int i = 0; i < labels.length; i++) {
             final int action = i;
+            if (Skin.cur().stage) {
+                String[] icons = {StageIcon.SKIP_FIRST, StageIcon.CHEVRON_LEFT, StageIcon.CHEVRON_RIGHT, StageIcon.SKIP_LAST};
+                FrameLayout b = StageViews.iconButton(host, icons[i], 0xFFFFFFFF, 22, new String[]{"First move", "Previous", "Next", "Last move"}[i], () -> {
+                    if (action == 0) board.first();
+                    else if (action == 1) board.previous();
+                    else if (action == 2) board.next();
+                    else board.last();
+                });
+                transport.addView(b, new LinearLayout.LayoutParams(0, UiKit.dp(host, 42), 1f));
+                continue;
+            }
             TextView button = text(labels[i], 25, Color.WHITE);
             // First/last icons line up with the moves grid's own left/right margin;
             // the two middle ones stay centered in their share of the row.
@@ -185,6 +197,7 @@ final class ChessPanel implements PanelContent {
         reviewBtn.setPadding(0, UiKit.dp(host, 10), 0, UiKit.dp(host, 10));
         reviewBtn.setBackground(StageViews.pressable(host, StageUi.VIOLET, StageUi.VIOLET, 14));
         reviewBtn.setOnClickListener(v -> startReview(reviewBtn));
+        reviewButton = reviewBtn;
         reviewBox.addView(reviewBtn);
         content.addView(reviewBox, 1);
 
@@ -221,6 +234,7 @@ final class ChessPanel implements PanelContent {
 
 
     private LinearLayout reviewBox;
+    private TextView reviewButton;
     private boolean reviewing;
 
     private void startReview(TextView button) {
@@ -245,6 +259,11 @@ final class ChessPanel implements PanelContent {
                     android.widget.Toast.makeText(host, "The engine could not run.", android.widget.Toast.LENGTH_SHORT).show();
                     return;
                 }
+                java.util.List<ChessBoardView.MoveNode> line = board.mainlineNodes();
+                java.util.Map<ChessBoardView.MoveNode, String> marks = new java.util.HashMap<>();
+                for (int i = 1; i < line.size() && i < done.glyphs.length; i++) if (!done.glyphs[i].isEmpty()) marks.put(line.get(i), done.glyphs[i]);
+                board.setGlyphs(marks);
+                updateUi();
                 showReview(done);
             });
         }).start();
@@ -331,7 +350,7 @@ final class ChessPanel implements PanelContent {
         hello.setPadding(UiKit.dp(host, 4), 0, 0, UiKit.dp(host, 10));
         col.addView(hello);
         String[][] cards = {
-                {"Play", "Board and engine", StageIcon.PAWN, "0xFF8F7BFF"},
+                {"Play", "Board and engine", StageIcon.KNIGHT, "0xFF8F7BFF"},
                 {"Puzzles", "Rated tactics", StageIcon.BOLT_ICON, "0xFFFFB347"},
                 {"Library", "Your games and PGN files", StageIcon.FILE, "0xFF38D0C7"},
                 {"Analyse", "Find the best moves", StageIcon.BARS, "0xFFFF7AA8"}};
@@ -426,6 +445,11 @@ final class ChessPanel implements PanelContent {
         if (which == 2) { host.startActivity(new android.content.Intent(host, ChessLibraryActivity.class)); return; }
         lobby.setVisibility(View.GONE);
         game.setVisibility(View.VISIBLE);
+        if (which == 3) {
+            // Analyse: review the game on the board, or start the engine on the position if it is empty.
+            if (board.totalMoves() >= 2 && reviewButton != null) startReview(reviewButton);
+            else board.requestAnalysis();
+        }
     }
 
     private LinearLayout.LayoutParams matchWrap() {

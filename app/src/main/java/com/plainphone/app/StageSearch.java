@@ -366,7 +366,23 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
     private void renderMatches() {
         List<Row> prompts = new ArrayList<>();
-        for (Map.Entry<SearchResult.Kind, List<SearchResult>> group : engine.search().entrySet()) {
+        Map<SearchResult.Kind, List<SearchResult>> found = engine.search();
+        if (filter == Filter.ALL) {
+            // "Open" leads: the window that matches, then the settings pages that match, each with its own tile.
+            List<Row> open = new ArrayList<>();
+            TextMatch.Query q = engine.query();
+            if (!q.empty) {
+                for (StageKind k : StageKind.values()) {
+                    if (k.legacy() || k.needsHost() || open.size() >= 3) continue;
+                    if (TextMatch.score(k.label + " " + StageHome.keywords(k), q) != TextMatch.NO_MATCH) open.add(windowRow(k, "Window"));
+                }
+            }
+            List<SearchResult> plain = found.get(SearchResult.Kind.PLAIN);
+            if (plain != null) for (int i = 0; i < Math.min(3, plain.size()); i++) open.add(row(plain.get(i)));
+            section("Open", open);
+        }
+        for (Map.Entry<SearchResult.Kind, List<SearchResult>> group : found.entrySet()) {
+            if (filter == Filter.ALL && group.getKey() == SearchResult.Kind.PLAIN) continue;
             List<Row> rows = new ArrayList<>();
             for (SearchResult r : group.getValue()) {
                 // "Best match" mixes kinds, so filter on the row's own.
@@ -398,7 +414,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         }
         section("Computers", rows);
         List<Row> windows = new ArrayList<>();
-        for (StageKind k : StageKind.values()) {
+        if (filter == Filter.DEV) for (StageKind k : StageKind.values()) {
             if (!k.legacy() && !k.needsHost() && TextMatch.score(k.label, query) != TextMatch.NO_MATCH) {
                 windows.add(windowRow(k, "Window"));
             }

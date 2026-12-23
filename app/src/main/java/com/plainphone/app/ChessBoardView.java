@@ -1151,6 +1151,19 @@ final class ChessBoardView extends View {
         return sb.toString();
     }
 
+    private final java.util.Map<MoveNode, String> glyphs = new java.util.HashMap<>();
+
+    /** The ?! / ? / ?? a review put on moves, drawn after the move in the list. */
+    void setGlyphs(java.util.Map<MoveNode, String> marks) {
+        glyphs.clear();
+        glyphs.putAll(marks);
+    }
+
+    String glyphOf(MoveNode n) {
+        String g = glyphs.get(n);
+        return g == null ? "" : g;
+    }
+
     /** The start position followed by every move of the main line. */
     List<MoveNode> mainlineNodes() {
         List<MoveNode> out = new ArrayList<>();

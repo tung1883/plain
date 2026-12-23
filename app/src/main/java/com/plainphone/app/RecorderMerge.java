@@ -72,6 +72,51 @@ final class RecorderMerge {
         }
     }
 
+    /** Copies the part of {@code in} between the two times (microseconds) into {@code out}, without re-encoding. */
+    static boolean trim(File in, File out, long fromUs, long toUs) {
+        MediaMuxer muxer = null;
+        MediaExtractor ex = new MediaExtractor();
+        try {
+            ex.setDataSource(in.getPath());
+            int src = -1;
+            for (int i = 0; i < ex.getTrackCount(); i++) {
+                String mime = ex.getTrackFormat(i).getString(MediaFormat.KEY_MIME);
+                if (mime != null && mime.startsWith("audio/")) { src = i; break; }
+            }
+            if (src < 0) return false;
+            muxer = new MediaMuxer(out.getPath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            int track = muxer.addTrack(ex.getTrackFormat(src));
+            muxer.start();
+            ex.selectTrack(src);
+            ex.seekTo(fromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+            ByteBuffer buf = ByteBuffer.allocate(1 << 18);
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            long base = -1;
+            int written = 0;
+            while (true) {
+                buf.clear();
+                int size = ex.readSampleData(buf, 0);
+                if (size < 0) break;
+                long t = ex.getSampleTime();
+                if (t > toUs) break;
+                if (base < 0) base = t;
+                info.set(0, size, t - base, ex.getSampleFlags());
+                muxer.writeSampleData(track, buf, info);
+                written++;
+                ex.advance();
+            }
+            muxer.stop();
+            return written > 0;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            ex.release();
+            if (muxer != null) {
+                try { muxer.release(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
     private static boolean sameKind(MediaFormat a, MediaFormat b) {
         try {
             return a.getString(MediaFormat.KEY_MIME).equals(b.getString(MediaFormat.KEY_MIME))

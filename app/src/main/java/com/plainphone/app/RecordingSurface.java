@@ -10,6 +10,8 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -56,12 +58,27 @@ final class RecordingSurface extends LinearLayout {
                 return;
             }
             if (!uiBuilt) buildRecordingUi();
-            timeView.setText(fmt(svc.recElapsedMs()));
+            if (Skin.cur().stage) {
+                long ms = svc.recElapsedMs();
+                timeView.setText(fmt(ms) + "." + (ms / 100) % 10);
+                if (levelFill != null) {
+                    ViewGroup.LayoutParams lp = levelFill.getLayoutParams();
+                    int full = ((View) levelFill.getParent()).getWidth();
+                    lp.width = svc.recPaused() ? 0 : Math.round(full * Math.min(1f, svc.recLevel() / 100f));
+                    levelFill.setLayoutParams(lp);
+                }
+            } else {
+                timeView.setText(fmt(svc.recElapsedMs()));
+            }
             boolean paused = svc.recPaused();
             if (!paused) wave.pushLevel(svc.recLevel());
             if (pauseBtn != null) pauseBtn.setText(paused ? "Resume" : "Pause");
             if (stagePause != null) stagePause.setText(paused ? "▶" : "❚❚");
-            sub.setText(paused ? "Paused" : "Recording…");
+            sub.setText(paused ? "Paused" : (Skin.cur().stage ? "● RECORDING" : "Recording…"));
+            if (Skin.cur().stage) {
+                sub.setTextColor(paused ? 0xFF8A94A6 : 0xFFFF6B6B);
+                sub.setAlpha(paused ? 1f : (SystemClock.uptimeMillis() / 500) % 2 == 0 ? 1f : 0.35f);
+            }
             handler.postDelayed(this, 60);
         }
     };
@@ -198,6 +215,11 @@ final class RecordingSurface extends LinearLayout {
     /** The moments flagged during this take, in milliseconds. */
     java.util.List<Long> marks() { return new java.util.ArrayList<>(flagged); }
 
+    private View levelFill;
+    private boolean discarded;
+
+    boolean wasDiscarded() { return discarded; }
+
     private TextView stagePause;
     private TextView marks;
     private final java.util.List<Long> flagged = new java.util.ArrayList<>();
@@ -209,8 +231,9 @@ final class RecordingSurface extends LinearLayout {
             if (svc == null) return;
             flagged.add(svc.recElapsedMs());
             StringBuilder sb = new StringBuilder();
-            for (long ms : flagged) sb.append(sb.length() == 0 ? "⚑ " : "   ⚑ ").append(fmt(ms));
+            for (long ms : flagged) sb.append(sb.length() == 0 ? "⚑ " : "     ⚑ ").append(fmt(ms));
             marks.setText(sb);
+            marks.setTextColor(0xFFFFFFFF);
         });
         TextView stop = round("■", 24, 0xFFFFFFFF, 68, true, v -> stop());
         stagePause = round("❚❚", 15, 0xFF283250, 46, false, v -> {
@@ -219,6 +242,16 @@ final class RecordingSurface extends LinearLayout {
         buttons.addView(flag, size(46, 0));
         buttons.addView(stop, size(68, 22));
         buttons.addView(stagePause, size(46, 22));
+        // the input level, under the waveform
+        LinearLayout track = new LinearLayout(ctx);
+        track.setBackground(StageUi.glass(ctx, 0x33FFFFFF, 0x00000000, 4));
+        levelFill = new View(ctx);
+        levelFill.setBackground(StageUi.glass(ctx, 0xFF2FCB8E, 0, 4));
+        track.addView(levelFill, new LinearLayout.LayoutParams(0, UiKit.dp(ctx, 7)));
+        LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(ctx, 7));
+        trackLp.topMargin = UiKit.dp(ctx, 14);
+        trackLp.bottomMargin = UiKit.dp(ctx, 2);
+        addView(track, indexOfChild(buttons) , trackLp);
         marks = StageViews.text(ctx, "Tap ⚑ to mark a moment while you record.", 12, 0xFF6A7488, 500);
         marks.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
@@ -231,6 +264,14 @@ final class RecordingSurface extends LinearLayout {
         kp.topMargin = UiKit.dp(ctx, 8);
         addView(keeps, kp);
         timeView.setTextColor(0xFFFFFFFF);
+        TextView discard = StageViews.text(ctx, "Discard", 13, 0xFFFFFFFF, 700);
+        discard.setGravity(Gravity.CENTER);
+        discard.setPadding(UiKit.dp(ctx, 18), UiKit.dp(ctx, 9), UiKit.dp(ctx, 18), UiKit.dp(ctx, 9));
+        discard.setBackground(StageViews.pressable(ctx, 0x33FFFFFF, 0x40FFFFFF, 16));
+        discard.setOnClickListener(v -> { discarded = true; stop(); });
+        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dp.topMargin = UiKit.dp(ctx, 14);
+        addView(discard, dp);
     }
 
     private LinearLayout.LayoutParams size(int dp, int left) {

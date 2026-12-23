@@ -224,6 +224,36 @@ final class StagePopups {
             dest.addView(row);
         }
 
+        /** A small caption over a group of rows or tiles. */
+        void label(String text) {
+            TextView t = StageViews.line(host.getContext(), text, 11.5f, dim, 800);
+            t.setPadding(dp(9), dp(10), dp(9), dp(4));
+            dest.addView(t);
+        }
+
+        /** Windows as a grid of tiles with their names under them. */
+        void tiles(java.util.List<StageKind> kinds, java.util.function.Consumer<StageKind> click) {
+            Context c = host.getContext();
+            FlowLayout flow = new FlowLayout(c, dp(4), dp(6));
+            flow.setPadding(dp(2), dp(2), dp(2), dp(2));
+            for (StageKind k : kinds) {
+                LinearLayout cell = new LinearLayout(c);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER_HORIZONTAL);
+                cell.setPadding(dp(4), dp(6), dp(4), dp(6));
+                cell.setBackground(StageViews.pressable(c, 0, 0, 13));
+                cell.addView(StageViews.tile(c, k.top, k.bottom, k.icon, 46), new LinearLayout.LayoutParams(dp(46), dp(46)));
+                TextView name = StageViews.line(c, k.label, 11, ink, 600);
+                name.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(dp(68), StageViews.WRAP);
+                np.topMargin = dp(5);
+                cell.addView(name, np);
+                cell.setOnClickListener(v -> { dismiss(); click.accept(k); });
+                flow.addView(cell, new android.view.ViewGroup.LayoutParams(dp(72), android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            dest.addView(flow);
+        }
+
         void divider() {
             View line = new View(host.getContext());
             line.setBackgroundColor(light ? 0x1F000000 : 0x24FFFFFF);

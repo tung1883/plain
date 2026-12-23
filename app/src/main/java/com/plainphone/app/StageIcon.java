@@ -51,6 +51,8 @@ final class StageIcon extends Drawable {
     static final String WALLET = "R:3,6,18,13,2.5|P:M3 10h18M16 14.5h2";
     static final String BELL = "P:M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4";
     static final String LOCK = "R:5,11,14,10,2|P:M8 11V8a4 4 0 018 0v3";
+    static final String KNIGHT = "P:M6 21h12M17 21c0-3 1-6 0-9-1-3-4-6-8-6l-1-2-2 3 1 3-3 3 1 2 3-1 3-2c-1 3-3 4-3 7v2|P:M12 8.5h.01";
+    static final String FLASK = "P:M9.5 3h5M10.5 3v6L5.5 18a2 2 0 001.8 3h9.4a2 2 0 001.8-3l-5-9V3M8 15h8";
     static final String PAWN = "C:12,7,3|P:M9 11h6M10 11l-1 8M14 11l1 8M7 21h10";
     static final String MIC = "R:9,3,6,11,3|P:M5 11a7 7 0 0014 0M12 18v3";
     static final String FILE = "P:M6 3h8l4 4v14H6z|P:M14 3v4h4";
@@ -74,7 +76,10 @@ final class StageIcon extends Drawable {
     static final String COMPASS = "C:12,12,9|P:M15.5 8.5l-2 5-5 2 2-5z";
     static final String DOWNLOAD = "P:M12 4v11M7 11l5 5 5-5M5 20h14";
     static final String BOLT_ICON = "P:M13 3L5 13h6l-1 8 8-10h-6z";
-    static final String GEAR = "C:12,12,3|P:M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1";
+    static final String GEAR = "C:12,12,3|P:M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z";
+    static final String LAYERS = "P:M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5";
+    static final String SKIP_FIRST = "P:M6 5v14M18 6l-8 6 8 6";
+    static final String SKIP_LAST = "P:M18 5v14M6 6l8 6-8 6";
     static final String PIN = "P:M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3z";
     static final String MORE = "C:5,12,1.4|C:12,12,1.4|C:19,12,1.4";
     static final String SHARE = "C:6,12,2.5|C:18,6,2.5|C:18,18,2.5|P:M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6";

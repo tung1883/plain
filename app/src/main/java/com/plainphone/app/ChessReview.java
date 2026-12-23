@@ -27,6 +27,8 @@ final class ChessReview {
 
     /** White's point of view, in centipawns, for the start position and after each move. */
     int[] evals = new int[0];
+    /** ?!, ? or ?? for each move that cost something, "" otherwise; index = ply. */
+    String[] glyphs = new String[0];
     double whiteAccuracy, blackAccuracy;
     final List<Moment> moments = new ArrayList<>();
 
@@ -40,6 +42,8 @@ final class ChessReview {
         List<ChessBoardView.MoveNode> line = board.mainlineNodes();
         ChessReview r = new ChessReview();
         r.evals = new int[line.size()];
+        r.glyphs = new String[line.size()];
+        java.util.Arrays.fill(r.glyphs, "");
         StockfishEngine engine = StockfishEngine.getAnalysis(c);
         for (int i = 0; i < line.size(); i++) {
             ChessBoardView.MoveNode n = line.get(i);
@@ -61,6 +65,7 @@ final class ChessReview {
             double lost = Math.max(0, whiteMoved ? before - after : after - before);
             double acc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * lost) - 3.1669));
             if (whiteMoved) { sumW += acc; cw++; } else { sumB += acc; cb++; }
+            if (lost >= 5) r.glyphs[i] = lost >= 20 ? "??" : lost >= 10 ? "?" : "?!";
             if (lost >= 5) {
                 String label = lost >= 20 ? "Blunder" : lost >= 10 ? "Mistake" : "Inaccuracy";
                 r.moments.add(new Moment(i, label, line.get(i).san, lost));

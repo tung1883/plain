@@ -65,6 +65,12 @@ final class SectionListView extends ListView implements StageLight {
         if (stage != null) stage.setPalette(StagePalette.LIGHT);
     }
 
+    @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        if (stage != null) stage.setWidthPx(w);
+    }
+
     void setLongPress(OnLongPress l) {
         this.longPress = l;
         if (stage != null) stage.setLongPress(l);

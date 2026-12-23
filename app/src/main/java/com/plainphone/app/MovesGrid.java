@@ -278,7 +278,7 @@ final class MovesGrid extends LinearLayout {
             num.setSingleLine(true);
             num.setTextColor(textColor);
             TextView move = new TextView(host);
-            move.setText(figurine(node.san));
+            move.setText(figurine(node.san) + board.glyphOf(node));
             move.setTypeface(ChessStyle.font(host));
             move.setTextSize(TEXT_SP);
             move.setSingleLine(true);
@@ -292,7 +292,7 @@ final class MovesGrid extends LinearLayout {
             cell = box;
         } else {
             TextView move = new TextView(host);
-            move.setText(figurine(node.san));
+            move.setText(figurine(node.san) + board.glyphOf(node));
             move.setTypeface(ChessStyle.font(host));
             move.setTextSize(TEXT_SP);
             move.setSingleLine(true);

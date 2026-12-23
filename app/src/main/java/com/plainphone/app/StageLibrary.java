@@ -158,7 +158,7 @@ final class StageLibrary extends FrameLayout {
         extra(plain, query, "Windows", 0xFF4CC9F0, 0xFF2A82B8, StageIcon.LAYOUT, host::openFloatingWindows);
         extra(plain, query, "Cloud", 0xFF6FA8FF, 0xFF3B5BDB, StageIcon.CLOUD, host::openCloud);
         extra(plain, query, "Automation", 0xFFFF8A5C, 0xFFD9542B, StageIcon.PLAY, host::openAutomation);
-        extra(plain, query, "Sandbox", 0xFF2B3440, 0xFF0F141B, StageIcon.FILE_CODE, host::openSandbox);
+        extra(plain, query, "Sandbox", 0xFF38D0C7, 0xFF1A8F93, StageIcon.FLASK, host::openSandbox);
         extra(plain, query, "Lock all", 0xFFFF6B6B, 0xFFD83A4A, StageIcon.LOCK, host::lockAll);
         extra(plain, query, "Classic list", 0xFF3A3F4B, 0xFF16181D, StageIcon.LAYOUT_SINGLE, host::openClassicList);
         if (!plain.isEmpty()) {

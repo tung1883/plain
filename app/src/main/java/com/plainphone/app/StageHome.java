@@ -758,12 +758,14 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             chip.setGravity(Gravity.CENTER);
             chip.setBackground(StageViews.pressable(activity, 0x29FFFFFF, 0x47FFFFFF, 12));
             chip.setContentDescription(more.size() + " more windows");
+            chip.setTag("more");
             chip.setOnClickListener(v -> {
-                StagePopups.Card card = popups.bottom("More windows", null);
+                List<StageKind> kinds = new ArrayList<>();
                 for (String id : more) {
                     StageKind k = StageKind.of(id);
-                    if (k != null) card.window(k, null, () -> open(k.id, null));
+                    if (k != null) kinds.add(k);
                 }
+                StageMenu.tiles(chip, kinds, k -> open(k.id, null));
             });
             rail.addView(chip, thumbParams(RAIL_DP));
         }
@@ -852,6 +854,15 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
                     armed[0] = false;
                     if (moved[0] && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
                         float centre = v.getX() + v.getWidth() / 2f + (e.getRawX() - down[0]);
+                        // Dropped on the +N chip: tuck it away behind the chip.
+                        for (int i = 0; i < rail.getChildCount(); i++) {
+                            View c = rail.getChildAt(i);
+                            if ("more".equals(c.getTag()) && centre >= c.getX() && centre <= c.getX() + c.getWidth()) {
+                                model.moveRail(kind.id, model.rail.size() - 1);
+                                render();
+                                return true;
+                            }
+                        }
                         int target = 0;
                         for (int i = 0; i < rail.getChildCount(); i++) {
                             View c = rail.getChildAt(i);
@@ -1042,25 +1053,38 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         refill[0] = () -> {
             holder[0].removeAllViews();
             String q = query[0].toLowerCase(java.util.Locale.US);
-            int shown = 0;
+            List<StageKind> all = new ArrayList<>();
             for (StageKind k : StageKind.values()) {
                 if (k.legacy() || model.onStage(k.id)) continue;
                 if (!q.isEmpty() && !k.label.toLowerCase(java.util.Locale.US).contains(q)
                         && !k.id.contains(q) && !keywords(k).contains(q)) continue;
-                shown++;
-                card.window(k, model.rail.contains(k.id) ? "In the rail" : null, () -> open(k.id, null));
+                all.add(k);
             }
-            if (shown == 0) {
+            if (q.isEmpty()) {
+                List<StageKind> recent = new ArrayList<>();
+                for (String id : model.rail) {
+                    StageKind k = StageKind.of(id);
+                    if (k != null && !k.legacy()) recent.add(k);
+                }
+                if (!recent.isEmpty()) {
+                    card.label("OPEN");
+                    card.tiles(recent, k -> open(k.id, null));
+                    card.label("ALL WINDOWS");
+                }
+            }
+            if (all.isEmpty()) {
                 TextView none = StageViews.text(activity, "No window matches “" + query[0] + "”.", 13, 0xA6FFFFFF, 500);
                 none.setPadding(dp(12), dp(14), dp(12), dp(14));
                 holder[0].addView(none);
+            } else {
+                card.tiles(all, k -> open(k.id, null));
             }
         };
         refill[0].run();
     }
 
     /** Words that find a window besides its name: "2fa" finds Authenticator, "voice" the Recorder. */
-    private static String keywords(StageKind k) {
+    static String keywords(StageKind k) {
         switch (k) {
             case AUTH: return "2fa otp code login";
             case RECORDER: return "voice audio mic memo recording";

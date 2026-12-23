@@ -27,10 +27,21 @@ final class CloudPanel implements PanelContent {
     private LinearLayout column;
     /** The account whose page is open inside the window; null shows the tiles. */
     private String openId;
+    private String firstBad;
+    private int lastCols = 2;
     private final Runnable changed = this::render;
 
     @Override public String kind() { return "cloud"; }
     @Override public String title() { return "Cloud"; }
+
+    @Override
+    public View[] titleButtons(Context c) {
+        if (!Skin.cur().stage) return null;
+        android.widget.FrameLayout gear = StageViews.iconButton(c, StageIcon.GEAR, 0xFF9FB0CF, 15, "Cloud settings", () -> {});
+        gear.setOnClickListener(v -> StageMenu.show(gear, new String[]{"Add a service", "Alerts and all services"}, i ->
+                c.startActivity(new Intent(c, i == 0 ? CloudAddActivity.class : CloudActivity.class))));
+        return new View[]{gear};
+    }
 
     @Override
     public View onCreate(Context ctx) {
@@ -41,6 +52,10 @@ final class CloudPanel implements PanelContent {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setPadding(dp(10), dp(10), dp(10), dp(14));
         scroll.addView(column);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int cols = (r - l) >= dp(560) ? 3 : 2;
+            if (cols != lastCols) { lastCols = cols; render(); }
+        });
         render();
         return scroll;
     }
@@ -71,31 +86,33 @@ final class CloudPanel implements PanelContent {
             }
             int need = 0;
             String first = null;
+            firstBad = null;
             for (DevAccount a : accounts) {
                 CloudReport r = CloudStore.entry(a.id).report;
                 if (r == null) continue;
                 for (CloudReport.Issue i : r.issues) {
                     if (i.health == CloudReport.Health.WARN || i.health == CloudReport.Health.BAD) {
                         need++;
-                        if (first == null) first = i.title;
+                        if (first == null) { first = i.title; firstBad = a.id; }
                     }
                 }
             }
             column.addView(banner(need, first, accounts.isEmpty()));
             LinearLayout line = null;
             int n = 0;
+            int cols = column.getWidth() >= dp(560) ? 3 : 2;
             for (DevAccount a : accounts) {
-                if (n++ % 2 == 0) {
+                if (n++ % cols == 0) {
                     line = new LinearLayout(ctx);
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
                     lp.topMargin = dp(8);
                     column.addView(line, lp);
                 }
                 LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
-                tp.leftMargin = n % 2 == 1 ? 0 : dp(8);
+                tp.leftMargin = (n - 1) % cols == 0 ? 0 : dp(8);
                 line.addView(tile(a), tp);
             }
-            if (n % 2 == 1) line.addView(new View(ctx), new LinearLayout.LayoutParams(0, 1, 1f));
+            for (int pad = n % cols; line != null && pad != 0 && pad < cols; pad++) line.addView(new View(ctx), new LinearLayout.LayoutParams(0, 1, 1f));
             TextView add = StageViews.text(ctx, "+  Add a service", 13, StagePalette.DARK.dim, 700);
             add.setGravity(Gravity.CENTER);
             add.setPadding(0, dp(16), 0, dp(16));
@@ -258,6 +275,14 @@ final class CloudPanel implements PanelContent {
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
         wp.leftMargin = dp(12);
         b.addView(words, wp);
+        if (need > 0 && firstBad != null) {
+            TextView open = StageViews.text(ctx, "Open", 13, 0xFFFFFFFF, 700);
+            open.setGravity(Gravity.CENTER);
+            open.setPadding(dp(14), dp(8), dp(14), dp(8));
+            open.setBackground(StageViews.pressable(ctx, 0x33FFFFFF, 0x40FFFFFF, 15));
+            open.setOnClickListener(v -> { openId = firstBad; render(); });
+            b.addView(open);
+        }
         return b;
     }
 

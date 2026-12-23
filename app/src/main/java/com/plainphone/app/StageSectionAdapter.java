@@ -38,6 +38,13 @@ final class StageSectionAdapter extends BaseAdapter {
     private final List<Object> shown = new ArrayList<>();
     private StagePalette palette = StagePalette.DARK;
     private SectionListView.OnLongPress longPress;
+    /** Note cards per row: two in a narrow window, three in a wide one. */
+    private int columns = 2;
+
+    void setWidthPx(int px) {
+        int wanted = px >= dp(560) ? 3 : 2;
+        if (wanted != columns) { columns = wanted; notifyDataSetChanged(); }
+    }
 
     void setLongPress(SectionListView.OnLongPress l) { longPress = l; }
 
@@ -85,14 +92,11 @@ final class StageSectionAdapter extends BaseAdapter {
             strip = null;
             if (row instanceof SearchResult && ((SearchResult) row).payload instanceof Note) {
                 Object last = shown.isEmpty() ? null : shown.get(shown.size() - 1);
-                if (last instanceof Cards && ((Cards) last).rows.size() < 2) ((Cards) last).rows.add((SearchResult) row);
+                if (last instanceof Cards && ((Cards) last).rows.size() < columns) ((Cards) last).rows.add((SearchResult) row);
                 else { Cards c = new Cards(); c.rows.add((SearchResult) row); shown.add(c); }
                 continue;
             }
             if (row instanceof SearchResult && ((SearchResult) row).payload instanceof Todos.Item) {
-                if (progress.total == 0) shown.add(progress);
-                progress.total++;
-                if (((SearchResult) row).strike) progress.done++;
             }
             shown.add(row);
         }
@@ -169,13 +173,12 @@ final class StageSectionAdapter extends BaseAdapter {
         FrameLayout more = StageViews.iconButton(context, StageIcon.MORE, palette.ink, 18, "More", () -> {});
         more.setBackground(ripple(palette.soft, 18));
         more.setOnClickListener(v -> {
-            android.widget.PopupMenu pop = new android.widget.PopupMenu(context, more);
-            for (int i = 0; i < menu.size(); i++) {
+            String[] names = new String[menu.size()];
+            for (int i = 0; i < names.length; i++) {
                 String t = menu.get(i).title;
-                pop.getMenu().add(0, i, i, t.startsWith("+ ") ? t.substring(2) : t);
+                names[i] = t.startsWith("+ ") ? t.substring(2) : t;
             }
-            pop.setOnMenuItemClickListener(item -> { menu.get(item.getItemId()).activate(); return true; });
-            pop.show();
+            StageMenu.show(more, names, i -> menu.get(i).activate());
         });
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(40), dp(40));
         mp.leftMargin = dp(8);
@@ -202,23 +205,18 @@ final class StageSectionAdapter extends BaseAdapter {
         pill.setPadding(dp(14), dp(11), dp(14), dp(11));
         pill.setBackground(ripple(StageUi.VIOLET, 18));
         pill.setOnClickListener(v -> {
-            android.widget.PopupMenu pop = new android.widget.PopupMenu(context, pill);
-            pop.getMenu().add(0, 0, 0, "Text note");
-            pop.getMenu().add(0, 1, 1, "Sketch");
-            pop.setOnMenuItemClickListener(item -> { (item.getItemId() == 0 ? asText : asSketch).activate(); return true; });
-            pop.show();
+            StageMenu.show(pill, new String[]{"Text note", "Sketch"}, i -> (i == 0 ? asText : asSketch).activate());
         });
         line.addView(pill, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         FrameLayout more = StageViews.iconButton(context, StageIcon.MORE, palette.ink, 18, "More", () -> {});
         more.setBackground(ripple(palette.soft, 18));
         more.setOnClickListener(v -> {
-            android.widget.PopupMenu pop = new android.widget.PopupMenu(context, more);
-            for (int i = 0; i < menu.size(); i++) {
+            String[] names = new String[menu.size()];
+            for (int i = 0; i < names.length; i++) {
                 String t = menu.get(i).title;
-                pop.getMenu().add(0, i, i, t.startsWith("+ ") ? t.substring(2) : t);
+                names[i] = t.startsWith("+ ") ? t.substring(2) : t;
             }
-            pop.setOnMenuItemClickListener(item -> { menu.get(item.getItemId()).activate(); return true; });
-            pop.show();
+            StageMenu.show(more, names, i -> menu.get(i).activate());
         });
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(40), dp(40));
         mp.leftMargin = dp(8);
@@ -230,7 +228,7 @@ final class StageSectionAdapter extends BaseAdapter {
     private View cards(Cards group) {
         LinearLayout line = new LinearLayout(context);
         line.setPadding(dp(10), dp(4), dp(10), dp(4));
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < columns; i++) {
             if (i < group.rows.size()) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f);
                 lp.setMargins(dp(3), 0, dp(3), 0);
@@ -374,10 +372,11 @@ final class StageSectionAdapter extends BaseAdapter {
         if (r.showCheck) {
             row.addView(selectMark(r.checked), new LinearLayout.LayoutParams(dp(20), dp(20)));
         } else if (r.payload instanceof Recording) {
-            TextView play = StageViews.text(context, "▶", 12, 0xFFFFFFFF, 700);
-            play.setGravity(Gravity.CENTER);
-            play.setBackground(fill(StageUi.VIOLET, 16));
-            row.addView(play, new LinearLayout.LayoutParams(dp(32), dp(32)));
+            // The mic tile selects the row; the round play button on the right plays it.
+            FrameLayout mic = StageViews.tile(context, 0xFFFF6B6B, 0xFFD83A4A, StageIcon.MIC, 34);
+            mic.setOnClickListener(v -> { if (longPress != null) longPress.onLongPress(r); });
+            mic.setFocusable(false);
+            row.addView(mic, new LinearLayout.LayoutParams(dp(34), dp(34)));
         }
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -390,6 +389,16 @@ final class StageSectionAdapter extends BaseAdapter {
             words.addView(sub);
         }
         row.addView(words, grow(r.showCheck || r.payload instanceof Recording ? 11 : 0));
+        if (r.payload instanceof Recording && !r.showCheck) {
+            TextView play = StageViews.text(context, "▶", 12, 0xFFFFFFFF, 700);
+            play.setGravity(Gravity.CENTER);
+            play.setBackground(fill(StageUi.VIOLET, 16));
+            play.setOnClickListener(v -> r.activate());
+            play.setFocusable(false);
+            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(32), dp(32));
+            pp.leftMargin = dp(8);
+            row.addView(play, pp);
+        }
         if (r.payload instanceof Note) {
             CharSequence when = android.text.format.DateUtils.getRelativeTimeSpanString(((Note) r.payload).updatedAt,
                     System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,

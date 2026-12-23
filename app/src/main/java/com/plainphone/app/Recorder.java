@@ -288,6 +288,9 @@ final class Recorder {
         }
     }
 
+    /** The recording id of a vault file's docId. */
+    static String idOfDoc(String docId) { return "vault:" + docId; }
+
     static void deleteVaultRecording(Context c, String id) {
         if (!isVaulted(id) || !vaultReady(c)) return;
         try {

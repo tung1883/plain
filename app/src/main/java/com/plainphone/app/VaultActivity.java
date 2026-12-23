@@ -162,6 +162,16 @@ public class VaultActivity extends Activity {
         } else {
             applyStartDocId();
             showBrowser();
+            // From the Stage window's "+": go straight to the picker, into the folder it was in.
+            String add = getIntent().getStringExtra("addKind");
+            getIntent().removeExtra("addKind");
+            if ("files".equals(add)) {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), REQ_ADD);
+            } else if ("folder".equals(add)) {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQ_IMPORT_TREE);
+            }
         }
     }
 

@@ -120,19 +120,13 @@ final class NotesPanel extends PluginPanel implements StageLight {
         scopeChip.setPadding(dp(12), dp(8), dp(12), dp(8));
         scopeChip.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
         scopeChip.setOnClickListener(v -> {
-            android.widget.PopupMenu pop = new android.widget.PopupMenu(ctx, scopeChip);
-            pop.getMenu().add(0, 0, 0, "All");
-            pop.getMenu().add(0, 1, 1, "Pinned");
-            pop.getMenu().add(0, 2, 2, "Sketches");
-            pop.setOnMenuItemClickListener(item -> {
-                String[] ids = {"all", "pinned", "sketches"};
-                String[] names = {"All ▾", "Pinned ▾", "Sketches ▾"};
-                NotesSection.scope = ids[item.getItemId()];
-                scopeChip.setText(names[item.getItemId()]);
+            String[] ids = {"all", "pinned", "sketches"};
+            String[] names = {"All ▾", "Pinned ▾", "Sketches ▾"};
+            StageMenu.show(scopeChip, new String[]{"All", "Pinned", "Sketches"}, i -> {
+                NotesSection.scope = ids[i];
+                scopeChip.setText(names[i]);
                 list.refresh();
-                return true;
             });
-            pop.show();
         });
         LinearLayout searchLine = new LinearLayout(ctx);
         searchLine.setGravity(Gravity.CENTER_VERTICAL);
@@ -183,16 +177,20 @@ final class NotesPanel extends PluginPanel implements StageLight {
         if (n != null && n.isSketch()) {
             body.setVisibility(View.GONE);
             sketchSlot.setVisibility(View.VISIBLE);
-            sketch = new SketchEditor(ctx, n.sketch, () -> {
+            editor.getChildAt(0).setVisibility(View.GONE);
+            editor.getChildAt(1).setVisibility(View.GONE);
+            sketch = new SketchEditor(ctx, n.title(), n.sketch, () -> {
                 save.removeCallbacksAndMessages(null);
                 save.postDelayed(NotesPanel.this::persist, 400);
-            });
+            }, this::closeInline);
             sketchSlot.addView(sketch, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             editor.setVisibility(View.VISIBLE);
             editor.bringToFront();
             return;
         }
+        editor.getChildAt(0).setVisibility(View.VISIBLE);
+        editor.getChildAt(1).setVisibility(View.VISIBLE);
         body.setVisibility(View.VISIBLE);
         sketchSlot.setVisibility(View.GONE);
         body.setText(n != null ? n.text : "");

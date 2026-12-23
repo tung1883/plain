@@ -71,7 +71,8 @@ final class RecorderSection {
 
         for (Recording r : Recorder.orderedAll(a)) {
             final String id = r.id;
-            rows.add(new SearchResult(K, r.displayName(), r.subtitle(), -1, () -> open(a, id), r));
+            rows.add(new SearchResult(K, r.displayName(), r.subtitle(), -1,
+                    () -> { if (!host.openRecordingInline(id)) open(a, id); }, r));
         }
 
         if (!VaultSession.get().isUnlocked() && VaultFormat.exists(VaultSession.vaultRoot(a))
@@ -254,6 +255,9 @@ final class RecorderSection {
                     }
                     host.exitSelection();
                 }, "Cancel", null)));
+        long totalMs = 0;
+        for (Recording r : sel) totalMs += r.durationMs;
+        host.selectionBar().setCaption(fmtTime(totalMs) + " total");
         host.selectionBar().bind(host, ids, actions);
 
         for (Recording r : list) {
@@ -289,6 +293,17 @@ final class RecorderSection {
                 host.exitSelection();
             });
         }).start();
+    }
+
+    /** {recId, docId, name, format} for the player of one recording. */
+    static String[] playerArgs(Activity a, String id) {
+        if (Recorder.isVaulted(id)) {
+            String name = Recorder.vaultRecordingName(a, id);
+            int dot = name.lastIndexOf('.');
+            return new String[]{null, Recorder.docIdOf(id), dot > 0 ? name.substring(0, dot) : name,
+                    dot >= 0 ? name.substring(dot + 1).toLowerCase() : "m4a"};
+        }
+        return new String[]{id, null, null, null};
     }
 
     private static void open(Activity a, String id) {

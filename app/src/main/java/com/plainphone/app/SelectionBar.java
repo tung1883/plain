@@ -25,6 +25,10 @@ final class SelectionBar extends LinearLayout implements StageLight {
     /** Actions go in a bar under the list (Stage windows only); null keeps them on top. */
     private LinearLayout bottom;
     private StagePalette pal;
+    private String caption;
+
+    /** A line under "N selected" (for example the total length); cleared by passing null. */
+    void setCaption(String text) { caption = text; }
     private SelBarHost lastHost;
     private List<String> lastIds;
     private List<BarAction> lastActions;
@@ -91,9 +95,13 @@ final class SelectionBar extends LinearLayout implements StageLight {
         close.setBackground(round);
         top.addView(close, new LayoutParams(StageViews.dp(c, 34), StageViews.dp(c, 34)));
         TextView count = StageViews.text(c, n + " selected", 14.5f, p.ink, 700);
+        LinearLayout countBox = new LinearLayout(c);
+        countBox.setOrientation(VERTICAL);
+        countBox.addView(count);
+        if (caption != null && n > 0) countBox.addView(StageViews.text(c, caption, 11.5f, p.dim, 500));
         LayoutParams cp = new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         cp.leftMargin = StageViews.dp(c, 12);
-        top.addView(count, cp);
+        top.addView(countBox, cp);
         LinearLayout chip = new LinearLayout(c);
         chip.setGravity(Gravity.CENTER_VERTICAL);
         chip.setPadding(StageViews.dp(c, 10), StageViews.dp(c, 6), StageViews.dp(c, 12), StageViews.dp(c, 6));

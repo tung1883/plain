@@ -134,7 +134,7 @@ final class NotesSection {
 
         List<BarAction> actions = new ArrayList<>();
         if (locals > 0 && VaultFormat.exists(VaultSession.vaultRoot(a))) {
-            actions.add(new BarAction("Move to vault", () -> {
+            actions.add(new BarAction(Skin.cur().stage ? "Vault" : "Move to vault", () -> {
                 if (!VaultSession.get().isUnlocked()) { host.unlockVault(); return; }
                 List<String> mv = new ArrayList<>();
                 for (Note n : sel) if (!Notes.isVaulted(n.id)) mv.add(n.id);
@@ -153,7 +153,7 @@ final class NotesSection {
             }));
         }
         if (locals > 0) {
-            actions.add(new BarAction("Export", () -> {
+            actions.add(new BarAction(Skin.cur().stage ? "Share" : "Export", () -> {
                 List<android.net.Uri> uris = new ArrayList<>();
                 for (Note n : sel) {
                     if (Notes.isVaulted(n.id)) continue;

@@ -16,7 +16,43 @@ final class TodoSection {
 
     private TodoSection() {}
 
+    /** Stage: the project the chips narrow the list to; empty shows every task. */
+    static volatile String project = "";
+
+    private static String bucket(Todo t) {
+        if (t.done) return "Done";
+        String due = t.dueDate();
+        if (due == null) return "Soon";
+        try {
+            long days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), java.time.LocalDate.parse(due));
+            return days <= 0 ? "Today" : days <= 7 ? "Soon" : "Later";
+        } catch (Exception e) {
+            return "Soon";
+        }
+    }
+
+    /** Stage: tasks grouped Today / Soon / Later / Done under quiet headers. The settings and import live in the gear. */
+    private static void renderStage(SectionHost host, List<Object> rows) {
+        Activity a = host.activity();
+        SearchResult.Kind K = SearchResult.Kind.TODO;
+        List<Todos.Item> items = Todos.sortedForView(Todos.load(a), true);
+        for (String group : new String[]{"Today", "Soon", "Later", "Done"}) {
+            boolean head = false;
+            for (int i = 0; i < items.size(); i++) {
+                Todos.Item it = items.get(i);
+                if (!bucket(it.todo).equals(group)) continue;
+                if (!project.isEmpty() && !it.todo.projects().contains(project) && !it.todo.contexts().contains(project)) continue;
+                if (!head) { rows.add(new SearchResultsAdapter.Header(group.toUpperCase(java.util.Locale.US))); head = true; }
+                final int index = it.index;
+                rows.add(new SearchResult(K, title(it.todo), subtitle(it.todo), i,
+                        () -> { Todos.toggleDone(a, index); host.refresh(); }, it).withStrike(it.todo.done));
+            }
+        }
+        if (rows.isEmpty()) rows.add(SectionHost.inert(K, "Nothing here. Type a task above."));
+    }
+
     static void render(SectionHost host, List<Object> rows) {
+        if (Skin.cur().stage) { renderStage(host, rows); return; }
         Activity a = host.activity();
         SearchResult.Kind K = SearchResult.Kind.TODO;
 

@@ -26,9 +26,16 @@ final class SketchEditor extends LinearLayout {
     private final Runnable onChanged;
     private boolean minimal;
 
-    SketchEditor(Context ctx, String json, Runnable onChanged) {
+    private final String title;
+    private final Runnable onBack;
+    private final LinearLayout header;
+    private final FrameLayout overlay;
+
+    SketchEditor(Context ctx, String title, String json, Runnable onChanged, Runnable onBack) {
         super(ctx);
         this.onChanged = onChanged;
+        this.title = title;
+        this.onBack = onBack;
         setOrientation(VERTICAL);
         canvas = new SketchView(ctx);
         canvas.load(json);
@@ -39,9 +46,15 @@ final class SketchEditor extends LinearLayout {
                 UiKit.textPrompt((Activity) ctx, "Text", "", "Add", words -> canvas.addText(x, y, words));
             }
         });
+        header = new LinearLayout(ctx);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setBackgroundColor(0xFFF1F2F8);
+        addView(header, new LayoutParams(-1, -2));
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-1, -1);
         FrameLayout holder = new FrameLayout(ctx);
         holder.addView(canvas, cp);
+        overlay = new FrameLayout(ctx);
+        holder.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
         addView(holder, new LayoutParams(-1, 0, 1f));
         bar = new LinearLayout(ctx);
         bar.setOrientation(VERTICAL);
@@ -52,11 +65,73 @@ final class SketchEditor extends LinearLayout {
 
     String json() { return canvas.toJson(); }
 
+    private FrameLayout round(String icon, String label, Runnable run, boolean enabled) {
+        Context c = getContext();
+        FrameLayout b = StageViews.iconButton(c, icon, enabled ? 0xFF1B2030 : 0x55283250, 17, label, () -> { if (enabled) run.run(); });
+        b.setBackground(StageUi.glass(c, 0xF2FFFFFF, 0x24283250, 17));
+        b.setElevation(StageViews.dp(c, 3));
+        return b;
+    }
+
+    /** Draws the sketch into a picture and sends it. */
+    private void share() {
+        Context c = getContext();
+        if (!(c instanceof android.app.Activity)) return;
+        try {
+            android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(1080, 1480, android.graphics.Bitmap.Config.ARGB_8888);
+            SketchView.drawThumb(new android.graphics.Canvas(bmp), canvas.toJson(), new android.graphics.RectF(0, 0, 1080, 1480));
+            java.io.File f = new java.io.File(c.getCacheDir(), "sketch-" + System.currentTimeMillis() + ".png");
+            try (java.io.OutputStream os = new java.io.FileOutputStream(f)) {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, os);
+            }
+            Sharing.sendFiles((android.app.Activity) c, java.util.Collections.singletonList(
+                    PlainFileProvider.uriFor(c.getPackageName() + ".files", f)), "image/png", "Send sketch");
+        } catch (Exception ignored) { }
+    }
+
+    private void buildTop() {
+        Context c = getContext();
+        header.removeAllViews();
+        overlay.removeAllViews();
+        if (!minimal) {
+            header.setVisibility(VISIBLE);
+            header.setPadding(StageViews.dp(c, 6), StageViews.dp(c, 6), StageViews.dp(c, 8), StageViews.dp(c, 4));
+            header.addView(StageViews.iconButton(c, StageIcon.BACK, 0xFF1B2030, 20, "Back", onBack),
+                    new LayoutParams(StageViews.dp(c, 44), StageViews.dp(c, 44)));
+            header.addView(StageViews.line(c, title, 15, 0xFF1B2030, 700), new LayoutParams(0, -2, 1f));
+            for (Object[] a : new Object[][]{{StageIcon.UNDO, "Undo", canvas.canUndo()}, {StageIcon.REDO, "Redo", canvas.canRedo()}}) {
+                final boolean undo = a[1].equals("Undo");
+                FrameLayout b = StageViews.iconButton(c, (String) a[0], (boolean) a[2] ? 0xFF1B2030 : 0x55283250, 17, (String) a[1],
+                        () -> { if (undo) canvas.undo(); else canvas.redo(); });
+                header.addView(b, new LayoutParams(StageViews.dp(c, 38), StageViews.dp(c, 38)));
+            }
+            header.addView(StageViews.iconButton(c, StageIcon.LAYOUT_SINGLE, 0xFF1B2030, 17, "Minimal view", () -> { minimal = true; rebuild(); }),
+                    new LayoutParams(StageViews.dp(c, 38), StageViews.dp(c, 38)));
+            header.addView(StageViews.iconButton(c, StageIcon.SHARE, 0xFF1B2030, 17, "Share", this::share),
+                    new LayoutParams(StageViews.dp(c, 38), StageViews.dp(c, 38)));
+        } else {
+            header.setVisibility(GONE);
+            FrameLayout.LayoutParams back = new FrameLayout.LayoutParams(StageViews.dp(c, 36), StageViews.dp(c, 36), Gravity.START | Gravity.TOP);
+            back.setMargins(StageViews.dp(c, 8), StageViews.dp(c, 8), 0, 0);
+            overlay.addView(round(StageIcon.BACK, "Back", onBack, true), back);
+            LinearLayout right = new LinearLayout(c);
+            right.addView(round(StageIcon.UNDO, "Undo", canvas::undo, canvas.canUndo()), new LayoutParams(StageViews.dp(c, 36), StageViews.dp(c, 36)));
+            LayoutParams mp = new LayoutParams(StageViews.dp(c, 36), StageViews.dp(c, 36));
+            mp.leftMargin = StageViews.dp(c, 6);
+            right.addView(round(StageIcon.MORE, "Full toolbar", () -> { minimal = false; rebuild(); }, true), mp);
+            FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(-2, -2, Gravity.END | Gravity.TOP);
+            rp.setMargins(0, StageViews.dp(c, 8), StageViews.dp(c, 8), 0);
+            overlay.addView(right, rp);
+        }
+    }
+
     private int dp(float v) { return StageViews.dp(getContext(), v); }
 
     private void rebuild() {
         Context c = getContext();
+        buildTop();
         bar.removeAllViews();
+        bar.setVisibility(minimal ? GONE : VISIBLE);
         bar.setPadding(dp(8), dp(8), dp(8), dp(10));
         bar.setBackgroundColor(0xFFF1F2F8);
 
@@ -91,12 +166,10 @@ final class SketchEditor extends LinearLayout {
             dp.leftMargin = dp(8);
             dp.rightMargin = dp(8);
             tools.addView(dot, dp);
-            FrameLayout full = StageViews.iconButton(c, StageIcon.MORE, 0xFF1B2030, 18, "Full toolbar", () -> {
-                minimal = false;
-                rebuild();
-            });
-            tools.addView(full, new LayoutParams(dp(34), dp(34)));
-            bar.addView(tools);
+            FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+            tl.bottomMargin = StageViews.dp(c, 14);
+            tools.setElevation(StageViews.dp(c, 4));
+            overlay.addView(tools, tl);
             return;
         }
         bar.addView(tools);
@@ -132,10 +205,7 @@ final class SketchEditor extends LinearLayout {
         row2.setGravity(Gravity.CENTER);
         LayoutParams r2 = new LayoutParams(-2, -2);
         r2.topMargin = dp(6);
-        addAction(row2, StageIcon.UNDO, "Undo", canvas.canUndo(), () -> { canvas.undo(); });
-        addAction(row2, StageIcon.REDO, "Redo", canvas.canRedo(), () -> { canvas.redo(); });
         addAction(row2, StageIcon.TRASH, canvas.hasSelection() ? "Delete selected" : "Clear all", true, () -> canvas.clearOrDelete());
-        addAction(row2, StageIcon.LAYOUT_SINGLE, "Minimal view", true, () -> { minimal = true; rebuild(); });
         bar.addView(row2, r2);
     }
 

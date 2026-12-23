@@ -321,6 +321,9 @@ final class MapPanel implements MapSearchOverlay.Host {
 
     private LinearLayout placeCard;
 
+    /** The locate button, so Stage can group it with the other round buttons. */
+    View locateView() { return locateButton; }
+
     @Override
     public void showPlaceCard(String name, LatLng point, Runnable directions) {
         hidePlaceCard();

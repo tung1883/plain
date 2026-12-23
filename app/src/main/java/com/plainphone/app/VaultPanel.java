@@ -167,7 +167,8 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         strip.setPadding(dp(14), dp(8), dp(14), dp(8));
         strip.setBackgroundColor(0x226D5EF5);
         strip.addView(StageViews.icon(ctx, StageIcon.LOCK, StageUi.VIOLET, 2f, 15), new LinearLayout.LayoutParams(dp(15), dp(15)));
-        TextView state = StageViews.text(ctx, "Unlocked", 12.5f, StageUi.VIOLET, 700);
+        int auto = Config.getVaultAutoLockSeconds(ctx);
+        TextView state = StageViews.text(ctx, auto > 0 ? "Unlocked · locks after " + (auto % 60 == 0 ? (auto / 60) + " min" : auto + " s") : "Unlocked", 12.5f, StageUi.VIOLET, 700);
         state.setPadding(dp(8), 0, 0, 0);
         strip.addView(state, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         TextView lockNow = StageViews.text(ctx, "Lock now", 12.5f, StageUi.VIOLET, 700);
@@ -199,7 +200,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         sp.setMargins(dp(10), dp(8), dp(10), dp(2));
         browser.addView(searchBox, sp);
 
-        crumb = StageViews.text(ctx, "Vault", 12.5f, StagePalette.DARK.dim, 700);
+        crumb = StageViews.text(ctx, "Overview", 12.5f, StagePalette.DARK.dim, 700);
         crumb.setPadding(dp(14), dp(8), dp(14), dp(4));
         crumb.setOnClickListener(v -> { if (!trail.isEmpty()) { trail.remove(trail.size() - 1); load(); } });
         browser.addView(crumb);
@@ -222,7 +223,31 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
             toggle(shown.get(i).docId);
             return true;
         });
-        browser.addView(grid, new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f));
+        FrameLayout gridBox = new FrameLayout(ctx);
+        gridBox.addView(grid, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
+        FrameLayout fab = new FrameLayout(ctx);
+        fab.setBackground(StageUi.glass(ctx, StageUi.VIOLET, StageUi.VIOLET, 16));
+        fab.setElevation(dp(6));
+        fab.addView(StageViews.icon(ctx, StageIcon.PLUS, 0xFFFFFFFF, 2.4f, 22),
+                new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        fab.setOnClickListener(v -> StageMenu.show(fab, new String[]{"Add files", "Add folder", "New folder"}, i -> {
+            if (i == 2) {
+                UiKit.textPrompt((android.app.Activity) ctx, "New folder", "", "Create", name -> {
+                    try {
+                        VaultStore.createDocument(ctx, here(), name.isEmpty() ? "New Folder" : name,
+                                android.provider.DocumentsContract.Document.MIME_TYPE_DIR);
+                    } catch (Exception ignored) { }
+                    load();
+                });
+            } else {
+                ctx.startActivity(new Intent(ctx, VaultActivity.class).putExtra("startDocId", here())
+                        .putExtra("addKind", i == 0 ? "files" : "folder"));
+            }
+        }));
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(dp(46), dp(46), Gravity.END | Gravity.BOTTOM);
+        fl.setMargins(0, 0, dp(14), dp(14));
+        gridBox.addView(fab, fl);
+        browser.addView(gridBox, new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f));
 
         note = StageViews.text(ctx, "", 12, StagePalette.DARK.dim, 500);
         note.setPadding(dp(14), dp(10), dp(14), dp(10));
@@ -240,7 +265,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         } catch (java.io.FileNotFoundException e) {
             shown = new java.util.ArrayList<>();
         }
-        StringBuilder path = new StringBuilder("Vault");
+        StringBuilder path = new StringBuilder("Overview");
         for (String[] t : trail) path.append("  /  ").append(t[1]);
         crumb.setText(query.isEmpty() ? path : shown.size() + (shown.size() == 1 ? " result" : " results")
                 + " for “" + query + "”");
