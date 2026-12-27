@@ -61,7 +61,7 @@ public class ChessLibraryActivity extends Activity {
         EditText search = new EditText(this);
         UiKit.style(this, search);
         search.setHint("Search players, event…");
-        search.setHintTextColor(0xFF6E6E6E);
+        search.setHintTextColor(Tone.text(0xFF6E6E6E));
         search.setSingleLine(true);
         LinearLayout searchWrap = new LinearLayout(this);
         searchWrap.setPadding(UiKit.dp(this, 20), UiKit.dp(this, 14), UiKit.dp(this, 20), UiKit.dp(this, 8));
@@ -72,14 +72,14 @@ public class ChessLibraryActivity extends Activity {
         content.addView(searchWrap);
 
         countLine = new TextView(this);
-        countLine.setTextColor(0xFF6E6E6E);
+        countLine.setTextColor(Tone.text(0xFF6E6E6E));
         countLine.setTextSize(12);
         countLine.setTypeface(ChessStyle.font(this));
         countLine.setPadding(UiKit.dp(this, 24), 0, UiKit.dp(this, 24), UiKit.dp(this, 12));
         content.addView(countLine);
 
         ListView list = new ListView(this);
-        list.setDivider(new ColorDrawable(0xFF303030));
+        list.setDivider(new ColorDrawable(Tone.fill(0xFF303030)));
         list.setDividerHeight(1);
         list.setCacheColorHint(ChessStyle.ground());
         ChessStyle.listCard(list);
@@ -181,11 +181,11 @@ public class ChessLibraryActivity extends Activity {
         bg.setExitFadeDuration(120);
         bg.addState(new int[]{}, new ColorDrawable(Skin.cur().bg));
         row.setBackground(bg);
-        row.addView(text(16, Color.WHITE));
-        TextView meta = text(12, 0xFF6E6E6E);
+        row.addView(text(16, Tone.text(Color.WHITE)));
+        TextView meta = text(12, Tone.text(0xFF6E6E6E));
         meta.setPadding(0, UiKit.dp(this, 3), 0, 0);
         row.addView(meta);
-        TextView source = text(11, 0xFF4A4A4A);
+        TextView source = text(11, Tone.text(0xFF4A4A4A));
         source.setPadding(0, UiKit.dp(this, 2), 0, 0);
         row.addView(source);
         return row;

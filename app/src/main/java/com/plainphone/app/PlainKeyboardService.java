@@ -68,12 +68,15 @@ public class PlainKeyboardService extends InputMethodService
 
     @Override
     public View onCreateInputView() {
-        PanelKit.applyStyle(Config.getHomeStyle(this) == HomeStyle.STAGE);
+        PanelKit.applyStyle(this);
         root = new KeyboardRoot(this, this, this);
-        if (PanelKit.stage && getWindow() != null && getWindow().getWindow() != null) {
+        if ((PanelKit.stage || PanelKit.light) && getWindow() != null && getWindow().getWindow() != null) {
             android.view.Window window = getWindow().getWindow();
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
             window.setNavigationBarColor(PanelKit.BG);
+            int bars = window.getDecorView().getSystemUiVisibility();
+            int darkIcons = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            window.getDecorView().setSystemUiVisibility(PanelKit.light ? bars | darkIcons : bars & ~darkIcons);
         }
         root.refresh();
         host = new FloatingHost(this, root);
@@ -110,8 +113,8 @@ public class PlainKeyboardService extends InputMethodService
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
-        // The home style changed since the keyboard was built: build it again in the new colours.
-        if (root != null && PanelKit.stage != (Config.getHomeStyle(this) == HomeStyle.STAGE)) {
+        // The home style or mode changed since the keyboard was built: build it again in the new colours.
+        if (root != null && !PanelKit.matches(this)) {
             setInputView(onCreateInputView());
         }
         recordClip();   // a copy made while another keyboard was active
@@ -404,6 +407,13 @@ public class PlainKeyboardService extends InputMethodService
             android.util.Log.w("PlainKb", "commitContent failed", e);
             return false;
         }
+    }
+
+    @Override
+    public boolean sendPicture(java.io.File png) {
+        java.util.List<String> accepted = fieldMimeTypes();
+        if (!accepted.isEmpty() && !mimeAccepted(accepted, "image/png")) return false;
+        return commitFile(png, "image/png");
     }
 
     @Override

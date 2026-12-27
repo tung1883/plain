@@ -44,7 +44,7 @@ class StatsPanel {
     private int generation;
     private StatsActivity.Range range = StatsActivity.Range.WEEK;
     /** The Stage ground the page is drawn on; unused in Minimal. */
-    private StagePalette palette = StagePalette.DARK;
+    private StagePalette palette = StagePalette.cur();
 
     void setPalette(StagePalette palette) {
         this.palette = palette;
@@ -196,7 +196,7 @@ class StatsPanel {
         addSectionTitle(content, georgia, "All apps - " + span, 48);
         if (!snap.hasUsageAccess) {
             TextView notice = new TextView(host);
-            notice.setTextColor(Color.WHITE);
+            notice.setTextColor(Tone.text(Color.WHITE));
             notice.setTextSize(16);
             notice.setTypeface(georgia);
             notice.setPadding(0, 16, 0, 16);
@@ -237,9 +237,9 @@ class StatsPanel {
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(0, 20, 0, 20);
             tab.setBackground(selected
-                    ? UiKit.rounded(host, Color.WHITE, 0, 0f, UiKit.R_SM)
-                    : UiKit.rounded(host, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_SM));
-            tab.setTextColor(selected ? Color.BLACK : Color.WHITE);
+                    ? UiKit.rounded(host, Tone.fill(Color.WHITE), 0, 0f, UiKit.R_SM)
+                    : UiKit.rounded(host, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_SM));
+            tab.setTextColor(selected ? Tone.text(Color.BLACK) : Tone.text(Color.WHITE));
             tab.setOnClickListener(v -> setRange(r));
 
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -253,7 +253,7 @@ class StatsPanel {
 
     private void addSectionTitle(LinearLayout content, Typeface georgia, String text, int topMargin) {
         TextView title = new TextView(host);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(18);
         title.setTypeface(georgia);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -349,7 +349,7 @@ class StatsPanel {
         row.setLayoutParams(rowParams);
 
         TextView label = new TextView(host);
-        label.setTextColor(Color.WHITE);
+        label.setTextColor(Tone.text(Color.WHITE));
         label.setTextSize(15);
         label.setTypeface(georgia);
         label.setText(caption);
@@ -357,7 +357,7 @@ class StatsPanel {
 
         LinearLayout track = new LinearLayout(host);
         track.setOrientation(LinearLayout.HORIZONTAL);
-        track.setBackground(UiKit.rounded(host, Color.DKGRAY, 0, 0f, UiKit.R_XS));
+        track.setBackground(UiKit.rounded(host, Tone.fill(Color.DKGRAY), 0, 0f, UiKit.R_XS));
         UiKit.clipRounded(host, track, UiKit.R_XS);
         LinearLayout.LayoutParams trackParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, BAR_HEIGHT);
@@ -366,7 +366,7 @@ class StatsPanel {
 
         long clamped = Math.max(0, Math.min(millis, max));
         View fill = new View(host);
-        fill.setBackgroundColor(Color.WHITE);
+        fill.setBackgroundColor(Tone.fill(Color.WHITE));
         track.addView(fill, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.MATCH_PARENT, clamped));
 
@@ -382,7 +382,7 @@ class StatsPanel {
 
     private TextView emptyText(Typeface georgia, String text) {
         TextView view = new TextView(host);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(15);
         view.setTypeface(georgia);
         view.setText(text);
@@ -391,7 +391,7 @@ class StatsPanel {
 
     private TextView totalText(Typeface georgia, long totalMillis) {
         TextView view = new TextView(host);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(15);
         view.setTypeface(georgia);
         view.setText("Total: " + StatsActivity.formatDuration(totalMillis));

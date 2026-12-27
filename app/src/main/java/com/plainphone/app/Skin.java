@@ -4,13 +4,15 @@ import android.app.Activity;
 import android.graphics.Color;
 
 /**
- * The colours of the home style the visible screen is drawn in. Shared widgets read from
- * {@link #cur()} instead of using literals. {@link #MINIMAL} holds exactly the values the app has
- * always used, so that look does not change.
+ * The colours of the home style and mode the visible screen is drawn in. Shared widgets read from
+ * {@link #cur()} instead of using literals; a shade only one widget uses goes through {@link Tone}.
+ * {@link #MINIMAL} holds exactly the values the app has always used, so that look does not change.
  */
 final class Skin {
 
     final boolean stage;
+    /** Dark words on pale grounds. */
+    final boolean light;
     /** Screen and row background; transparent in Stage so the wallpaper shows through. */
     final int bg;
     /** Dialogs and sheets, which must hide what is behind them. */
@@ -34,9 +36,10 @@ final class Skin {
     final int accent;
     final int onAccent;
 
-    private Skin(boolean stage, int bg, int surface, int card, int ink, int dim, int hair, int outline,
+    private Skin(boolean stage, boolean light, int bg, int surface, int card, int ink, int dim, int hair, int outline,
                  int stroke, int press, int buttonPress, int accent, int onAccent) {
         this.stage = stage;
+        this.light = light;
         this.bg = bg;
         this.surface = surface;
         this.card = card;
@@ -51,13 +54,21 @@ final class Skin {
         this.onAccent = onAccent;
     }
 
-    static final Skin MINIMAL = new Skin(false,
+    static final Skin MINIMAL = new Skin(false, false,
             Color.BLACK, Color.BLACK, Color.BLACK, Color.WHITE, 0xFF888888, 0xFF1C1C1C, 0xFF2C2C2C,
             Color.WHITE, 0xFF262626, Color.DKGRAY, Color.WHITE, Color.BLACK);
 
-    static final Skin STAGE = new Skin(true,
+    static final Skin STAGE = new Skin(true, false,
             Color.TRANSPARENT, 0xF51E243C, 0x8C141A30, Color.WHITE, 0xA6FFFFFF, 0x1FFFFFFF, 0x38FFFFFF,
             0x47FFFFFF, 0x24FFFFFF, 0xFF6D5EF5, 0xFF6D5EF5, Color.WHITE);
+
+    static final Skin MINIMAL_LIGHT = new Skin(false, true,
+            Color.WHITE, Color.WHITE, Color.WHITE, 0xFF111111, 0xFF666666, 0xFFE4E4E4, 0xFFCFCFCF,
+            0xFF111111, 0xFFEBEBEB, 0xFFD0D0D0, 0xFF111111, Color.WHITE);
+
+    static final Skin STAGE_LIGHT = new Skin(true, true,
+            Color.TRANSPARENT, 0xFFFBFBFF, 0xC4FFFFFF, 0xFF1B2030, 0xFF4F596D, 0x14283250, 0x26283250,
+            0x40283250, 0x17283250, 0x336D5EF5, 0xFF6D5EF5, Color.WHITE);
 
     private static volatile Skin current = MINIMAL;
 
@@ -74,10 +85,23 @@ final class Skin {
         return current.stage ? stage : minimal;
     }
 
-    /** The skin a screen is drawn in. The classic home list stays Minimal even while Stage is chosen. */
-    static Skin forActivity(Activity activity) {
-        if (Config.getHomeStyle(activity) != HomeStyle.STAGE) return MINIMAL;
-        if (activity instanceof MainActivity && !HomeSwitch.showsStage(activity)) return MINIMAL;
-        return STAGE;
+    static Skin of(boolean stage, boolean light) {
+        return stage ? (light ? STAGE_LIGHT : STAGE) : (light ? MINIMAL_LIGHT : MINIMAL);
     }
+
+    /** This home style's dark skin, for content that is dark in either mode (a terminal, a remote screen). */
+    static Skin dark() {
+        return of(current.stage, false);
+    }
+
+    /** The chosen home style and mode: the same for every screen but the ones that are always dark. */
+    static Skin forActivity(Activity activity) {
+        return of(HomeSwitch.showsStage(activity), !ALWAYS_DARK.contains(activity.getClass()) && Mode.isLight(activity));
+    }
+
+    /** Terminals, a computer's screen, and viewers and cameras, whose picture wants a dark surround. */
+    private static final java.util.Set<Class<?>> ALWAYS_DARK = new java.util.HashSet<>(java.util.Arrays.asList(
+            TerminalActivity.class, DevTerminalActivity.class, DocsShellActivity.class, DevScreenActivity.class,
+            ArtViewerActivity.class, VaultImageViewerActivity.class, PhotoCropActivity.class, QrScanActivity.class,
+            ViewerActivity.class, ArtSlideshowActivity.class));
 }

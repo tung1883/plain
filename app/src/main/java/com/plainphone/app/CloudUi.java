@@ -34,44 +34,44 @@ final class CloudUi {
     }
 
     static int ink() {
-        return Skin.pick(0xFFD2D2D2, 0xFFFFFFFF);
+        return Tone.text(Skin.pick(0xFFD2D2D2, 0xFFFFFFFF));
     }
 
     static int dim() {
-        return Skin.pick(0xFF7A7A7A, 0x99FFFFFF);
+        return Tone.text(Skin.pick(0xFF7A7A7A, 0x99FFFFFF));
     }
 
     static int hair() {
-        return Skin.pick(0xFF1E1E1E, 0x1FFFFFFF);
+        return Tone.fill(Skin.pick(0xFF1E1E1E, 0x1FFFFFFF));
     }
 
     static int edge() {
-        return Skin.pick(0xFF2C2C2C, 0x42FFFFFF);
+        return Tone.fill(Skin.pick(0xFF2C2C2C, 0x42FFFFFF));
     }
 
     static int accent() {
-        return Skin.pick(0xFFFFFFFF, StageUi.VIOLET);
+        return Skin.cur().accent;
     }
 
     static int onAccent() {
-        return Skin.pick(0xFF000000, 0xFFFFFFFF);
+        return Skin.cur().onAccent;
     }
 
     static int data() {
-        return Skin.pick(0xFFD2D2D2, 0xFF9B8FFF);
+        return Tone.text(Skin.pick(0xFFD2D2D2, 0xFF9B8FFF));
     }
 
     static int bad() {
-        return Skin.pick(0xFFE5484D, 0xFFFF6B6B);
+        return Tone.text(Skin.pick(0xFFE5484D, 0xFFFF6B6B));
     }
 
     static int warn() {
-        return Skin.pick(0xFFC9A227, 0xFFFFB347);
+        return Tone.text(Skin.pick(0xFFC9A227, 0xFFFFB347));
     }
 
     static int colour(CloudReport.Health h) {
         switch (h) {
-            case OK: return Skin.pick(0xFFD2D2D2, 0xFF4FD8A0);
+            case OK: return Tone.text(Skin.pick(0xFFD2D2D2, 0xFF4FD8A0));
             case WARN: return warn();
             case BAD: return bad();
             default: return dim();
@@ -174,8 +174,8 @@ final class CloudUi {
     static LinearLayout card(Context c, boolean alarm) {
         LinearLayout card = new LinearLayout(c);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(box(c, Skin.pick(0xFF000000, 0x8C141A30),
-                alarm ? bad() : Skin.pick(0xFF262626, 0x30FFFFFF), stage() ? 14 : 10));
+        card.setBackground(box(c, Skin.cur().card,
+                alarm ? bad() : Tone.fill(Skin.pick(0xFF262626, 0x30FFFFFF)), stage() ? 14 : 10));
         card.setPadding(dp(c, 12), dp(c, 9), dp(c, 12), dp(c, 9));
         return card;
     }
@@ -238,7 +238,7 @@ final class CloudUi {
         TextView t = line(c, label, 12.5f, main ? onAccent() : ink(), true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
-        t.setBackground(box(c, main ? accent() : Skin.pick(0xFF000000, 0x8C141A30),
+        t.setBackground(box(c, main ? accent() : Skin.cur().card,
                 main ? accent() : edge(), stage() ? 18 : 9));
         if (click != null) t.setOnClickListener(v -> click.run());
         return t;
@@ -264,7 +264,7 @@ final class CloudUi {
     /** Equal parts of one bar; one is chosen. */
     static View segments(Context c, String[] labels, int chosen, IntConsumer pick) {
         LinearLayout row = new LinearLayout(c);
-        row.setBackground(box(c, Skin.pick(0xFF000000, 0x66000000), edge(), stage() ? 12 : 9));
+        row.setBackground(box(c, Skin.cur().light ? Tone.fill(Skin.pick(0xFF000000, 0x24FFFFFF)) : Skin.pick(0xFF000000, 0x66000000), edge(), stage() ? 12 : 9));
         int pad = dp(c, 3);
         row.setPadding(pad, pad, pad, pad);
         for (int i = 0; i < labels.length; i++) {
@@ -294,20 +294,20 @@ final class CloudUi {
         return view;
     }
 
-    /** A service's own mark in a small tile: in its colour on Stage, grey in Minimal. */
+    /** A service's own mark in a small tile: in its colour on Stage's near-black tile, grey in Minimal. */
     static View logo(Context c, String kind, float size) {
         FrameLayout tile = new FrameLayout(c);
-        tile.setBackground(box(c, Skin.pick(0xFF000000, 0xE60D1018), Skin.pick(0xFF3A3A3A, 0x3DFFFFFF),
+        tile.setBackground(box(c, Skin.pick(Skin.cur().bg, 0xE60D1018), Skin.pick(Tone.fill(0xFF3A3A3A), 0x3DFFFFFF),
                 size * 0.28f));
         int mark = dp(c, size * 0.58f);
         ImageView image = new ImageView(c);
         CloudService service = CloudService.of(kind);
         Bitmap bitmap = service == null ? null
-                : mark(c, kind, mark, stage() ? service.colour : "#d2d2d2");
+                : mark(c, kind, mark, stage() ? service.colour : Skin.cur().light ? "#303030" : "#d2d2d2");
         if (bitmap != null) {
             image.setImageBitmap(bitmap);
         } else {   // uptime checks have no brand
-            image.setImageDrawable(new StageIcon(StageIcon.GLOBE, Skin.pick(0xFFD2D2D2, 0xFF6F9BFF), 2f));
+            image.setImageDrawable(new StageIcon(StageIcon.GLOBE, Skin.pick(Tone.text(0xFFD2D2D2), 0xFF6F9BFF), 2f));
         }
         tile.addView(image, new FrameLayout.LayoutParams(mark, mark, Gravity.CENTER));
         tile.setLayoutParams(new LinearLayout.LayoutParams(dp(c, size), dp(c, size)));

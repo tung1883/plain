@@ -82,7 +82,8 @@ final class KeyBar extends LinearLayout {
         this.screenPanel = screenPanel;
         this.listener = listener;
         setOrientation(VERTICAL);
-        setBackgroundColor(Skin.pick(0xFF0A0A0A, 0x33000000));
+        // It serves the terminal, so it stays dark; over a pale home it needs a solid ground.
+        setBackgroundColor(Skin.pick(0xFF0A0A0A, Skin.cur().light ? 0xFF10141B : 0x33000000));
 
         scroller = new BoundedScrollView(ctx);
         scroller.setVerticalScrollBarEnabled(false);

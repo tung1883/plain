@@ -40,7 +40,8 @@ class UiKit {
     /** A filled, optionally stroked rounded rect. {@code strokePx} is raw pixels
      *  (as the app's older GradientDrawables used); {@code radiusDp} is scaled. */
     static GradientDrawable rounded(Context c, int fill, int strokeColor, float strokePx, float radiusDp) {
-        if (Skin.cur().stage) {
+        // Callers pass colours already chosen for the current mode; a dark box asked for in light mode is meant.
+        if (Skin.cur().stage && !Skin.cur().light) {
             // The near-black boxes and grey edges of the Minimal look become navy ones.
             // Opaque enough for a popup: these boxes also sit over other content.
             if (isNearBlack(fill)) fill = Skin.cur().surface;
@@ -61,7 +62,7 @@ class UiKit {
 
     /** Normal + pressed rounded fills, for a tappable control. */
     /**
-     * The pressed look of a list row: black with a soft rounded pill (#262626) inset from the
+     * The pressed look of a list row: the screen's ground with a soft rounded pill inset from the
      * edges. The inset and radius shrink on small views, so it also suits narrow buttons. Pair it
      * with a 120 ms enter/exit fade on the StateListDrawable it goes into.
      */
@@ -353,7 +354,7 @@ class UiKit {
             box.inset(unit, unit);
             paint.setStyle(on ? Paint.Style.FILL : Paint.Style.STROKE);
             paint.setStrokeWidth(1.6f * unit);
-            paint.setColor(on ? StageUi.VIOLET : 0x66FFFFFF);
+            paint.setColor(on ? StageUi.VIOLET : Skin.cur().light ? 0x80283250 : 0x66FFFFFF);
             c.drawRoundRect(box, 7 * unit, 7 * unit, paint);
             if (!on) return;
             paint.setStyle(Paint.Style.STROKE);
@@ -486,7 +487,7 @@ class UiKit {
 
         android.widget.FrameLayout scrim = wrapScrim(host, root, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
         root.addView(promptRow(host, font, okLabel, () -> {
             String s = input.getText().toString().trim();
             if (!s.isEmpty()) onOk.accept(s);
@@ -541,14 +542,15 @@ class UiKit {
      * setCanceledOnTouchOutside behavior a small floating window gave for free.
      *
      * <p>Step 1: {@link #wrapScrim} builds the scrim, ready to pass to
-     * {@code new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog).setView(...)}.
+     * {@code new AlertDialog.Builder(host, UiKit.dialogTheme()).setView(...)}.
      * Split from {@link #finishCentered} so callers whose rows need a {@code dialog} reference
      * (to call dismiss()) can create the dialog from the returned scrim first, populate
      * {@code content} afterward, then call finishCentered.
      */
     static android.widget.FrameLayout wrapScrim(android.app.Activity host, View content, float widthFraction) {
         android.widget.FrameLayout scrim = new android.widget.FrameLayout(host);
-        scrim.setBackgroundColor(0x99000000); // ~0.6 dim, matching the old dimAmount
+        // ~0.6 dim, matching the old dimAmount; pale screens need less to step back.
+        scrim.setBackgroundColor(Tone.scrim(0x99000000));
         // Center within the status/nav-bar-safe area, not the raw full-screen window bounds —
         // otherwise the status bar's height alone visibly pushes content off vertical-center.
         scrim.setFitsSystemWindows(true);
@@ -611,9 +613,14 @@ class UiKit {
     static android.app.AlertDialog showCentered(android.app.Activity host, View content, float widthFraction) {
         android.widget.FrameLayout scrim = wrapScrim(host, content, widthFraction);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
         finishCentered(dialog, scrim);
         return dialog;
+    }
+
+    /** The frameless dialog theme of the current mode. */
+    static int dialogTheme() {
+        return Skin.cur().light ? R.style.Theme_PlainPhone_Light_RoundedDialog : R.style.Theme_PlainPhone_RoundedDialog;
     }
 
     static void clearDialogChrome(android.app.AlertDialog dialog) {
@@ -626,7 +633,7 @@ class UiKit {
             // border poking out from behind the curve. Opaque black paints those notches
             // black instead, so the box's own rounded stroke is the only edge visible.
             dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
-                    Skin.pick(0xFF000000, 0xFF161B30)));
+                    Tone.fill(Skin.pick(0xFF000000, 0xFF161B30))));
             // Elevation would still leave the window's own Material shadow — a faint square
             // halo around the rounded box, on top of the box's own rounded stroke, reading as
             // "two borders" at once. Zeroing it removes that outer square entirely.

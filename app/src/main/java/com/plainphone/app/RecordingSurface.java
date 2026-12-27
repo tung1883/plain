@@ -10,6 +10,8 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -56,11 +58,27 @@ final class RecordingSurface extends LinearLayout {
                 return;
             }
             if (!uiBuilt) buildRecordingUi();
-            timeView.setText(fmt(svc.recElapsedMs()));
+            if (Skin.cur().stage) {
+                long ms = svc.recElapsedMs();
+                timeView.setText(fmt(ms) + "." + (ms / 100) % 10);
+                if (levelFill != null) {
+                    ViewGroup.LayoutParams lp = levelFill.getLayoutParams();
+                    int full = ((View) levelFill.getParent()).getWidth();
+                    lp.width = svc.recPaused() ? 0 : Math.round(full * Math.min(1f, svc.recLevel() / 100f));
+                    levelFill.setLayoutParams(lp);
+                }
+            } else {
+                timeView.setText(fmt(svc.recElapsedMs()));
+            }
             boolean paused = svc.recPaused();
             if (!paused) wave.pushLevel(svc.recLevel());
-            pauseBtn.setText(paused ? "Resume" : "Pause");
-            sub.setText(paused ? "Paused" : "Recording…");
+            if (pauseBtn != null) pauseBtn.setText(paused ? "Resume" : "Pause");
+            if (stagePause != null) stagePause.setText(paused ? "▶" : "❚❚");
+            sub.setText(paused ? "Paused" : (Skin.cur().stage ? "● RECORDING" : "Recording…"));
+            if (Skin.cur().stage) {
+                sub.setTextColor(paused ? StagePalette.cur().dim : Tone.text(0xFFFF6B6B));
+                sub.setAlpha(paused ? 1f : (SystemClock.uptimeMillis() / 500) % 2 == 0 ? 1f : 0.35f);
+            }
             handler.postDelayed(this, 60);
         }
     };
@@ -130,7 +148,7 @@ final class RecordingSurface extends LinearLayout {
         String label = format + " · " + rate + " Hz";
         if (Config.isRecorderNoiseReduction(ctx)) label += " · NR";
         fmt.setText(label.toUpperCase(Locale.US));
-        fmt.setTextColor(0xFF666666);
+        fmt.setTextColor(Tone.text(0xFF666666));
         fmt.setTextSize(11);
         fmt.setTypeface(font);
         fmt.setLetterSpacing(0.1f);
@@ -139,7 +157,7 @@ final class RecordingSurface extends LinearLayout {
 
         timeView = new TextView(ctx);
         timeView.setText("0:00");
-        timeView.setTextColor(0xFFFFFFFF);
+        timeView.setTextColor(ink());
         timeView.setTextSize(44);
         timeView.setTypeface(font);
         timeView.setGravity(Gravity.CENTER);
@@ -150,12 +168,13 @@ final class RecordingSurface extends LinearLayout {
         addView(timeView, tp);
 
         wave = new WaveformView(ctx);
+        if (Skin.cur().stage) wave.setColors(Skin.cur().light ? 0xFFD83A4A : 0xFFFF6B6B, Tone.pale(0x33283250), ink());
         addView(wave, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (density * 76)));
 
         sub = new TextView(ctx);
         sub.setText("Recording…");
-        sub.setTextColor(0xFF8A8A8A);
+        sub.setTextColor(Tone.text(0xFF8A8A8A));
         sub.setTextSize(12);
         sub.setTypeface(font);
         sub.setGravity(Gravity.CENTER);
@@ -172,6 +191,10 @@ final class RecordingSurface extends LinearLayout {
         bp.topMargin = 36;
         addView(buttons, bp);
 
+        if (Skin.cur().stage) {
+            buildStageButtons(buttons);
+            return;
+        }
         pauseBtn = new Button(ctx);
         pauseBtn.setText("Pause");
         UiKit.style(ctx, pauseBtn);
@@ -188,6 +211,86 @@ final class RecordingSurface extends LinearLayout {
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stopParams.leftMargin = 20;
         buttons.addView(stopBtn, stopParams);
+    }
+
+    /** The moments flagged during this take, in milliseconds. */
+    java.util.List<Long> marks() { return new java.util.ArrayList<>(flagged); }
+
+    private static int ink() { return Skin.cur().ink; }
+    private static int soft() { return StagePalette.cur().soft; }
+    private static int edge() { return StagePalette.cur().edge; }
+
+    private View levelFill;
+    private boolean discarded;
+
+    boolean wasDiscarded() { return discarded; }
+
+    private TextView stagePause;
+    private TextView marks;
+    private final java.util.List<Long> flagged = new java.util.ArrayList<>();
+
+    /** Stage: a flag, a big red Stop and Pause, all round and flat. */
+    private void buildStageButtons(LinearLayout buttons) {
+        pauseBtn = null;
+        TextView flag = round("⚑", 16, 46, false, v -> {
+            if (svc == null) return;
+            flagged.add(svc.recElapsedMs());
+            StringBuilder sb = new StringBuilder();
+            for (long ms : flagged) sb.append(sb.length() == 0 ? "⚑ " : "     ⚑ ").append(fmt(ms));
+            marks.setText(sb);
+            marks.setTextColor(ink());
+        });
+        TextView stop = round("■", 24, 68, true, v -> stop());
+        stagePause = round("❚❚", 15, 46, false, v -> {
+            if (svc != null) svc.recTogglePause();
+        });
+        buttons.addView(flag, size(46, 0));
+        buttons.addView(stop, size(68, 22));
+        buttons.addView(stagePause, size(46, 22));
+        // the input level, under the waveform
+        LinearLayout track = new LinearLayout(ctx);
+        track.setBackground(StageUi.glass(ctx, soft(), 0x00000000, 4));
+        levelFill = new View(ctx);
+        levelFill.setBackground(StageUi.glass(ctx, 0xFF2FCB8E, 0, 4));
+        track.addView(levelFill, new LinearLayout.LayoutParams(0, UiKit.dp(ctx, 7)));
+        LinearLayout.LayoutParams trackLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(ctx, 7));
+        trackLp.topMargin = UiKit.dp(ctx, 14);
+        trackLp.bottomMargin = UiKit.dp(ctx, 2);
+        addView(track, indexOfChild(buttons) , trackLp);
+        marks = StageViews.text(ctx, "Tap ⚑ to mark a moment while you record.", 12, StagePalette.cur().dim, 500);
+        marks.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mp.topMargin = UiKit.dp(ctx, 16);
+        addView(marks, mp);
+        TextView keeps = StageViews.text(ctx, "Keeps recording with the screen off.", 11.5f, StagePalette.cur().dim, 500);
+        LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        kp.topMargin = UiKit.dp(ctx, 8);
+        addView(keeps, kp);
+        timeView.setTextColor(ink());
+        TextView discard = StageViews.text(ctx, "Discard", 13, ink(), 700);
+        discard.setGravity(Gravity.CENTER);
+        discard.setPadding(UiKit.dp(ctx, 18), UiKit.dp(ctx, 9), UiKit.dp(ctx, 18), UiKit.dp(ctx, 9));
+        discard.setBackground(StageViews.pressable(ctx, soft(), edge(), 16));
+        discard.setOnClickListener(v -> { discarded = true; stop(); });
+        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dp.topMargin = UiKit.dp(ctx, 14);
+        addView(discard, dp);
+    }
+
+    private LinearLayout.LayoutParams size(int dp, int left) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(ctx, dp), UiKit.dp(ctx, dp));
+        p.leftMargin = UiKit.dp(ctx, left);
+        return p;
+    }
+
+    private TextView round(String label, float sp, int dp, boolean red, OnClickListener click) {
+        TextView t = StageViews.text(ctx, label, sp, red ? 0xFFFFFFFF : ink(), 700);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(StageViews.pressable(ctx, red ? 0xFFD83A4A : soft(), red ? 0xFFD83A4A : edge(), dp / 2f));
+        t.setOnClickListener(click);
+        return t;
     }
 
     private static String fmt(long ms) {

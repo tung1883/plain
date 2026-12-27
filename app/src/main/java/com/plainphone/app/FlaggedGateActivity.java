@@ -65,11 +65,11 @@ public class FlaggedGateActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Tone.fill(Color.BLACK));
         root.setPadding(48, 48, 48, 48);
 
         text = new TextView(this);
-        text.setTextColor(Color.WHITE);
+        text.setTextColor(Tone.text(Color.WHITE));
         text.setTextSize(28);
         text.setGravity(Gravity.CENTER);
         text.setTypeface(georgia);

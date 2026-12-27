@@ -84,28 +84,28 @@ public class LockDetailActivity extends Activity {
         boolean on = enabled();
 
         String verb = isApplock() ? "Lock chosen apps" : "Lock " + name;
-        root.addView(row(verb, on ? "On" : "Off", on ? Color.WHITE : DIM, v -> toggle()));
+        root.addView(row(verb, on ? "On" : "Off", on ? Tone.text(Color.WHITE) : Tone.text(DIM), v -> toggle()));
 
         if (isSettings()) {
-            root.addView(row("PIN", "Master", WARN, v -> Toast.makeText(this,
+            root.addView(row("PIN", "Master", Tone.text(WARN), v -> Toast.makeText(this,
                     "This PIN can't be customized", Toast.LENGTH_SHORT).show()));
         } else {
             boolean custom = Config.hasCustomPin(this, id);
-            root.addView(row("PIN", custom ? "Custom" : "Master", custom ? AMBER : MUTED,
+            root.addView(row("PIN", custom ? "Custom" : "Master", custom ? Tone.text(AMBER) : Tone.text(MUTED),
                     v -> pinChoice()));
 
             boolean override = Config.hasRelockOverride(this, id);
             String relock = override
                     ? RelockTimeActivity.fmt(Config.getRelockSeconds(this, id))
                     : "Default · " + RelockTimeActivity.fmt(Config.getRelockSeconds(this));
-            root.addView(row("Re-lock after", relock, override ? AMBER : MUTED,
+            root.addView(row("Re-lock after", relock, override ? Tone.text(AMBER) : Tone.text(MUTED),
                     v -> startActivity(new Intent(this, RelockTimeActivity.class)
                             .putExtra(RelockTimeActivity.EXTRA_LOCK_ID, id))));
         }
 
         if (isApplock()) {
             int n = Config.getLockedPackages(this).size();
-            root.addView(row("Choose apps", n + "  ›", MUTED,
+            root.addView(row("Choose apps", n + "  ›", Tone.text(MUTED),
                     v -> startActivity(new Intent(this, LockedAppsActivity.class))));
         }
     }
@@ -165,7 +165,7 @@ public class LockDetailActivity extends Activity {
 
         TextView l = new TextView(this);
         l.setText(label);
-        l.setTextColor(Color.WHITE);
+        l.setTextColor(Tone.text(Color.WHITE));
         l.setTextSize(18);
         l.setTypeface(font);
         row.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

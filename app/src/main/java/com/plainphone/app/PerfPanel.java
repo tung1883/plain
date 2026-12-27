@@ -94,7 +94,7 @@ final class PerfPanel implements PanelContent {
         if (Skin.cur().stage) {
             // A segmented control: three equal parts of one rounded bar.
             tabRow.setPadding(UiKit.dp(ctx, 3), UiKit.dp(ctx, 3), UiKit.dp(ctx, 3), UiKit.dp(ctx, 3));
-            tabRow.setBackground(StageUi.glass(ctx, 0x66000000, 0x26FFFFFF, 12));
+            tabRow.setBackground(StageUi.glass(ctx, Tone.fill(0x66000000), Tone.fill(0x26FFFFFF), 12));
             for (int i = 0; i < tabs.length; i++) {
                 tabs[i].setText(LABELS[i].substring(0, 1).toUpperCase() + LABELS[i].substring(1).toLowerCase());
                 tabs[i].setTypeface(StageUi.font(ctx, 700));
@@ -139,7 +139,7 @@ final class PerfPanel implements PanelContent {
     private TextView headerChevron(Context ctx, String glyph) {
         TextView t = new TextView(ctx);
         t.setText(glyph);
-        t.setTextColor(0xFF5C5C5C);
+        t.setTextColor(Tone.text(0xFF5C5C5C));
         t.setTextSize(15);
         t.setTypeface(Fonts.current(ctx));
         t.setGravity(Gravity.CENTER);
@@ -171,11 +171,11 @@ final class PerfPanel implements PanelContent {
         for (int i = 0; i < tabs.length; i++) {
             boolean on = i == idx;
             if (Skin.cur().stage) {
-                tabs[i].setTextColor(on ? Color.WHITE : 0x99FFFFFF);
+                tabs[i].setTextColor(on ? Tone.text(Color.WHITE) : Tone.text(0x99FFFFFF));
                 tabs[i].setBackground(on ? UiKit.rounded(tabs[i].getContext(), StageUi.VIOLET, 0, 0f, 9) : null);
                 continue;
             }
-            tabs[i].setTextColor(on ? Color.WHITE : Color.DKGRAY);
+            tabs[i].setTextColor(on ? Tone.text(Color.WHITE) : Tone.text(Color.DKGRAY));
             tabs[i].setTypeface(Typeface.create(tabs[i].getTypeface(), on ? Typeface.BOLD : Typeface.NORMAL));
         }
     }

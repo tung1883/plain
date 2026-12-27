@@ -18,6 +18,9 @@ class Note {
     String text;
     long createdAt;
     long updatedAt;
+    boolean pinned;
+    /** JSON shapes of a sketch note; null for a text note. See {@link SketchView}. */
+    String sketch;
 
     private Note(String id) {
         this.id = id;
@@ -27,6 +30,14 @@ class Note {
         this.createdAt = now;
         this.updatedAt = now;
     }
+
+    static Note createSketch() {
+        Note n = new Note(UUID.randomUUID().toString());
+        n.sketch = "[]";
+        return n;
+    }
+
+    boolean isSketch() { return sketch != null; }
 
     static Note create() {
         return new Note(UUID.randomUUID().toString());
@@ -50,6 +61,7 @@ class Note {
     }
 
     boolean isBlank() {
+        if (isSketch()) return SketchView.count(sketch) == 0 && title.trim().isEmpty();
         return title.trim().isEmpty() && text.trim().isEmpty();
     }
 
@@ -64,10 +76,14 @@ class Note {
                 return trimmed.length() > TITLE_CAP ? trimmed.substring(0, TITLE_CAP) : trimmed;
             }
         }
-        return "New note";
+        return isSketch() ? "Sketch" : "New note";
     }
 
     String preview() {
+        if (isSketch()) {
+            int n = SketchView.count(sketch);
+            return n == 0 ? "Empty sketch" : n + (n == 1 ? " shape" : " shapes");
+        }
         StringBuilder flat = new StringBuilder();
         for (String line : text.split("\n", -1)) {
             String trimmed = line.trim();
@@ -102,6 +118,8 @@ class Note {
             obj.put("text", text);
             obj.put("createdAt", createdAt);
             obj.put("updatedAt", updatedAt);
+            if (pinned) obj.put("pinned", true);
+            if (sketch != null) obj.put("sketch", sketch);
             return obj;
         } catch (JSONException e) {
             throw new RuntimeException(e);
@@ -115,6 +133,8 @@ class Note {
         long now = System.currentTimeMillis();
         note.createdAt = obj.optLong("createdAt", now);
         note.updatedAt = obj.optLong("updatedAt", note.createdAt);
+        note.pinned = obj.optBoolean("pinned", false);
+        note.sketch = obj.has("sketch") ? obj.optString("sketch") : null;
         return note;
     }
 }

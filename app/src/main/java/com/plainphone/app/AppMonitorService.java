@@ -189,13 +189,13 @@ public class AppMonitorService extends AccessibilityService implements GateEngin
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Tone.fill(Color.BLACK));
         root.setPadding(48, 48, 48, 48);
 
         Typeface georgia = Fonts.current(this);
 
         TextView text = new TextView(this);
-        text.setTextColor(Color.WHITE);
+        text.setTextColor(Tone.text(Color.WHITE));
         text.setTextSize(24);
         text.setGravity(Gravity.CENTER);
         text.setTypeface(georgia);

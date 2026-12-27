@@ -41,7 +41,7 @@ public class StageDockActivity extends Activity {
         StageForm.note(column, "Hold an app in the app library to pin it.");
 
         StageForm.header(column, "Windows");
-        for (StageKind kind : StageKind.values()) toggle(kind.id, kind.label, dock.contains(kind.id));
+        for (StageKind kind : StageKind.values()) if (!kind.legacy()) toggle(kind.id, kind.label, dock.contains(kind.id));
         toggle(StageStore.DOCK_SYNC, "Sync folders", dock.contains(StageStore.DOCK_SYNC));
     }
 

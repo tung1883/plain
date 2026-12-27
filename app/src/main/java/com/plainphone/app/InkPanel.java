@@ -253,7 +253,7 @@ final class InkPanel extends LinearLayout {
             TextView chip = new TextView(ctx);   // plain text; the best match sits on a key fill
             chip.setText(text);
             chip.setTextSize(12);   // same as the Space / Clear buttons
-            chip.setTextColor(Color.WHITE);
+            chip.setTextColor(PanelKit.text(Color.WHITE));
             chip.setTypeface(PanelKit.font(ctx));   // the keyboard's font; CJK falls back to the system
             chip.setGravity(Gravity.CENTER);
             chip.setMinWidth(PanelKit.dp(ctx, 38));

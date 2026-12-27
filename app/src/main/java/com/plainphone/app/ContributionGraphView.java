@@ -73,16 +73,14 @@ class ContributionGraphView extends View {
         }
     }
 
+    /** Fewest to most: brighter means more on dark, deeper means more on light. */
+    private static final int[] DARK = {0xFF1B1B1B, 0xFF0E4429, 0xFF006D32, 0xFF26A641, 0xFF39D353, 0xFF56D364};
+    private static final int[] LIGHT = {0xFFE4E6EC, 0xFF9BE9A8, 0xFF40C463, 0xFF30A14E, 0xFF216E39, 0xFF144D28};
+
     private static int colorFor(int count, int max) {
-        if (count <= 0) return 0xFF1B1B1B;
+        int[] shades = Skin.cur().light ? LIGHT : DARK;
+        if (count <= 0) return shades[0];
         int level = (int) Math.ceil(count * 5.0 / max);
-        level = Math.max(1, Math.min(5, level));
-        switch (level) {
-            case 1: return 0xFF0E4429;
-            case 2: return 0xFF006D32;
-            case 3: return 0xFF26A641;
-            case 4: return 0xFF39D353;
-            default: return 0xFF56D364;
-        }
+        return shades[Math.max(1, Math.min(5, level))];
     }
 }

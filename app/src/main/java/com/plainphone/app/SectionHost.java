@@ -38,6 +38,9 @@ interface SectionHost {
         a.startActivity(new Intent(a, RecordActivity.class));
     }
 
+    /** A Stage window plays a recording inside itself and returns true; the home opens the full-screen player. */
+    default boolean openRecordingInline(String id) { return false; }
+
     static SearchResult inert(SearchResult.Kind kind, String title) {
         return new SearchResult(kind, title, null, -1, () -> {});
     }

@@ -20,6 +20,8 @@ final class HomeDuties {
             SearchJobs.startContentIndex(context);     // catch up on documents changed since the last run
         }
         DevSyncScheduler.schedule(context);
+        SubReminder.schedule(context);
+        SearchJobs.startScreenshots(context);
         Config.migrateArt(context);
     }
 

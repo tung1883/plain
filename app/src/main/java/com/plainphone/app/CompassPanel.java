@@ -62,7 +62,7 @@ final class CompassPanel implements SensorEventListener {
                 UiKit.dp(context, 260), UiKit.dp(context, 260)));
 
         reading = new TextView(context);
-        reading.setTextColor(Color.WHITE);
+        reading.setTextColor(Tone.text(Color.WHITE));
         reading.setTextSize(16);
         reading.setTypeface(Fonts.current(context));
         reading.setGravity(Gravity.CENTER);
@@ -77,7 +77,7 @@ final class CompassPanel implements SensorEventListener {
         // metal/electronics nearby are throwing the heading off, which the accuracy flag below
         // doesn't always catch promptly.
         strengthLabel = new TextView(context);
-        strengthLabel.setTextColor(0xFFAAAAAA);
+        strengthLabel.setTextColor(Tone.text(0xFFAAAAAA));
         strengthLabel.setTextSize(12);
         strengthLabel.setTypeface(Fonts.current(context));
         strengthLabel.setGravity(Gravity.CENTER);
@@ -92,7 +92,7 @@ final class CompassPanel implements SensorEventListener {
         // Last in the same centered column, below the µT reading — not a separate top/bottom
         // overlay, so it never crosses the dial or the strength label.
         accuracyLabel = new TextView(context);
-        accuracyLabel.setTextColor(0xFFAAAAAA);
+        accuracyLabel.setTextColor(Tone.text(0xFFAAAAAA));
         accuracyLabel.setTextSize(12);
         accuracyLabel.setTypeface(Fonts.current(context));
         accuracyLabel.setGravity(Gravity.CENTER);
@@ -200,14 +200,14 @@ final class CompassPanel implements SensorEventListener {
 
         Dial(Context context) {
             super(context);
-            ring.setColor(Color.WHITE);
+            ring.setColor(Tone.fill(Color.WHITE));
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(UiKit.dp(context, 2));
 
-            tick.setColor(0xFFAAAAAA);
+            tick.setColor(Tone.fill(0xFFAAAAAA));
             tick.setStrokeWidth(UiKit.dp(context, 1.5f));
 
-            label.setColor(Color.WHITE);
+            label.setColor(Tone.fill(Color.WHITE));
             label.setTextAlign(Paint.Align.CENTER);
             label.setTypeface(Fonts.current(context));
             label.setTextSize(UiKit.dp(context, 14));
@@ -217,7 +217,7 @@ final class CompassPanel implements SensorEventListener {
             northLabel.setTypeface(Typeface.create(Fonts.current(context), Typeface.BOLD));
 
             degreeLabel.set(label);
-            degreeLabel.setColor(0xFF888888);
+            degreeLabel.setColor(Tone.fill(0xFF888888));
             degreeLabel.setTextSize(UiKit.dp(context, 10));
 
             pointer.setColor(0xFFE05B4B);

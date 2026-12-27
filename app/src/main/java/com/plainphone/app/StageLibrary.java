@@ -37,7 +37,6 @@ final class StageLibrary extends FrameLayout {
         void openCloud();
         void openAutomation();
         void lockAll();
-        void openClassicList();
     }
 
     private static final int COLUMNS = 4;
@@ -60,17 +59,17 @@ final class StageLibrary extends FrameLayout {
         this.activity = activity;
         this.apps = apps;
         this.host = host;
-        setBackgroundColor(0x8C080C1C);
+        setBackgroundColor(Tone.scrim(0x8C080C1C));
         setOnClickListener(v -> host.closeOverlay());
 
         LinearLayout sheet = new LinearLayout(activity);
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setClickable(true);
         GradientDrawable back = new GradientDrawable();
-        back.setColor(0xF2181E34);
+        back.setColor(Skin.cur().light ? 0xFFFBFBFF : 0xFF181E34);
         float r = dp(28);
         back.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-        back.setStroke(dp(1), 0x33FFFFFF);
+        back.setStroke(dp(1), Tone.fill(0x33FFFFFF));
         sheet.setBackground(back);
         sheet.setPadding(dp(14), dp(8), dp(14), 0);
         LayoutParams sp = new LayoutParams(StageViews.MATCH, StageViews.MATCH);
@@ -78,7 +77,7 @@ final class StageLibrary extends FrameLayout {
         addView(sheet, sp);
 
         View grab = new View(activity);
-        grab.setBackground(StageUi.glass(activity, 0x59FFFFFF, 0, 3));
+        grab.setBackground(StageUi.glass(activity, Tone.fill(0x59FFFFFF), 0, 3));
         grab.setOnClickListener(v -> host.closeOverlay());
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(dp(40), dp(5));
         gp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -87,16 +86,16 @@ final class StageLibrary extends FrameLayout {
 
         LinearLayout box = new LinearLayout(activity);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(StageUi.glass(activity, 0x24FFFFFF, 0x30FFFFFF, 15));
+        box.setBackground(StageUi.glass(activity, Tone.fill(0x24FFFFFF), Tone.fill(0x30FFFFFF), 15));
         box.setPadding(dp(14), 0, dp(6), 0);
-        box.addView(StageViews.icon(activity, StageIcon.SEARCH, 0xFFFFFFFF, 2f, 17),
+        box.addView(StageViews.icon(activity, StageIcon.SEARCH, Tone.text(0xFFFFFFFF), 2f, 17),
                 new LinearLayout.LayoutParams(dp(17), dp(17)));
         search = new EditText(activity);
         search.setBackground(null);
         search.setSingleLine(true);
         search.setHint("Search apps");
-        search.setHintTextColor(0x8CFFFFFF);
-        search.setTextColor(0xFFFFFFFF);
+        search.setHintTextColor(Tone.text(0x8CFFFFFF));
+        search.setTextColor(Tone.text(0xFFFFFFFF));
         search.setTextSize(15);
         search.setTypeface(StageUi.font(activity, 600));
         search.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
@@ -131,7 +130,7 @@ final class StageLibrary extends FrameLayout {
         sheet.addView(body, new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f));
 
         TextView foot = StageViews.line(activity, "Flagged apps wait " + Config.getWaitSeconds(activity)
-                + " s · hold an app for options", 11, 0xA6FFFFFF, 600);
+                + " s · hold an app for options", 11, Tone.text(0xA6FFFFFF), 600);
         foot.setGravity(Gravity.CENTER);
         foot.setPadding(0, dp(8), 0, dp(8));
         sheet.addView(foot);
@@ -153,14 +152,13 @@ final class StageLibrary extends FrameLayout {
             plain.add(plainCell(k.label, k.top, k.bottom, k.icon, () -> host.openWindow(k)));
         }
         if (TextMatch.score("Settings", query) != TextMatch.NO_MATCH) {
-            plain.add(plainCell("Settings", 0xFF8A94A6, 0xFF4B5565, StageIcon.LAYOUT, host::openSettings));
+            plain.add(plainCell("Settings", 0xFF8A94A6, 0xFF4B5565, StageIcon.GEAR_SOLID, host::openSettings));
         }
         extra(plain, query, "Windows", 0xFF4CC9F0, 0xFF2A82B8, StageIcon.LAYOUT, host::openFloatingWindows);
         extra(plain, query, "Cloud", 0xFF6FA8FF, 0xFF3B5BDB, StageIcon.CLOUD, host::openCloud);
         extra(plain, query, "Automation", 0xFFFF8A5C, 0xFFD9542B, StageIcon.PLAY, host::openAutomation);
-        extra(plain, query, "Sandbox", 0xFF2B3440, 0xFF0F141B, StageIcon.FILE_CODE, host::openSandbox);
+        extra(plain, query, "Sandbox", 0xFF38D0C7, 0xFF1A8F93, StageIcon.CODE, host::openSandbox);
         extra(plain, query, "Lock all", 0xFFFF6B6B, 0xFFD83A4A, StageIcon.LOCK, host::lockAll);
-        extra(plain, query, "Classic list", 0xFF3A3F4B, 0xFF16181D, StageIcon.LAYOUT_SINGLE, host::openClassicList);
         if (!plain.isEmpty()) {
             content.addView(heading("Plain", null));
             grid(plain);
@@ -168,10 +166,10 @@ final class StageLibrary extends FrameLayout {
 
         if (Lock.APPS.gateActive(activity)) {
             content.addView(heading("Apps", null));
-            TextView locked = StageViews.text(activity, "The app list is locked. Tap to unlock.", 14, 0xFFFFFFFF, 600);
+            TextView locked = StageViews.text(activity, "The app list is locked. Tap to unlock.", 14, Tone.text(0xFFFFFFFF), 600);
             locked.setGravity(Gravity.CENTER);
             locked.setPadding(dp(12), dp(22), dp(12), dp(22));
-            locked.setBackground(StageViews.pressable(activity, StageViews.GLASS, StageViews.GLASS_EDGE, 14));
+            locked.setBackground(StageViews.pressable(activity, StageViews.glass(), Skin.cur().outline, 14));
             locked.setOnClickListener(v -> activity.startActivity(Lock.APPS.pinGate(activity)));
             content.addView(locked);
             return;
@@ -199,7 +197,7 @@ final class StageLibrary extends FrameLayout {
         if (shown.isEmpty()) {
             if (plain.isEmpty()) {
                 TextView none = StageViews.text(activity, apps.all().isEmpty() ? "Loading apps…" : "No app matches",
-                        13, 0x99FFFFFF, 600);
+                        13, Tone.text(0x99FFFFFF), 600);
                 none.setGravity(Gravity.CENTER);
                 none.setPadding(0, dp(34), 0, dp(34));
                 content.addView(none);
@@ -218,7 +216,7 @@ final class StageLibrary extends FrameLayout {
                 if (!letterRows.containsKey(letter)) letterRows.put(letter, cells.get(i));
             }
             for (String letter : letterRows.keySet()) {
-                TextView t = StageViews.text(activity, letter, 10, 0x99FFFFFF, 700);
+                TextView t = StageViews.text(activity, letter, 10, Tone.text(0x99FFFFFF), 700);
                 t.setGravity(Gravity.CENTER);
                 t.setPadding(0, dp(1.5f), 0, dp(1.5f));
                 letters.addView(t);
@@ -259,9 +257,9 @@ final class StageLibrary extends FrameLayout {
     private View heading(String text, String aside) {
         LinearLayout line = new LinearLayout(activity);
         line.setPadding(dp(2), dp(15), dp(2), dp(10));
-        line.addView(StageViews.line(activity, text, 12, 0x8CFFFFFF, 700),
+        line.addView(StageViews.line(activity, text, 12, Tone.text(0x8CFFFFFF), 700),
                 new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
-        if (aside != null) line.addView(StageViews.line(activity, aside, 12, 0x8CFFFFFF, 600));
+        if (aside != null) line.addView(StageViews.line(activity, aside, 12, Tone.text(0x8CFFFFFF), 600));
         return line;
     }
 
@@ -293,7 +291,7 @@ final class StageLibrary extends FrameLayout {
         face.addView(icon, new LayoutParams(dp(50), dp(50), Gravity.CENTER));
         if (flagged.contains(pkg)) {
             View mark = StageViews.dot(activity, StageViews.WARN, 13);
-            ((GradientDrawable) mark.getBackground()).setStroke(dp(2), 0xFF1B2240);
+            ((GradientDrawable) mark.getBackground()).setStroke(dp(2), Tone.fill(0xFF1B2240));
             face.addView(mark, new LayoutParams(dp(13), dp(13), Gravity.TOP | Gravity.END));
         }
         face.setLayoutParams(new LayoutParams(dp(54), dp(54)));
@@ -310,7 +308,7 @@ final class StageLibrary extends FrameLayout {
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER_HORIZONTAL);
         cell.addView(face, new LinearLayout.LayoutParams(dp(54), dp(54)));
-        TextView name = StageViews.line(activity, label, 11.5f, 0xF0FFFFFF, 600);
+        TextView name = StageViews.line(activity, label, 11.5f, Tone.text(0xF0FFFFFF), 600);
         name.setGravity(Gravity.CENTER);
         name.setPadding(dp(2), dp(6), dp(2), dp(2));
         cell.addView(name, new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP));

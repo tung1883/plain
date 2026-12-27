@@ -14,18 +14,42 @@ import android.widget.TextView;
 final class PanelKit {
 
     /**
-     * The keyboard's colours, for the chosen home style. They are not taken from {@link Skin}: the
+     * The keyboard's colours, for the chosen home style and mode. They are not taken from {@link Skin}: the
      * keyboard runs as a service, with no screen of Plain's in front.
      */
-    static boolean stage;
+    static boolean stage, light;
     static int FG, DIM, LINE, KEY, DOWN, BG, SHEET, ACCENT, ACCENT_DOWN, ON_ACCENT;
 
     static {
-        applyStyle(false);
+        applyStyle(false, false);
     }
 
-    static void applyStyle(boolean stageStyle) {
+    static void applyStyle(Context c) {
+        applyStyle(Config.getHomeStyle(c) == HomeStyle.STAGE, Mode.isLight(c));
+    }
+
+    /** Whether the colours are still the ones the settings ask for. */
+    static boolean matches(Context c) {
+        return stage == (Config.getHomeStyle(c) == HomeStyle.STAGE) && light == Mode.isLight(c);
+    }
+
+    static void applyStyle(boolean stageStyle, boolean lightMode) {
         stage = stageStyle;
+        light = lightMode;
+        if (light) {
+            // Keys are paler than the ground here, which plain inversion would get the wrong way round.
+            FG = pick(0xFF1A1A1A, 0xFF1B2030);
+            DIM = pick(0xFF666666, 0xFF4F596D);
+            LINE = pick(0xFFD0D0D0, 0x26283250);
+            KEY = 0xFFFFFFFF;
+            DOWN = pick(0xFFCFCFCF, 0xFFC9C4FB);
+            BG = pick(0xFFEAEAEA, 0xFFE3E7F2);
+            SHEET = pick(0xFFFFFFFF, 0xFFFBFBFF);
+            ACCENT = pick(0xFF111111, 0xFF6D5EF5);
+            ACCENT_DOWN = pick(0xFF444444, 0xFF5546D6);
+            ON_ACCENT = 0xFFFFFFFF;
+            return;
+        }
         FG = pick(0xFFD2D2D2, 0xFFE7EBFB);
         DIM = pick(0xFF666666, 0xFF8A93B8);
         LINE = pick(0xFF242424, 0x26FFFFFF);
@@ -43,8 +67,19 @@ final class PanelKit {
         return stage ? StageUi.font(c, 600) : Fonts.cascadiaMono(c);
     }
 
+    /** The colour for the keyboard's home style, as given. */
     static int pick(int minimal, int stageColour) {
         return stage ? stageColour : minimal;
+    }
+
+    /** {@link Tone#fill} for the keyboard. */
+    static int fill(int dark) {
+        return Tone.fill(dark, Skin.of(stage, light));
+    }
+
+    /** {@link Tone#text} for the keyboard. */
+    static int text(int dark) {
+        return Tone.text(dark, Skin.of(stage, light));
     }
 
     private PanelKit() {}
@@ -134,7 +169,7 @@ final class PanelKit {
             t.setGravity(Gravity.CENTER);
             t.setPadding(dp(c, 11), dp(c, 6), dp(c, 11), dp(c, 6));
             boolean on = i == selected;
-            t.setTextColor(on ? ON_ACCENT : pick(0xFF8A8A8A, DIM));
+            t.setTextColor(on ? ON_ACCENT : pick(text(0xFF8A8A8A), DIM));
             if (on) t.setBackground(UiKit.rounded(c, ACCENT, ACCENT, 0f, 7));
             t.setOnClickListener(v -> pick.accept(idx));
             android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
@@ -154,9 +189,9 @@ final class PanelKit {
             @Override
             protected void onDraw(Canvas canvas) {
                 float w = getWidth(), h = getHeight(), r = h / 2f;
-                p.setColor(state[0] ? ACCENT : pick(0xFF2A2A2A, 0x40FFFFFF));
+                p.setColor(state[0] ? ACCENT : fill(pick(0xFF2A2A2A, 0x40FFFFFF)));
                 canvas.drawRoundRect(0, 0, w, h, r, r, p);
-                p.setColor(state[0] ? ON_ACCENT : pick(0xFF777777, 0xFFFFFFFF));
+                p.setColor(state[0] ? ON_ACCENT : light ? 0xFFFFFFFF : pick(0xFF777777, 0xFFFFFFFF));
                 float cx = state[0] ? w - r : r;
                 canvas.drawCircle(cx, r, r - dp(getContext(), 3), p);
             }
@@ -235,7 +270,8 @@ final class PanelKit {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            int color = tab ? (tabOn ? Color.WHITE : pick(0xFF7A7A7A, DIM)) : active ? ON_ACCENT : fill ? Color.WHITE : FG;
+            int color = tab ? (tabOn ? text(Color.WHITE) : pick(text(0xFF7A7A7A), DIM))
+                    : active ? ON_ACCENT : fill ? text(Color.WHITE) : FG;
             float s = Math.min(getWidth(), getHeight()) * iconScale;
             if (kind == KeyIcons.KEYS) {
                 drawAbc(canvas, color, s);

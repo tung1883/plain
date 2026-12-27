@@ -152,7 +152,7 @@ final class EmojiPanel extends FrameLayout {
             searchBar.setTextColor(PanelKit.DIM);
         } else {
             searchBar.setText(query);
-            searchBar.setTextColor(Color.WHITE);
+            searchBar.setTextColor(PanelKit.text(Color.WHITE));
         }
     }
 
@@ -484,7 +484,7 @@ final class EmojiPanel extends FrameLayout {
             TextView add = new TextView(ctx);   // plain white text, no button background
             add.setText("+ Add");
             add.setTextSize(12);
-            add.setTextColor(0xFFFFFFFF);
+            add.setTextColor(PanelKit.text(0xFFFFFFFF));
             add.setTypeface(PanelKit.font(ctx));
             add.setGravity(Gravity.CENTER);
             add.setSingleLine(true);
@@ -503,7 +503,7 @@ final class EmojiPanel extends FrameLayout {
         ImageView iv = new ImageView(ctx);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setPadding(PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 4));
-        iv.setBackground(picked ? UiKit.rounded(ctx, 0x00000000, Color.WHITE, PanelKit.dp(ctx, 1.5f), 10)
+        iv.setBackground(picked ? UiKit.rounded(ctx, 0x00000000, PanelKit.fill(Color.WHITE), PanelKit.dp(ctx, 1.5f), 10)
                 : UiKit.pressable(ctx, 0x00000000, PanelKit.DOWN, 0, 0f, 8));
         if (!animate(iv, f, size)) iv.setImageBitmap(thumb(f, size));
         if (selMode == 1 && !picked) iv.setAlpha(0.55f);
@@ -515,8 +515,8 @@ final class EmojiPanel extends FrameLayout {
             View ring = new View(ctx);   // a ring in the corner, filled when picked
             android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
             dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            dot.setColor(picked ? Color.WHITE : 0xAA000000);
-            dot.setStroke(PanelKit.dp(ctx, 1), picked ? Color.WHITE : 0xFF777777);
+            dot.setColor(picked ? PanelKit.fill(Color.WHITE) : PanelKit.fill(0xAA000000));
+            dot.setStroke(PanelKit.dp(ctx, 1), picked ? PanelKit.fill(Color.WHITE) : PanelKit.fill(0xFF777777));
             ring.setBackground(dot);
             FrameLayout.LayoutParams rLp = new FrameLayout.LayoutParams(PanelKit.dp(ctx, 15), PanelKit.dp(ctx, 15),
                     Gravity.TOP | Gravity.END);
@@ -526,7 +526,7 @@ final class EmojiPanel extends FrameLayout {
                 TextView check = new TextView(ctx);
                 check.setText("✓");
                 check.setTextSize(9);
-                check.setTextColor(Color.BLACK);
+                check.setTextColor(PanelKit.text(Color.BLACK));
                 check.setGravity(Gravity.CENTER);
                 cell.addView(check, rLp);
             }
@@ -535,10 +535,10 @@ final class EmojiPanel extends FrameLayout {
             TextView tag = new TextView(ctx);
             tag.setText("GIF");
             tag.setTextSize(7.5f);
-            tag.setTextColor(Color.BLACK);
+            tag.setTextColor(PanelKit.text(Color.BLACK));
             tag.setTypeface(PanelKit.font(ctx));
             tag.setGravity(Gravity.CENTER);
-            tag.setBackground(UiKit.rounded(ctx, Color.WHITE, Color.WHITE, 0f, 4));
+            tag.setBackground(UiKit.rounded(ctx, PanelKit.fill(Color.WHITE), PanelKit.fill(Color.WHITE), 0f, 4));
             cell.addView(tag, new FrameLayout.LayoutParams(PanelKit.dp(ctx, 20), PanelKit.dp(ctx, 12),
                     Gravity.BOTTOM | Gravity.START));
         }
@@ -599,14 +599,14 @@ final class EmojiPanel extends FrameLayout {
         Context ctx = getContext();
         sheet.removeAllViews();
         View scrim = new View(ctx);
-        scrim.setBackgroundColor(0x99000000);
+        scrim.setBackgroundColor(0x99000000);   // both modes
         scrim.setOnClickListener(v -> closeSheet());
         sheet.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(0xFF333333, PanelKit.LINE), 1f, 14));
+        box.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(PanelKit.fill(0xFF333333), PanelKit.LINE), 1f, 14));
         box.setPadding(PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 12));
         box.setClickable(true);   // taps on the sheet itself do not reach the scrim
 
@@ -638,7 +638,7 @@ final class EmojiPanel extends FrameLayout {
             if (kind == 4) for (String c : pickColl) images += StickerStore.list(ctx, c).size();
             TextView msg = new TextView(ctx);
             msg.setTextSize(12);
-            msg.setTextColor(0xFFE8E8E8);
+            msg.setTextColor(PanelKit.text(0xFFE8E8E8));
             msg.setTypeface(PanelKit.font(ctx));
             msg.setLineSpacing(0, 1.25f);
             msg.setPadding(0, 0, 0, PanelKit.dp(ctx, 10));
@@ -712,7 +712,7 @@ final class EmojiPanel extends FrameLayout {
         android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
         dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
         dot.setColor(0x00000000);
-        dot.setStroke(PanelKit.dp(ctx, 1.5f), 0xFF555555);
+        dot.setStroke(PanelKit.dp(ctx, 1.5f), PanelKit.fill(0xFF555555));
         ring.setBackground(dot);
         row.addView(ring, new LinearLayout.LayoutParams(PanelKit.dp(ctx, 14), PanelKit.dp(ctx, 14)));
         TextView label = new TextView(ctx);

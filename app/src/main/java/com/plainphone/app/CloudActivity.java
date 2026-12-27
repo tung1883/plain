@@ -242,7 +242,7 @@ public class CloudActivity extends Activity {
 
         List<CloudEvent> events = CloudHistory.events(this);
         if (events.isEmpty()) return;
-        TextView all = CloudUi.text(this, "See all", 12, CloudUi.stage() ? 0xFFBCB4FF : CloudUi.ink(), true);
+        TextView all = CloudUi.text(this, "See all", 12, CloudUi.stage() ? Tone.text(0xFFBCB4FF) : CloudUi.ink(), true);
         all.setOnClickListener(v -> show(ACTIVITY));
         column.addView(CloudUi.section(this, "Recent activity", all), CloudUi.match());
         LinearLayout card = CloudUi.card(this, false);
@@ -520,7 +520,7 @@ public class CloudActivity extends Activity {
                 int at = samples.size() - TICKS + i;
                 CloudMonitors.Sample s = at >= from && at >= 0 ? samples.get(at) : null;
                 paint.setColor(s == null ? CloudUi.hair() : !s.up ? CloudUi.bad()
-                        : Skin.pick(0xFF8A8A8A, 0xFF2FCB8E));
+                        : Tone.fill(Skin.pick(0xFF8A8A8A, 0xFF2FCB8E)));
                 float inset = s != null && !s.up ? 0 : 2 * unit;
                 canvas.drawRoundRect(i * step, inset, (i + 1) * step - gap, h - inset, 2 * unit, 2 * unit, paint);
             }

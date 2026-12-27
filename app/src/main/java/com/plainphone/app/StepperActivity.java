@@ -186,14 +186,14 @@ public abstract class StepperActivity extends Activity {
         valueRow.setOrientation(LinearLayout.HORIZONTAL);
         valueRow.setGravity(Gravity.CENTER);
         valueText = new TextView(this);
-        valueText.setTextColor(Color.WHITE);
+        valueText.setTextColor(Tone.text(Color.WHITE));
         valueText.setTextSize(44);
         valueText.setTypeface(font);
         valueRow.addView(valueText);
         if (!unitLabel().isEmpty()) {
             TextView unit = new TextView(this);
             unit.setText(" " + unitLabel());
-            unit.setTextColor(0xFF8C8C93);
+            unit.setTextColor(Tone.text(0xFF8C8C93));
             unit.setTextSize(14);
             unit.setTypeface(font);
             LinearLayout.LayoutParams unitParams = new LinearLayout.LayoutParams(
@@ -209,7 +209,7 @@ public abstract class StepperActivity extends Activity {
 
         TextView range = new TextView(this);
         range.setText(min() + "–" + max() + (unitLabel().isEmpty() ? "" : " " + unitLabel()));
-        range.setTextColor(0xFF6F6F6F);
+        range.setTextColor(Tone.text(0xFF6F6F6F));
         range.setTextSize(11);
         range.setTypeface(font);
         range.setGravity(Gravity.CENTER);
@@ -257,10 +257,10 @@ public abstract class StepperActivity extends Activity {
     private void refreshTopRowStyle() {
         if (topRowView == null) return;
         if (topRowActive()) {
-            topRowView.setTextColor(Color.BLACK);
-            topRowView.setBackgroundColor(Color.WHITE);
+            topRowView.setTextColor(Tone.text(Color.BLACK));
+            topRowView.setBackgroundColor(Tone.fill(Color.WHITE));
         } else {
-            topRowView.setTextColor(Color.WHITE);
+            topRowView.setTextColor(Tone.text(Color.WHITE));
             topRowView.setBackground(rowBackground());
         }
     }
@@ -277,17 +277,17 @@ public abstract class StepperActivity extends Activity {
 
         if ("OK".equals(label)) {
             key.setTextSize(15);
-            key.setTextColor(Color.WHITE);
+            key.setTextColor(Tone.text(Color.WHITE));
             okKey = key;
             key.setOnClickListener(v -> tapOk());
         } else if ("←".equals(label)) {
             key.setTextSize(18);
-            key.setTextColor(0xFF8C8C93);
+            key.setTextColor(Tone.text(0xFF8C8C93));
             key.setBackground(pressBackground());
             key.setOnClickListener(v -> tapBackspace());
         } else {
             key.setTextSize(24);
-            key.setTextColor(Color.WHITE);
+            key.setTextColor(Tone.text(Color.WHITE));
             key.setBackground(pressBackground());
             key.setOnClickListener(v -> tapDigit(label));
         }
@@ -347,8 +347,8 @@ public abstract class StepperActivity extends Activity {
         int[] chipValues = chips();
         for (int i = 0; i < chipViews.length; i++) {
             boolean on = parsed != null && parsed == chipValues[i];
-            chipViews[i].setTextColor(on ? Color.BLACK : Color.GRAY);
-            chipViews[i].setBackgroundColor(on ? Color.WHITE : Color.BLACK);
+            chipViews[i].setTextColor(on ? Tone.text(Color.BLACK) : Tone.text(Color.GRAY));
+            chipViews[i].setBackgroundColor(on ? Tone.fill(Color.WHITE) : Tone.fill(Color.BLACK));
         }
     }
 

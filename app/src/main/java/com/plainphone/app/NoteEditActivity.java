@@ -46,8 +46,8 @@ public class NoteEditActivity extends Activity {
 
         titleInput = new EditText(this);
         titleInput.setBackground(null);
-        titleInput.setTextColor(Color.WHITE);
-        titleInput.setHintTextColor(Color.GRAY);
+        titleInput.setTextColor(Tone.text(Color.WHITE));
+        titleInput.setHintTextColor(Tone.text(Color.GRAY));
         titleInput.setHint("Title");
         titleInput.setTypeface(font);
         titleInput.setTextSize(24);
@@ -59,7 +59,7 @@ public class NoteEditActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         View divider = new View(this);
-        divider.setBackgroundColor(Color.DKGRAY);
+        divider.setBackgroundColor(Tone.fill(Color.DKGRAY));
         LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 2);
         dividerParams.leftMargin = 48;
@@ -68,8 +68,8 @@ public class NoteEditActivity extends Activity {
 
         bodyInput = new EditText(this);
         bodyInput.setBackground(null);
-        bodyInput.setTextColor(Color.WHITE);
-        bodyInput.setHintTextColor(Color.GRAY);
+        bodyInput.setTextColor(Tone.text(Color.WHITE));
+        bodyInput.setHintTextColor(Tone.text(Color.GRAY));
         bodyInput.setHint("Note");
         bodyInput.setTypeface(font);
         bodyInput.setTextSize(18);
@@ -88,7 +88,7 @@ public class NoteEditActivity extends Activity {
         footer.setPadding(48, 12, 48, 20);
 
         editedLabel = new TextView(this);
-        editedLabel.setTextColor(Color.GRAY);
+        editedLabel.setTextColor(Tone.text(Color.GRAY));
         editedLabel.setTextSize(12);
         editedLabel.setTypeface(font);
         footer.addView(editedLabel, new LinearLayout.LayoutParams(
@@ -108,7 +108,7 @@ public class NoteEditActivity extends Activity {
         bodyInput.addTextChangedListener(new SaveWatcher());
     }
 
-    /** Stage: the title on glass, the text on a pale sheet, and the actions as buttons below. */
+    /** Stage: the title on glass, the text on a near-solid sheet, and the actions as buttons below. */
     private void layoutForStage(LinearLayout root, View divider, LinearLayout footer) {
         int gap = UiKit.dp(this, 12);
         root.removeView(divider);
@@ -116,14 +116,14 @@ public class NoteEditActivity extends Activity {
 
         titleInput.setTypeface(StageUi.font(this, 800));
         titleInput.setTextSize(18);
-        titleInput.setBackground(StageUi.glass(this, Skin.STAGE.card, Skin.STAGE.outline, 15));
+        titleInput.setBackground(StageUi.glass(this, Skin.cur().card, Skin.cur().outline, 15));
         titleInput.setPadding(gap + 4, gap, gap + 4, gap);
         margins(titleInput, gap, 0, gap);
 
-        bodyInput.setTextColor(StagePalette.LIGHT.ink);
-        bodyInput.setHintTextColor(StagePalette.LIGHT.dim);
+        bodyInput.setTextColor(StagePalette.cur().ink);
+        bodyInput.setHintTextColor(StagePalette.cur().dim);
         bodyInput.setTextSize(15.5f);
-        bodyInput.setBackground(StageUi.glass(this, 0xEBF4F5FB, 0x40FFFFFF, 15));
+        bodyInput.setBackground(StageUi.glass(this, Skin.cur().light ? 0xEBF4F5FB : 0xEB161C31, Skin.cur().outline, 15));
         bodyInput.setPadding(gap + 4, gap, gap + 4, gap);
         margins(bodyInput, gap, UiKit.dp(this, 8), gap);
 
@@ -148,9 +148,9 @@ public class NoteEditActivity extends Activity {
     }
 
     private void stageAction(LinearLayout row, String label, boolean destructive, Runnable run) {
-        TextView b = StageViews.text(this, label, 13.5f, destructive ? 0xFFFF8A8A : 0xFFFFFFFF, 700);
+        TextView b = StageViews.text(this, label, 13.5f, destructive ? Tone.text(0xFFFF8A8A) : Tone.text(0xFFFFFFFF), 700);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(StageViews.pressable(this, StageViews.GLASS, StageViews.GLASS_EDGE, 13));
+        b.setBackground(StageViews.pressable(this, StageViews.glass(), Skin.cur().outline, 13));
         b.setOnClickListener(v -> run.run());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, UiKit.dp(this, 42), 1f);
         p.leftMargin = p.rightMargin = UiKit.dp(this, 4);
@@ -171,7 +171,7 @@ public class NoteEditActivity extends Activity {
     private TextView footerAction(Typeface font, String label, int leftPad, View.OnClickListener l) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.GRAY);
+        view.setTextColor(Tone.text(Color.GRAY));
         view.setTextSize(13);
         view.setTypeface(font);
         view.setPadding(leftPad, 8, 0, 8);

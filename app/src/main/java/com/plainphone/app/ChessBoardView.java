@@ -535,7 +535,7 @@ final class ChessBoardView extends View {
             canvas.restoreToCount(clipSave);
             if (Config.getChessShowCoords(host)) {
                 coordPaint.setTextSize(UiKit.dp(host, 13));
-                coordPaint.setColor(0xFFBDBDBD);
+                coordPaint.setColor(Tone.text(0xFFBDBDBD));
                 coordPaint.setTextAlign(Paint.Align.CENTER);
                 for (int col = 0; col < 8; col++) canvas.drawText(String.valueOf((char)('a' + col)), margin + (flip(col) + .5f) * cell, margin + 8 * cell + UiKit.dp(host, 15), coordPaint);
                 coordPaint.setTextAlign(Paint.Align.RIGHT);
@@ -1127,6 +1127,53 @@ final class ChessBoardView extends View {
         sb.append(castling.isEmpty() ? "-" : castling);
         sb.append(" - 0 ").append((current.ply() / 2) + 1);
         return sb.toString();
+    }
+
+    /** FEN of the position at a move of the tree; en passant and move counters are rough. */
+    String fenOf(MoveNode n) {
+        StringBuilder sb = new StringBuilder();
+        for (int r = 0; r < 8; r++) {
+            int empty = 0;
+            for (int c = 0; c < 8; c++) {
+                char p = n.board[r][c];
+                if (p == 0) { empty++; continue; }
+                if (empty > 0) { sb.append(empty); empty = 0; }
+                sb.append(p);
+            }
+            if (empty > 0) sb.append(empty);
+            if (r < 7) sb.append('/');
+        }
+        sb.append(n.whiteTurn ? " w " : " b ");
+        int cr = n.castleRights;
+        String castling = "" + ((cr & 1) != 0 ? "K" : "") + ((cr & 2) != 0 ? "Q" : "")
+                + ((cr & 4) != 0 ? "k" : "") + ((cr & 8) != 0 ? "q" : "");
+        sb.append(castling.isEmpty() ? "-" : castling).append(" - 0 ").append(n.ply() / 2 + 1);
+        return sb.toString();
+    }
+
+    private final java.util.Map<MoveNode, String> glyphs = new java.util.HashMap<>();
+
+    /** The ?! / ? / ?? a review put on moves, drawn after the move in the list. */
+    void setGlyphs(java.util.Map<MoveNode, String> marks) {
+        glyphs.clear();
+        glyphs.putAll(marks);
+    }
+
+    String glyphOf(MoveNode n) {
+        String g = glyphs.get(n);
+        return g == null ? "" : g;
+    }
+
+    /** The start position followed by every move of the main line. */
+    List<MoveNode> mainlineNodes() {
+        List<MoveNode> out = new ArrayList<>();
+        MoveNode n = root;
+        out.add(n);
+        while (!n.children.isEmpty()) {
+            n = n.children.get(0);
+            out.add(n);
+        }
+        return out;
     }
 
     private String uciMove(int fromRow, int fromCol, int toRow, int toCol) {

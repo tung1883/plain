@@ -94,8 +94,8 @@ public class SearchSettingsActivity extends Activity {
             Config.setWebSearchEnabled(this, !web);
             render();
         }));
-        root.addView(row("Search engine", null, engineName(), MUTED, this::showEngines));
-        root.addView(row("My web searches", null, String.valueOf(Config.getWebTargets(this).size()), MUTED,
+        root.addView(row("Search engine", null, engineName(), Tone.text(MUTED), this::showEngines));
+        root.addView(row("My web searches", null, String.valueOf(Config.getWebTargets(this).size()), Tone.text(MUTED),
                 () -> startActivity(new Intent(this, WebTargetsActivity.class))));
 
         root.addView(sectionHeader("On this phone"));
@@ -140,14 +140,14 @@ public class SearchSettingsActivity extends Activity {
 
     private void addContentBlock() {
         root.addView(sectionHeader("File content"));
-        root.addView(row("Folders", null, String.valueOf(Config.getContentFolders(this).size()), MUTED, this::openFolders));
-        root.addView(row("File types", null, SearchSettingsText.typeSummary(Config.getContentTypes(this)), MUTED, this::showTypes));
+        root.addView(row("Folders", null, String.valueOf(Config.getContentFolders(this).size()), Tone.text(MUTED), this::openFolders));
+        root.addView(row("File types", null, SearchSettingsText.typeSummary(Config.getContentTypes(this)), Tone.text(MUTED), this::showTypes));
         boolean low = Config.isContentAllowLowBattery(this);
         root.addView(onOff("Allow when low battery", "Keep reading under 20%", low, () -> {
             Config.setContentAllowLowBattery(this, !low);
             render();
         }));
-        root.addView(row("Index size limit", null, SearchSettingsText.limitLabel(Config.getContentMaxMb(this)), MUTED, this::showSizes));
+        root.addView(row("Index size limit", null, SearchSettingsText.limitLabel(Config.getContentMaxMb(this)), Tone.text(MUTED), this::showSizes));
         cardHolder = new FrameLayout(this);
         ticker = new IndexStatusCard.Ticker(cardHolder, this::card);
         cardHolder.addView(card());
@@ -175,11 +175,11 @@ public class SearchSettingsActivity extends Activity {
         Set<String> stored = Config.getContentFolders(this);
         int treeY = treeScroll == null ? 0 : treeScroll.getScrollY();
 
-        TextView caption = text("CURRENT FOLDERS", 12, GRAY);
+        TextView caption = text("CURRENT FOLDERS", 12, Tone.text(GRAY));
         caption.setLetterSpacing(0.15f);
         caption.setPadding(48, UiKit.dp(this, 4), 48, UiKit.dp(this, 4));
 
-        TextView storage = text("STORAGE", 12, GRAY);
+        TextView storage = text("STORAGE", 12, Tone.text(GRAY));
         storage.setLetterSpacing(0.15f);
         storage.setPadding(48, 0, 48, UiKit.dp(this, 4));
 
@@ -189,7 +189,7 @@ public class SearchSettingsActivity extends Activity {
         Collections.sort(sorted, String.CASE_INSENSITIVE_ORDER);
         for (String s : sorted) current.addView(currentRow(d, s, volumes));
         if (sorted.isEmpty()) {
-            TextView none = text("None", 16, DIM);
+            TextView none = text("None", 16, Tone.text(DIM));
             none.setPadding(48, UiKit.dp(this, 9), 48, UiKit.dp(this, 9));
             current.addView(none);
         }
@@ -227,7 +227,7 @@ public class SearchSettingsActivity extends Activity {
         ts.post(() -> {
             if (flash[0] != null) {
                 ts.scrollTo(0, Math.max(0, flash[0].getTop() - ts.getHeight() / 2 + flash[0].getHeight() / 2));
-                ValueAnimator a = ValueAnimator.ofArgb(0xFF2A2A2A, Color.BLACK);
+                ValueAnimator a = ValueAnimator.ofArgb(Tone.fill(0xFF2A2A2A), Tone.fill(Color.BLACK));
                 a.setDuration(1400);
                 final View row = flash[0];
                 a.addUpdateListener(x -> row.setBackgroundColor((int) x.getAnimatedValue()));
@@ -249,7 +249,7 @@ public class SearchSettingsActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(48, 0, 48, 0);
-        TextView n = text(name, 16, Color.WHITE);
+        TextView n = text(name, 16, Tone.text(Color.WHITE));
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -269,7 +269,7 @@ public class SearchSettingsActivity extends Activity {
     }
 
     private TextView smallLink(String label, Runnable run) {
-        TextView t = text(label, 14, MUTED);
+        TextView t = text(label, 14, Tone.text(MUTED));
         t.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10), 0, UiKit.dp(this, 10));
         t.setOnClickListener(v -> run.run());
         return t;
@@ -295,13 +295,13 @@ public class SearchSettingsActivity extends Activity {
         int chev = UiKit.dp(this, 18);
         if (!kids.isEmpty()) {
             ImageView arrow = new ImageView(this);
-            arrow.setImageDrawable(MiniIcons.chevron(chev, MUTED));
+            arrow.setImageDrawable(MiniIcons.chevron(chev, Tone.text(MUTED)));
             arrow.setRotation(isOpen ? 90f : 0f);
             left.addView(arrow, new LinearLayout.LayoutParams(chev, chev));
         } else {
             left.addView(new View(this), new LinearLayout.LayoutParams(chev, chev));
         }
-        TextView label = text(name, depth == 0 ? 20 : 18, v.root == null ? DIM : Color.WHITE);
+        TextView label = text(name, depth == 0 ? 20 : 18, v.root == null ? Tone.text(DIM) : Tone.text(Color.WHITE));
         label.setSingleLine(true);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setPadding(UiKit.dp(this, 8), 0, 0, 0);
@@ -315,7 +315,7 @@ public class SearchSettingsActivity extends Activity {
         }
 
         if (v.root != null) {
-            TextView state = text(chosen || covered ? "On" : "Off", 14, chosen ? Color.WHITE : covered ? 0xFF777777 : DIM);
+            TextView state = text(chosen || covered ? "On" : "Off", 14, chosen ? Tone.text(Color.WHITE) : covered ? Tone.text(0xFF777777) : Tone.text(DIM));
             state.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
             state.setPadding(UiKit.dp(this, 16), 0, 0, 0);
             row.addView(state, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -327,7 +327,7 @@ public class SearchSettingsActivity extends Activity {
                 drawFolders(d);
             });
         } else {
-            row.addView(text("Not available", 14, DIM));
+            row.addView(text("Not available", 14, Tone.text(DIM)));
         }
         tree.addView(row);
         if (key.equals(focus)) flash[0] = row;
@@ -369,7 +369,7 @@ public class SearchSettingsActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         for (String[] k : kinds) {
             boolean on = chosen.contains(k[0]);
-            list.addView(d.option(k[1], on ? "On" : "Off", on ? Color.WHITE : DIM, () -> {
+            list.addView(d.option(k[1], on ? "On" : "Off", on ? Tone.text(Color.WHITE) : Tone.text(DIM), () -> {
                 Set<String> next = new HashSet<>(Config.getContentTypes(this));
                 if (!next.remove(k[0])) next.add(k[0]);
                 Config.setContentTypes(this, next);
@@ -386,7 +386,7 @@ public class SearchSettingsActivity extends Activity {
             LinearLayout list = new LinearLayout(this);
             list.setOrientation(LinearLayout.VERTICAL);
             for (int mb : new int[]{50, 150, 500, 1000, 0}) {
-                list.addView(d.option(SearchSettingsText.limitLabel(mb), mb == current ? "Selected" : null, Color.WHITE, () -> {
+                list.addView(d.option(SearchSettingsText.limitLabel(mb), mb == current ? "Selected" : null, Tone.text(Color.WHITE), () -> {
                     Config.setContentMaxMb(this, mb);
                     Config.setContentCapped(this, false);
                     SearchJobs.startContentIndex(this);
@@ -403,7 +403,7 @@ public class SearchSettingsActivity extends Activity {
             LinearLayout list = new LinearLayout(this);
             list.setOrientation(LinearLayout.VERTICAL);
             for (String[] engine : ENGINES) {
-                list.addView(d.option(engine[0], engine[1].equals(current) ? "Selected" : null, Color.WHITE, () -> {
+                list.addView(d.option(engine[0], engine[1].equals(current) ? "Selected" : null, Tone.text(Color.WHITE), () -> {
                     Config.setSearchEngine(this, engine[1]);
                     d.dismiss();
                 }));
@@ -441,7 +441,7 @@ public class SearchSettingsActivity extends Activity {
 
     private View hairline() {
         View v = new View(this);
-        v.setBackgroundColor(HAIR);
+        v.setBackgroundColor(Tone.fill(HAIR));
         return v;
     }
 
@@ -455,14 +455,14 @@ public class SearchSettingsActivity extends Activity {
     }
 
     private TextView sectionHeader(String label) {
-        TextView header = text(label.toUpperCase(), 13, Color.GRAY);
+        TextView header = text(label.toUpperCase(), 13, Tone.text(Color.GRAY));
         header.setLetterSpacing(0.15f);
         header.setPadding(48, 36, 48, 12);
         return header;
     }
 
     private View onOff(String label, String sub, boolean on, Runnable click) {
-        return row(label, sub, on ? "On" : "Off", on ? Color.WHITE : DIM, click);
+        return row(label, sub, on ? "On" : "Off", on ? Tone.text(Color.WHITE) : Tone.text(DIM), click);
     }
 
     /** The Locker screen's row: label on the left (20), its state or value on the right (16). */
@@ -475,9 +475,9 @@ public class SearchSettingsActivity extends Activity {
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(text(label, 20, Color.WHITE));
+        col.addView(text(label, 20, Tone.text(Color.WHITE)));
         if (sub != null) {
-            TextView s = text(sub, 13, GRAY);
+            TextView s = text(sub, 13, Tone.text(GRAY));
             s.setPadding(0, UiKit.dp(this, 3), 0, 0);
             col.addView(s);
         }

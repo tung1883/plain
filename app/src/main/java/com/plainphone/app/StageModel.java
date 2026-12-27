@@ -223,6 +223,14 @@ final class StageModel {
         park(kind);
     }
 
+    /** Put a parked window at another place in the rail. */
+    void moveRail(String kind, int to) {
+        int from = rail.indexOf(kind);
+        if (from < 0) return;
+        rail.remove(from);
+        rail.add(Math.max(0, Math.min(to, rail.size())), kind);
+    }
+
     private void park(String kind) {
         Box was = stage.remove(kind);
         if (was != null && !was.fills()) last.put(kind, was);
@@ -343,6 +351,8 @@ final class StageModel {
         for (String line : text.split("\n")) {
             String[] f = line.split("\t", -1);
             if (f.length < 2 || f[1].isEmpty()) continue;
+            // A window kind that no longer exists (search by meaning, memory) is left out rather than restored.
+            if (!"layout".equals(f[0]) && !"slot".equals(f[0]) && StageKind.of(f[1]) == null) continue;
             switch (f[0]) {
                 case "layout":
                     m.layout = "1".equals(f[1]) ? SIDE_BY_SIDE : "2".equals(f[1]) ? SINGLE : STACKED;

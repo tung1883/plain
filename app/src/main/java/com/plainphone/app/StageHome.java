@@ -95,6 +95,16 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     private static boolean chessOpen;
     private View chessPage;
     private View menu;
+    /** Only the windows show: no menu bar, rail, tip or dock. Remembered until turned off. */
+    private boolean onlyWindows;
+    /** The strip under the windows that brings the bars up while {@link #onlyWindows}. */
+    private View handle;
+    /** Holds the rail and dock over the windows after the handle was used; null while they are away. */
+    private FrameLayout barsLayer;
+    /** Puts the rail and dock back where {@link #showBars} took them from. */
+    private Runnable returnBars;
+    /** Another screen or app was in front since home last settled: that Home press only comes back. */
+    private boolean wasAway;
     /** Short and wide: the rail shares the menu bar, the card goes, and the windows sit side by side. */
     private boolean landscape;
 
@@ -114,6 +124,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     StageHome(MainActivity activity) {
         this.activity = activity;
         this.model = StageStore.load(activity);
+        this.onlyWindows = StageStore.onlyWindows(activity);
         this.apps = new AppRepository(activity);
     }
 
@@ -169,9 +180,12 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
 
         dock = new LinearLayout(activity);
         dock.setGravity(Gravity.CENTER_VERTICAL);
-        dock.setBackground(StageUi.glass(activity, 0x33FFFFFF, 0x4DFFFFFF, 26));
+        dock.setBackground(StageUi.glass(activity, Skin.cur().light ? 0x8CFFFFFF : 0x33FFFFFF, Tone.fill(0x4DFFFFFF), 26));
         dock.setPadding(dp(4), 0, dp(4), 0);
         column.addView(dock, spaced(new LinearLayout.LayoutParams(StageViews.MATCH, dp(landscape ? 56 : 70))));
+
+        handle = barsHandle();
+        column.addView(handle, new LinearLayout.LayoutParams(StageViews.MATCH, dp(20)));
 
         overlays = new FrameLayout(activity);
         safe.addView(overlays, match());
@@ -188,15 +202,15 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         hostPill = new LinearLayout(activity);
         hostPill.setGravity(Gravity.CENTER_VERTICAL);
         hostPill.setPadding(dp(12), 0, dp(10), 0);
-        hostPill.setBackground(StageViews.pressable(activity, StageViews.GLASS, StageViews.GLASS_EDGE, 17));
+        hostPill.setBackground(StageViews.pressable(activity, StageViews.glass(), Skin.cur().outline, 17));
         hostDot = StageViews.dot(activity, StageViews.OFFLINE, 8);
         hostPill.addView(hostDot, new LinearLayout.LayoutParams(dp(8), dp(8)));
-        hostName = StageViews.line(activity, "", 15, 0xFFFFFFFF, 700);
+        hostName = StageViews.line(activity, "", 15, Tone.text(0xFFFFFFFF), 700);
         hostName.setMaxWidth(dp(150));
         LinearLayout.LayoutParams name = new LinearLayout.LayoutParams(StageViews.WRAP, StageViews.WRAP);
         name.leftMargin = name.rightMargin = dp(7);
         hostPill.addView(hostName, name);
-        hostPill.addView(StageViews.icon(activity, StageIcon.CHEVRON_DOWN, 0xFFFFFFFF, 2.4f, 13),
+        hostPill.addView(StageViews.icon(activity, StageIcon.CHEVRON_DOWN, Tone.text(0xFFFFFFFF), 2.4f, 13),
                 new LinearLayout.LayoutParams(dp(13), dp(13)));
         hostPill.setOnClickListener(v -> showComputers());
         hostPill.setOnLongClickListener(v -> {
@@ -213,6 +227,20 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         FrameLayout layout = StageViews.roundButton(activity, StageIcon.LAYOUT_STACK, "Change layout", () -> {
             model.cycleLayout();
             render();
+        });
+        layout.setOnLongClickListener(v -> {
+            StageMenu.show(v, new String[]{"Stacked", "Side by side", "One window", "Only windows"},
+                    new String[]{StageIcon.LAYOUT_STACK, StageIcon.LAYOUT, StageIcon.LAYOUT_SINGLE, StageIcon.FULLSCREEN},
+                    i -> {
+                        if (i == 3) {
+                            setOnlyWindows(true);
+                            return;
+                        }
+                        model.arrange(i);
+                        render();
+                        connectShown();
+                    });
+            return true;
         });
         layoutIcon = (ImageView) layout.getChildAt(0);
         bar.addView(layout, barButton());
@@ -253,13 +281,13 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     }
 
     private View arrow(String icon, int direction, int side) {
-        FrameLayout a = StageViews.iconButton(activity, icon, 0xFFFFFFFF, 13,
+        FrameLayout a = StageViews.iconButton(activity, icon, Tone.text(0xFFFFFFFF), 13,
                 direction < 0 ? "Earlier windows" : "More windows",
                 () -> {
                     showArrows(false);
                     railScroll.smoothScrollBy(direction * railScroll.getWidth() * 2 / 3, 0);
                 });
-        a.setBackground(StageViews.pressable(activity, 0xD1141A30, 0x4DFFFFFF, 12));
+        a.setBackground(StageViews.pressable(activity, Tone.fill(0xD1141A30), Tone.fill(0x4DFFFFFF), 12));
         a.setAlpha(0.28f);
         a.setVisibility(View.GONE);
         railArea.addView(a, new FrameLayout.LayoutParams(dp(24), dp(32), side | Gravity.CENTER_VERTICAL));
@@ -320,6 +348,8 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         connectShown();
         syncConnections();
         scheduleRotation();
+        // After any Home press that brought us here has been delivered.
+        safe.post(() -> { if (resumed) wasAway = false; });
     }
 
     void pause() {
@@ -332,6 +362,8 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     void stop() {
         if (!started) return;
         started = false;
+        wasAway = true;
+        hideBars();
         DevService.removeStateListener(this);
         if (service != null) service.clearActivities(activity);
         for (Window w : windows.values()) w.content.onLeave();
@@ -358,6 +390,8 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             fullscreen = null;
             arrangeTiles();
         }
+        hideBars();
+        if (!wasAway) setOnlyWindows(false);
         popups.dismiss();
         Sheet.dismissTop(activity);
         closeOverlay();
@@ -368,8 +402,13 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     void back() {
         if (popups.dismiss()) return;
         if (Sheet.dismissTop(activity)) return;
+        if (hideBars()) return;
         if (fullscreen != null && overlays.getChildCount() == 0) {
             toggleFullscreen(fullscreen);
+            return;
+        }
+        if (onlyWindows && overlays.getChildCount() == 0) {
+            setOnlyWindows(false);
             return;
         }
         closeOverlay();
@@ -434,6 +473,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     private void open(String kind, StageModel.Box where) {
         StageKind info = StageKind.of(kind);
         if (info == null) return;
+        hideBars();
         if (!kind.equals(fullscreen)) fullscreen = null;
         if (model.windows().contains(kind)) {
             model.open(kind, where);
@@ -614,6 +654,12 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             if (gone) model.close(kind);   // its computer was unpaired
         }
         List<String> onStage = model.shown();
+        // With no window left there is nothing to show alone, and no way to open one without the bars.
+        if (onlyWindows && onStage.isEmpty()) {
+            onlyWindows = false;
+            StageStore.setOnlyWindows(activity, false);
+            hideBars();
+        }
 
         // Take parked windows off the stage.
         for (Map.Entry<String, Window> e : windows.entrySet()) {
@@ -655,7 +701,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         setShown(screenOff, ScreenLock.available(activity));
         layoutIcon.setImageDrawable(new StageIcon(model.layout == StageModel.STACKED ? StageIcon.LAYOUT_STACK
                 : model.layout == StageModel.SIDE_BY_SIDE ? StageIcon.LAYOUT : StageIcon.LAYOUT_SINGLE,
-                0xFFFFFFFF, 2.1f));
+                Tone.text(0xFFFFFFFF), 2.1f));
         refreshGlance();
         refreshWallpaper();
         if (started) bindIfNeeded();
@@ -671,18 +717,115 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         for (Window w : windows.values()) w.frame.setFullscreen(whole && w == full);
         tiles.setSolo(whole ? full.frame
                 : keyboardUp && focused != null && focused.shown ? focused.frame : null);
-        setShown(menu, !whole);
-        setShown(railArea, !keyboardUp && !whole);
-        setShown(dock, !keyboardUp && !whole);
-        workspace.setPadding(whole ? 0 : dp(9), whole ? 0 : dp(4), whole ? 0 : dp(9), whole ? 0 : dp(6));
+        boolean bare = onlyWindows && !whole;
+        boolean called = barsLayer != null;
+        setShown(menu, !whole && !bare);
+        setShown(railArea, called || !keyboardUp && !whole && !bare);
+        setShown(dock, called || !keyboardUp && !whole && !bare);
+        setShown(handle, bare && !keyboardUp);
+        workspace.setPadding(whole ? 0 : dp(9), whole ? 0 : dp(4), whole ? 0 : dp(9), whole || bare && !keyboardUp ? 0 : dp(6));
         LinearLayout.LayoutParams stage = (LinearLayout.LayoutParams) tiles.getLayoutParams();
-        int gap = whole ? 0 : spaced(new LinearLayout.LayoutParams(0, 0)).topMargin;
+        int gap = whole || bare ? 0 : spaced(new LinearLayout.LayoutParams(0, 0)).topMargin;
         if (stage.topMargin != gap) {
             stage.topMargin = gap;
             tiles.setLayoutParams(stage);
         }
-        systemBars(!whole);
+        systemBars(true);   // a full-screen window keeps the status and navigation bars: hiding them popped back whenever a menu or dialog opened
         refreshGlance();
+    }
+
+    // ------------------------------------------------------------------ only windows
+
+    private void setOnlyWindows(boolean on) {
+        if (on == onlyWindows) return;
+        if (on && model.shown().isEmpty()) {
+            Toast.makeText(activity, "Open a window first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        onlyWindows = on;
+        StageStore.setOnlyWindows(activity, on);
+        hideBars();
+        arrangeTiles();
+    }
+
+    /** The strip under the windows: a tap or a swipe up brings the bars. */
+    private View barsHandle() {
+        FrameLayout strip = new FrameLayout(activity);
+        View grip = new View(activity);
+        grip.setBackground(StageUi.glass(activity, Tone.fill(0x99FFFFFF), 0, 2));
+        strip.addView(grip, new FrameLayout.LayoutParams(dp(44), dp(4), Gravity.CENTER));
+        strip.setContentDescription("Show the rail and dock");
+        strip.setOnClickListener(v -> showBars());
+        final float[] from = new float[1];
+        strip.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) from[0] = e.getRawY();
+            else if (e.getActionMasked() == MotionEvent.ACTION_MOVE && from[0] - e.getRawY() > dp(14)) showBars();
+            return false;   // a tap is still a click
+        });
+        return strip;
+    }
+
+    /** Lay the rail and dock over the windows. The views themselves move, so both keep working as they do in place. */
+    private void showBars() {
+        if (barsLayer != null || !onlyWindows) return;
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClickable(true);
+        card.setBackground(StageUi.popup(activity, 26));
+        card.setPadding(dp(10), dp(12), dp(10), dp(10));
+
+        ViewGroup railHome = (ViewGroup) railArea.getParent(), dockHome = (ViewGroup) dock.getParent();
+        ViewGroup.LayoutParams railPlace = railArea.getLayoutParams(), dockPlace = dock.getLayoutParams();
+        int railAt = railHome.indexOfChild(railArea);
+        railHome.removeView(railArea);
+        int dockAt = dockHome.indexOfChild(dock);
+        dockHome.removeView(dock);
+        android.graphics.drawable.Drawable dockGlass = dock.getBackground();
+        dock.setBackground(null);
+
+        LinearLayout line = new LinearLayout(activity);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.addView(railArea, new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f));
+        line.addView(StageViews.roundButton(activity, StageIcon.SEARCH, "Search", this::openSearch), barButton());
+        card.addView(line, new LinearLayout.LayoutParams(StageViews.MATCH, dp(RAIL_DP)));
+        card.addView(dock, spaced(new LinearLayout.LayoutParams(StageViews.MATCH, dp(58))));
+        TextView keep = StageViews.text(activity, "Keep the bars on", 14, Tone.text(0xFFFFFFFF), 700);
+        keep.setGravity(Gravity.CENTER);
+        keep.setBackground(StageViews.pressable(activity, 0, Tone.fill(0x47FFFFFF), 14));
+        keep.setOnClickListener(v -> setOnlyWindows(false));
+        card.addView(keep, spaced(new LinearLayout.LayoutParams(StageViews.MATCH, dp(42))));
+
+        returnBars = () -> {
+            line.removeView(railArea);
+            card.removeView(dock);
+            dock.setBackground(dockGlass);
+            dockHome.addView(dock, dockAt, dockPlace);
+            railHome.addView(railArea, railAt, railPlace);
+        };
+        barsLayer = new FrameLayout(activity);
+        barsLayer.setBackgroundColor(Tone.scrim(0x80080C1C));
+        barsLayer.setOnClickListener(v -> hideBars());
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP, Gravity.BOTTOM);
+        p.leftMargin = p.rightMargin = dp(9);
+        p.bottomMargin = dp(9);
+        barsLayer.addView(card, p);
+        safe.addView(barsLayer, match());
+        arrangeTiles();
+        barsLayer.setAlpha(0f);
+        barsLayer.animate().alpha(1f).setDuration(140).start();
+        card.setTranslationY(dp(40));
+        card.animate().translationY(0).setDuration(180).start();
+    }
+
+    /** @return true when the bars were up over the windows. */
+    private boolean hideBars() {
+        if (barsLayer == null) return false;
+        safe.removeView(barsLayer);
+        barsLayer = null;
+        returnBars.run();
+        returnBars = null;
+        arrangeTiles();
+        return true;
     }
 
     /** Show or hide the status and navigation bars; a swipe from the edge brings hidden ones back. */
@@ -696,7 +839,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     }
 
     private void refreshGlance() {
-        if (keyboardUp || landscape || fullscreen != null) setShown(glance, false);
+        if (keyboardUp || landscape || onlyWindows || fullscreen != null) setShown(glance, false);
         else glance.refresh();
     }
 
@@ -707,16 +850,16 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         box.setGravity(Gravity.CENTER);
         box.setPadding(dp(12), dp(10), dp(12), dp(10));
         android.graphics.drawable.GradientDrawable dashed = new android.graphics.drawable.GradientDrawable();
-        dashed.setColor(0x12FFFFFF);
+        dashed.setColor(Tone.fill(0x12FFFFFF));
         dashed.setCornerRadius(dp(16));
-        dashed.setStroke(dp(1.5f), 0x59FFFFFF, dp(6), dp(4));
+        dashed.setStroke(dp(1.5f), Tone.fill(0x59FFFFFF), dp(6), dp(4));
         box.setBackground(dashed);
         box.setOnClickListener(v -> showAddMenu());
 
-        TextView title = StageViews.text(activity, "Empty window", 16, 0xFFFFFFFF, 700);
+        TextView title = StageViews.text(activity, "Empty window", 16, Tone.text(0xFFFFFFFF), 700);
         title.setGravity(Gravity.CENTER);
         box.addView(title);
-        TextView hint = StageViews.text(activity, "Pick what goes here", 12.5f, 0xA6FFFFFF, 500);
+        TextView hint = StageViews.text(activity, "Pick what goes here", 12.5f, Tone.text(0xA6FFFFFF), 500);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, dp(5), 0, dp(12));
         box.addView(hint);
@@ -729,10 +872,10 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         for (String id : offers.subList(0, Math.min(6, offers.size()))) {
             StageKind k = StageKind.of(id);
             if (k == null) continue;
-            TextView chip = StageViews.text(activity, k.label, 12.5f, 0xFFFFFFFF, 700);
+            TextView chip = StageViews.text(activity, k.label, 12.5f, Tone.text(0xFFFFFFFF), 700);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(13), dp(8), dp(13), dp(8));
-            chip.setBackground(StageViews.pressable(activity, 0x29FFFFFF, 0x40FFFFFF, 16));
+            chip.setBackground(StageViews.pressable(activity, chipFill(), Tone.fill(0x40FFFFFF), 16));
             chip.setOnClickListener(v -> open(id, null));
             chips.addView(chip);
         }
@@ -743,18 +886,40 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     private void renderRail() {
         rail.removeAllViews();
         List<String> parked = model.rail;
+        // Beyond seven the rest tuck behind a +N chip that opens them as a list.
+        final int visible = 7;
+        int shownCount = 0;
         for (String id : parked) {
             StageKind k = StageKind.of(id);
-            if (k != null) rail.addView(thumb(k), thumbParams(RAIL_DP));
+            if (k == null) continue;
+            if (shownCount++ >= visible) continue;
+            rail.addView(thumb(k), thumbParams(RAIL_DP));
+        }
+        if (parked.size() > visible) {
+            final List<String> more = new ArrayList<>(parked.subList(visible, parked.size()));
+            TextView chip = StageViews.text(activity, "+" + more.size(), 14, Tone.text(0xFFFFFFFF), 800);
+            chip.setGravity(Gravity.CENTER);
+            chip.setBackground(StageViews.pressable(activity, chipFill(), Tone.fill(0x47FFFFFF), 12));
+            chip.setContentDescription(more.size() + " more windows");
+            chip.setTag("more");
+            chip.setOnClickListener(v -> {
+                List<StageKind> kinds = new ArrayList<>();
+                for (String id : more) {
+                    StageKind k = StageKind.of(id);
+                    if (k != null) kinds.add(k);
+                }
+                StageMenu.tiles(chip, kinds, k -> open(k.id, null));
+            });
+            rail.addView(chip, thumbParams(RAIL_DP));
         }
         if (parked.isEmpty()) {
-            TextView none = StageViews.text(activity, "Nothing in the rail yet  +", 12, 0xCCFFFFFF, 700);
+            TextView none = StageViews.text(activity, "Nothing in the rail yet  +", 12, Tone.text(0xCCFFFFFF), 700);
             none.setGravity(Gravity.CENTER);
             none.setBackground(addTile());
             none.setOnClickListener(v -> showAddMenu());
             rail.addView(none, new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f));
         } else {
-            FrameLayout add = StageViews.iconButton(activity, StageIcon.PLUS, 0xFFFFFFFF, 17, "Add a window",
+            FrameLayout add = StageViews.iconButton(activity, StageIcon.PLUS, Tone.text(0xFFFFFFFF), 17, "Add a window",
                     () -> showAddMenu());
             add.setBackground(addTile());
             rail.addView(add, thumbParams(RAIL_DP));
@@ -763,9 +928,9 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
 
     private android.graphics.drawable.Drawable addTile() {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(0x1AFFFFFF);
+        g.setColor(Tone.fill(0x1AFFFFFF));
         g.setCornerRadius(dp(12));
-        g.setStroke(dp(1), 0x47FFFFFF, dp(5), dp(3));
+        g.setStroke(dp(1), Tone.fill(0x47FFFFFF), dp(5), dp(3));
         return g;
     }
 
@@ -777,31 +942,94 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
 
     private View thumb(StageKind kind) {
         FrameLayout t = new FrameLayout(activity);
-        t.setBackground(StageViews.pressable(activity, 0x29FFFFFF, 0x47FFFFFF, 12));
+        t.setBackground(StageViews.pressable(activity, chipFill(), Tone.fill(0x47FFFFFF), 12));
         t.setClipToOutline(true);
         View picture = new View(activity);
         picture.setBackground(new StageThumb(activity, kind));
         // The picture sits in the middle of the square; the name takes the strip under it.
         t.addView(picture, new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
-        TextView label = StageViews.line(activity, kind.label, 9.5f, 0xFFFFFFFF, 700);
+        TextView label = StageViews.line(activity, kind.label, 9.5f, Tone.text(0xFFFFFFFF), 700);
         label.setGravity(Gravity.CENTER);
         label.setPadding(dp(3), 0, dp(3), dp(3));
         t.addView(label, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP, Gravity.BOTTOM));
-        FrameLayout cross = StageViews.iconButton(activity, StageIcon.CLOSE, 0xFFFFFFFF, 8,
+        FrameLayout cross = StageViews.iconButton(activity, StageIcon.CLOSE, Tone.text(0xFFFFFFFF), 8,
                 "Close " + kind.label, () -> close(kind.id));
         FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.TOP | Gravity.END);
         View badge = new View(activity);
-        badge.setBackground(StageUi.glass(activity, 0x80141A30, 0x40FFFFFF, 8));
+        badge.setBackground(StageUi.glass(activity, Tone.fill(0x80141A30), Tone.fill(0x40FFFFFF), 8));
         FrameLayout.LayoutParams disc = new FrameLayout.LayoutParams(dp(15), dp(15), Gravity.CENTER);
         cross.addView(badge, 0, disc);
         t.addView(cross, corner);
         t.setContentDescription(kind.label + " window");
         t.setOnClickListener(v -> open(kind.id, null));
-        t.setOnLongClickListener(v -> {
-            showWindowMenu(kind.id);
-            return true;
+        // Hold, then drag along the rail to reorder; hold and let go to get the window menu.
+        final float[] down = new float[2];
+        final boolean[] armed = {false};
+        final boolean[] moved = {false};
+        final Runnable arm = () -> {
+            armed[0] = true;
+            t.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+            t.animate().scaleX(1.12f).scaleY(1.12f).setDuration(90).start();
+            railScroll.requestDisallowInterceptTouchEvent(true);
+        };
+        t.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    down[0] = e.getRawX();
+                    down[1] = e.getRawY();
+                    armed[0] = false;
+                    moved[0] = false;
+                    v.postDelayed(arm, 420);
+                    return false;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (!armed[0]) {
+                        if (Math.hypot(e.getRawX() - down[0], e.getRawY() - down[1]) > dp(10)) v.removeCallbacks(arm);
+                        return false;
+                    }
+                    if (Math.abs(e.getRawX() - down[0]) > dp(8)) moved[0] = true;
+                    v.setTranslationX(e.getRawX() - down[0]);
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    v.removeCallbacks(arm);
+                    if (!armed[0]) return false;
+                    v.animate().scaleX(1f).scaleY(1f).translationX(0).setDuration(90).start();
+                    armed[0] = false;
+                    if (moved[0] && e.getActionMasked() == android.view.MotionEvent.ACTION_UP) {
+                        float centre = v.getX() + v.getWidth() / 2f + (e.getRawX() - down[0]);
+                        // Dropped on the +N chip: tuck it away behind the chip.
+                        for (int i = 0; i < rail.getChildCount(); i++) {
+                            View c = rail.getChildAt(i);
+                            if ("more".equals(c.getTag()) && centre >= c.getX() && centre <= c.getX() + c.getWidth()) {
+                                model.moveRail(kind.id, model.rail.size() - 1);
+                                render();
+                                return true;
+                            }
+                        }
+                        int target = 0;
+                        for (int i = 0; i < rail.getChildCount(); i++) {
+                            View c = rail.getChildAt(i);
+                            if (c == v) continue;
+                            if (c.getX() + c.getWidth() / 2f < centre) target++;
+                        }
+                        int own = model.rail.indexOf(kind.id);
+                        if (own >= 0 && own < target) target = Math.max(0, target);
+                        model.moveRail(kind.id, target);
+                        render();
+                    } else {
+                        showWindowMenu(kind.id);
+                    }
+                    return true;
+                default:
+                    return false;
+            }
         });
         return t;
+    }
+
+    /** The fill of a chip that sits on the wallpaper. */
+    private static int chipFill() {
+        return Skin.cur().light ? StageViews.glass() : 0x29FFFFFF;
     }
 
     private void renderDock() {
@@ -833,14 +1061,15 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
                     return true;
                 });
             } else {
-                tile = StageViews.tile(activity, 0x66FFFFFF, 0x2EFFFFFF, StageIcon.GRID, size);
+                tile = Skin.cur().light ? StageViews.tile(activity, 0xFF8A94A6, 0xFF4B5565, StageIcon.GRID, size)
+                        : StageViews.tile(activity, 0x66FFFFFF, 0x2EFFFFFF, StageIcon.GRID, size);
                 tile.setContentDescription("Apps");
                 tile.setOnClickListener(v -> openLibrary());
             }
             FrameLayout cell = new FrameLayout(activity);
             cell.addView(tile, new FrameLayout.LayoutParams(dp(size), dp(size), Gravity.CENTER));
             if (model.windows().contains(id)) {
-                View running = StageViews.dot(activity, 0xFFFFFFFF, 4);
+                View running = StageViews.dot(activity, Skin.cur().ink, 4);
                 FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(dp(4), dp(4),
                         Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
                 at.bottomMargin = dp(4);
@@ -883,7 +1112,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         if (art == null) return;
         wallpaperLayer.addView(art, match());
         View shade = new View(activity);
-        shade.setBackgroundColor(0x730E1630);
+        shade.setBackgroundColor(Tone.fill(0x730E1630));
         wallpaperLayer.addView(shade, match());
     }
 
@@ -914,7 +1143,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         card.action(StageIcon.PLUS, "Pair a computer", null, false,
                 () -> activity.startActivity(new Intent(activity, DevPairActivity.class)));
         if (!hosts.isEmpty()) card.action(StageIcon.SYNC, "Sync folders", null, false, this::sync);
-        card.action(StageIcon.LAYOUT, "Plain settings", null, false, this::settings);
+        card.action(StageIcon.GEAR, "Plain settings", null, false, this::settings);
     }
 
     private interface Chosen {
@@ -957,7 +1186,8 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
 
     private void showAddMenu() {
         hideKeyboard();
-        StagePopups.Card card = popups.bottom("Open a window", null);
+        hideBars();
+        StagePopups.Card card = popups.middle("Open a window", 420);
         if (StageGlance.isClosed()) {
             card.action(StageIcon.IMAGE, "Show the home card", "Tips and art under the rail", false, () -> {
                 StageGlance.reopen();
@@ -965,20 +1195,78 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
             });
             card.divider();
         }
-        for (StageKind k : StageKind.values()) {
-            if (model.onStage(k.id)) continue;
-            card.window(k, model.rail.contains(k.id) ? "In the rail" : null, () -> open(k.id, null));
+        LinearLayout[] holder = new LinearLayout[1];
+        Runnable[] refill = new Runnable[1];
+        String[] query = {""};
+        card.searchBox("Search windows", q -> { query[0] = q; refill[0].run(); });
+        holder[0] = card.section();
+        refill[0] = () -> {
+            // Fewer matches must not shrink the centred card, or the search box would move while typing.
+            holder[0].setMinimumHeight(holder[0].getHeight());
+            holder[0].removeAllViews();
+            String q = query[0].toLowerCase(java.util.Locale.US);
+            List<StageKind> all = new ArrayList<>();
+            for (StageKind k : StageKind.values()) {
+                if (k.legacy() || model.onStage(k.id)) continue;
+                if (!q.isEmpty() && !k.label.toLowerCase(java.util.Locale.US).contains(q)
+                        && !k.id.contains(q) && !keywords(k).contains(q)) continue;
+                all.add(k);
+            }
+            if (q.isEmpty()) {
+                List<StageKind> recent = new ArrayList<>();
+                for (String id : model.rail) {
+                    StageKind k = StageKind.of(id);
+                    if (k != null && !k.legacy()) recent.add(k);
+                }
+                if (!recent.isEmpty()) {
+                    card.label("OPEN");
+                    card.tiles(recent, k -> open(k.id, null));
+                    card.label("ALL WINDOWS");
+                }
+            }
+            if (all.isEmpty()) {
+                TextView none = StageViews.text(activity, "No window matches “" + query[0] + "”.", 13, Tone.text(0xA6FFFFFF), 500);
+                none.setPadding(dp(12), dp(14), dp(12), dp(14));
+                holder[0].addView(none);
+            } else {
+                card.tiles(all, k -> open(k.id, null));
+            }
+        };
+        refill[0].run();
+    }
+
+    /** Words that find a window besides its name: "2fa" finds Authenticator, "voice" the Recorder. */
+    static String keywords(StageKind k) {
+        switch (k) {
+            case AUTH: return "2fa otp code login";
+            case RECORDER: return "voice audio mic memo recording";
+            case NOTES: return "write text sketch draw";
+            case TODO: return "task checklist calendar";
+            case VAULT: return "private encrypted secret files";
+            case CLOUD: return "github vercel supabase deploy server";
+            case MAP: return "places navigate offline compass";
+            case CHESS: return "game puzzles";
+            case MONEY: return "spend bank qr subscription";
+            case NOTIFS: return "digest history mute";
+            case SHELL: return "terminal computer";
+            case SCREEN: return "mirror remote computer";
+            case WEB: return "browser internet";
+            default: return "";
         }
     }
 
     private void showWindowMenu(String kind) {
         hideKeyboard();
+        hideBars();
         StageKind info = StageKind.of(kind);
         StagePopups.Card card = popups.bottom(info.label, null);
         if (model.onStage(kind)) {
             card.action(StageIcon.LAYOUT_SINGLE, model.fills(kind) ? "Restore size" : "Maximise",
                     model.fills(kind) ? null : "The other windows go to the rail", false, () -> maximize(kind));
             card.action(StageIcon.MINUS, "Minimise", "Keeps running in the rail", false, () -> minimize(kind));
+            card.action(onlyWindows ? StageIcon.FULLSCREEN_EXIT : StageIcon.FULLSCREEN,
+                    onlyWindows ? "Show the bars" : "Only windows",
+                    onlyWindows ? null : "Hides the top bar, rail and dock", false, () -> setOnlyWindows(!onlyWindows));
         } else {
             card.action(info.icon, "Show", null, false, () -> open(kind, null));
         }
@@ -1017,6 +1305,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     }
 
     private void openLibrary() {
+        hideBars();
         closeOverlay();
         hideKeyboard();
         library = new StageLibrary(activity, apps, this);
@@ -1025,6 +1314,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     }
 
     private void openSearch() {
+        hideBars();
         closeOverlay();
         search = new StageSearch(activity, apps, this);
         showOverlay(search);
@@ -1127,12 +1417,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         });
     }
 
-    @Override public void openClassicList() {
-        closeOverlay();
-        HomeSwitch.openClassic(activity, null);
-    }
-
-    /** Show what the classic list would show under {@code section}. */
+    /** Show what the Minimal list would show under {@code section}. */
     void openSection(HomeMode section) {
         switch (section) {
             case NOTES: openWindow(StageKind.NOTES); break;
@@ -1207,6 +1492,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
 
     private void showDockMenu(String entry, String label) {
         hideKeyboard();
+        hideBars();
         popups.bottom(label, null).action(StageIcon.GRID, "Remove from dock", null, false, () -> unpin(entry));
     }
 
@@ -1258,6 +1544,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
     }
 
     private void sync() {
+        hideBars();
         chooseComputer("Sync folders with", host -> activity.startActivity(
                 new Intent(activity, DevSyncActivity.class).putExtra(DevHostActivity.EXTRA_HOST_ID, host)));
     }

@@ -25,7 +25,7 @@ public class SettingsActivity extends Activity {
     static final String EXTRA_DESTINATION = "destination";
 
     private static final List<String> SECTION_ORDER =
-            Arrays.asList("Appearance", "Apps", "Plugins", "Nerd extras", "Permissions");
+            Arrays.asList("Mode", "Appearance", "Apps", "Plugins", "Nerd extras", "Permissions");
 
     private LinearLayout root;
     private Typeface georgia;
@@ -85,6 +85,9 @@ public class SettingsActivity extends Activity {
 
         entries.add(new Entry("Appearance", "Change home app", row("Change home app",
                 v -> startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)))));
+
+        if (Skin.cur().stage) entries.add(new Entry("Mode", "", modeStrip()));
+        else entries.add(new Entry("Appearance", "", modeRow()));   // first in its section
 
         entries.add(new Entry("Appearance", "Home style",
                 row("Home style: " + Config.getHomeStyle(this).label,
@@ -162,6 +165,38 @@ entries.add(new Entry("Appearance", "Home screen art", row("Home screen art",
         }
     }
 
+    /** Minimal: light, dark or as the phone, asked for in a pop-up. */
+    private View modeRow() {
+        Mode now = Config.getMode(this);
+        return row("Mode: " + now.label, v -> PlainDialog.show(this, "Mode", d -> {
+            View[] options = new View[Mode.values().length];
+            for (Mode m : Mode.values()) {
+                options[m.ordinal()] = d.option(m.label, m == now ? "✓" : null, Skin.cur().ink, () -> {
+                    d.dismiss();
+                    setMode(m);
+                });
+            }
+            d.setBody(options);
+        }, null));
+    }
+
+    /** Stage: the same choice as a strip of three. */
+    private View modeStrip() {
+        Mode now = Config.getMode(this);
+        String[] labels = new String[Mode.values().length];
+        for (Mode m : Mode.values()) labels[m.ordinal()] = m.label;
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.VERTICAL);
+        StageForm.segmented(strip, labels, now.ordinal(), i -> setMode(Mode.values()[i]));
+        return StageForm.loose(strip, ViewGroup.LayoutParams.WRAP_CONTENT, 0);
+    }
+
+    private void setMode(Mode mode) {
+        if (mode == Config.getMode(this)) return;
+        Config.setMode(this, mode);
+        recreate();
+    }
+
     /** Stage: each row of the settings home leads with a tile. */
     private void addIcon(Entry entry) {
         if (!(entry.view instanceof TextView)) return;
@@ -234,7 +269,7 @@ entries.add(new Entry("Appearance", "Home screen art", row("Home screen art",
 private TextView sectionHeader(String label) {
         TextView header = new TextView(this);
         header.setText(label.toUpperCase());
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(georgia);
@@ -245,7 +280,7 @@ private TextView sectionHeader(String label) {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 40, 48, 40);
         view.setGravity(Gravity.START);

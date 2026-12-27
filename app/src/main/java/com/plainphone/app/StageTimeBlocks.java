@@ -64,10 +64,10 @@ final class StageTimeBlocks {
         name.setSingleLine(true);
         name.setHint("Name");
         name.setTextSize(17);
-        name.setTextColor(0xFFFFFFFF);
-        name.setHintTextColor(0x80FFFFFF);
+        name.setTextColor(Tone.text(0xFFFFFFFF));
+        name.setHintTextColor(Tone.text(0x80FFFFFF));
         name.setTypeface(StageUi.font(a, 700));
-        name.setBackground(StageUi.glass(a, Skin.STAGE.card, Skin.STAGE.outline, 16));
+        name.setBackground(StageUi.glass(a, Skin.cur().card, Skin.cur().outline, 16));
         name.setPadding(UiKit.dp(a, 14), 0, UiKit.dp(a, 14), 0);
         name.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int x, int y, int z) {}
@@ -96,10 +96,10 @@ final class StageTimeBlocks {
         for (int i = 0; i < DAYS.length; i++) {
             int bit = i;
             boolean on = (block.daysMask & (1 << bit)) != 0;
-            TextView day = StageViews.text(a, DAYS[i], 14, 0xFFFFFFFF, 700);
+            TextView day = StageViews.text(a, DAYS[i], 14, on ? 0xFFFFFFFF : Skin.cur().ink, 700);
             day.setGravity(Gravity.CENTER);
-            day.setBackground(StageViews.pressable(a, on ? StageUi.VIOLET : 0x1FFFFFFF,
-                    on ? StageUi.VIOLET : 0x38FFFFFF, 20));
+            day.setBackground(StageViews.pressable(a, on ? StageUi.VIOLET : Tone.fill(0x1FFFFFFF),
+                    on ? StageUi.VIOLET : Tone.fill(0x38FFFFFF), 20));
             day.setOnClickListener(v -> editor.update(b -> b.daysMask ^= 1 << bit, true));
             LinearLayout cell = new LinearLayout(a);
             cell.setGravity(Gravity.CENTER);
@@ -123,7 +123,7 @@ final class StageTimeBlocks {
 
         TextView delete = StageForm.button(column, "Delete block", false, () -> a.startActivity(
                 new Intent(a, TimeBlockDeleteActivity.class).putExtra("blockId", id).putExtra("label", block.name)));
-        delete.setTextColor(0xFFFF8A8A);
+        delete.setTextColor(Tone.text(0xFFFF8A8A));
     }
 
     private static int shift(int minute, int by) {

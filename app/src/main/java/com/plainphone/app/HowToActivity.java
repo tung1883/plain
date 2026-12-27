@@ -33,14 +33,14 @@ public class HowToActivity extends Activity {
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
         GradientDrawable border = new GradientDrawable();
-        border.setColor(Color.BLACK);
-        border.setStroke(2, Color.DKGRAY);
+        border.setColor(Tone.fill(Color.BLACK));
+        border.setStroke(2, Tone.fill(Color.DKGRAY));
         border.setCornerRadius(UiKit.dp(this, UiKit.R_MD));
         box.setBackground(border);
 
         TextView command = new TextView(this);
         command.setText(COMMAND);
-        command.setTextColor(Color.LTGRAY);
+        command.setTextColor(Tone.text(Color.LTGRAY));
         command.setTextSize(12);
         command.setTypeface(android.graphics.Typeface.MONOSPACE);
         command.setTextIsSelectable(true);
@@ -49,7 +49,7 @@ public class HowToActivity extends Activity {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         ImageView copy = new ImageView(this);
-        copy.setImageResource(R.drawable.ic_copy);
+        copy.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_copy, 0xFF9A9A9A));
         copy.setContentDescription("Copy");
         int pad = UiKit.dp(this, 12);
         copy.setPadding(pad, pad, pad, pad);
@@ -70,7 +70,7 @@ public class HowToActivity extends Activity {
     private TextView step(String text) {
         TextView view = new TextView(this);
         view.setText(text);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(16);
         view.setTypeface(Fonts.current(this));
         view.setPadding(48, 22, 48, 14);

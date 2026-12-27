@@ -52,7 +52,7 @@ public class AutoVarActivity extends Activity {
         e.setHintTextColor(CloudUi.dim());
         e.setInputType(InputType.TYPE_CLASS_TEXT | (lines > 1 ? InputType.TYPE_TEXT_FLAG_MULTI_LINE : 0));
         e.setMinLines(lines);
-        e.setBackground(UiKit.rounded(this, Skin.pick(0xFF000000, 0x8C141A30), CloudUi.edge(), 1f, 12));
+        e.setBackground(UiKit.rounded(this, Tone.fill(Skin.pick(0xFF000000, 0x8C141A30)), CloudUi.edge(), 1f, 12));
         int pad = CloudUi.dp(this, 12);
         e.setPadding(pad, pad, pad, pad);
         return e;

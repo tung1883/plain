@@ -79,7 +79,7 @@ public class DevSettingsActivity extends Activity {
     private View row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(18);
         view.setPadding(48, 36, 48, 36);
         view.setTypeface(font);

@@ -17,16 +17,21 @@ import android.widget.TextView;
 import java.util.List;
 
 /** A notes window: the note list (home-section style) with an inline editor. */
-final class NotesPanel extends PluginPanel implements StageLight {
+final class NotesPanel extends PluginPanel {
 
     private LinearLayout editor;
     private EditText body;
+    private SketchEditor sketch;
+    private FrameLayout sketchSlot;
+    private EditText search;
+    private TextView scopeChip;
     private String editingId;
     private final Handler save = new Handler();
 
     @Override public String kind() { return "notes"; }
     @Override public String title() { return "Notes"; }
     @Override HomeMode section() { return HomeMode.NOTES; }
+    @Override Class<?> settingsPage() { return NoteSettingsActivity.class; }
 
     @Override void renderNormal(List<Object> rows) { NotesSection.render(this, this::openInline, rows); }
     @Override void renderSelectionRows(List<Object> rows) { NotesSection.renderSelection(this, rows); }
@@ -36,12 +41,12 @@ final class NotesPanel extends PluginPanel implements StageLight {
     void afterRoot() {
         editor = new LinearLayout(ctx);
         editor.setOrientation(LinearLayout.VERTICAL);
-        editor.setBackgroundColor(Skin.cur().bg);
+        editor.setBackgroundColor(Skin.cur().stage ? StagePalette.cur().page : Skin.cur().bg);
         editor.setVisibility(View.GONE);
 
         TextView back = new TextView(ctx);
         back.setText("←  Notes");
-        back.setTextColor(Color.WHITE);
+        back.setTextColor(Tone.text(Color.WHITE));
         back.setTextSize(14);
         back.setTypeface(Fonts.current(ctx));
         back.setPadding(dp(20), dp(14), dp(20), dp(14));
@@ -64,7 +69,7 @@ final class NotesPanel extends PluginPanel implements StageLight {
         body = new EditText(ctx);
         body.setGravity(Gravity.TOP | Gravity.START);
         body.setBackground(null);
-        body.setTextColor(Color.WHITE);
+        body.setTextColor(Tone.text(Color.WHITE));
         body.setTextSize(16);
         body.setTypeface(Fonts.current(ctx));
         body.setPadding(dp(20), dp(16), dp(20), dp(20));
@@ -79,20 +84,61 @@ final class NotesPanel extends PluginPanel implements StageLight {
         editor.addView(body, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        sketchSlot = new FrameLayout(ctx);
+        sketchSlot.setVisibility(View.GONE);
+        editor.addView(sketchSlot, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        if (Skin.cur().stage) addSearchBox();
+
         root.addView(editor, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    @Override
-    public void useLightWindow() {
-        editor.setBackgroundColor(0xFFF1F2F8);
-        TextView back = (TextView) editor.getChildAt(0);
-        back.setTextColor(StagePalette.LIGHT.dim);
-        if (back.getCompoundDrawables()[0] instanceof StageIcon) {
-            ((StageIcon) back.getCompoundDrawables()[0]).setColor(StagePalette.LIGHT.dim);
-        }
-        editor.getChildAt(1).setBackgroundColor(StagePalette.LIGHT.hair);
-        body.setTextColor(StagePalette.LIGHT.ink);
+    /** Stage: a search box above the cards. */
+    private void addSearchBox() {
+        NotesSection.query = "";
+        search = new EditText(ctx);
+        search.setHint("Search notes");
+        search.setSingleLine(true);
+        search.setTextSize(14);
+        search.setTypeface(StageUi.font(ctx, 500));
+        search.setTextColor(StagePalette.cur().ink);
+        search.setHintTextColor(StagePalette.cur().dim);
+        search.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
+        search.setPadding(dp(14), dp(10), dp(14), dp(10));
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+                NotesSection.query = s.toString();
+                list.refresh();
+            }
+            public void afterTextChanged(Editable s) {}
+        });
+        NotesSection.scope = "all";
+        scopeChip = StageViews.text(ctx, "All ▾", 12.5f, StagePalette.cur().ink, 700);
+        scopeChip.setGravity(Gravity.CENTER);
+        scopeChip.setPadding(dp(12), dp(8), dp(12), dp(8));
+        scopeChip.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
+        scopeChip.setOnClickListener(v -> {
+            String[] ids = {"all", "pinned", "sketches"};
+            String[] names = {"All ▾", "Pinned ▾", "Sketches ▾"};
+            StageMenu.show(scopeChip, new String[]{"All", "Pinned", "Sketches"}, i -> {
+                NotesSection.scope = ids[i];
+                scopeChip.setText(names[i]);
+                list.refresh();
+            });
+        });
+        LinearLayout searchLine = new LinearLayout(ctx);
+        searchLine.setGravity(Gravity.CENTER_VERTICAL);
+        searchLine.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        chipLp.leftMargin = dp(8);
+        searchLine.addView(scopeChip, chipLp);
+        LinearLayout col = (LinearLayout) list.getParent();
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        p.setMargins(dp(10), dp(8), dp(10), dp(2));
+        col.addView(searchLine, 1, p);
     }
 
     @Override
@@ -107,6 +153,27 @@ final class NotesPanel extends PluginPanel implements StageLight {
     private void openInline(String id) {
         editingId = id;
         Note n = Note.findById(Config.getNotes(ctx), id);
+        sketchSlot.removeAllViews();
+        sketch = null;
+        if (n != null && n.isSketch()) {
+            body.setVisibility(View.GONE);
+            sketchSlot.setVisibility(View.VISIBLE);
+            editor.getChildAt(0).setVisibility(View.GONE);
+            editor.getChildAt(1).setVisibility(View.GONE);
+            sketch = new SketchEditor(ctx, n.title(), n.sketch, () -> {
+                save.removeCallbacksAndMessages(null);
+                save.postDelayed(NotesPanel.this::persist, 400);
+            }, this::closeInline);
+            sketchSlot.addView(sketch, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            editor.setVisibility(View.VISIBLE);
+            editor.bringToFront();
+            return;
+        }
+        editor.getChildAt(0).setVisibility(View.VISIBLE);
+        editor.getChildAt(1).setVisibility(View.VISIBLE);
+        body.setVisibility(View.VISIBLE);
+        sketchSlot.setVisibility(View.GONE);
         body.setText(n != null ? n.text : "");
         editor.setVisibility(View.VISIBLE);
         editor.bringToFront();
@@ -125,7 +192,10 @@ final class NotesPanel extends PluginPanel implements StageLight {
         List<Note> all = Config.getNotes(ctx);
         Note n = Note.findById(all, editingId);
         if (n == null) return;
-        n.text = body.getText().toString();
+        String before = n.isSketch() ? n.sketch : n.text;
+        if (n.isSketch() && sketch != null) n.sketch = sketch.json();
+        else if (!n.isSketch()) n.text = body.getText().toString();
+        if (!java.util.Objects.equals(before, n.isSketch() ? n.sketch : n.text)) n.updatedAt = System.currentTimeMillis();
         Config.setNotes(ctx, all);
     }
 

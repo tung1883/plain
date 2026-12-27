@@ -156,7 +156,7 @@ abstract class MetricSurface extends LinearLayout {
     protected LinearLayout card() {
         LinearLayout c = new LinearLayout(ctx);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(UiKit.rounded(ctx, 0xFF0B0B0B, 0xFF1C1C1C, 1f, UiKit.R_MD));
+        c.setBackground(UiKit.rounded(ctx, Tone.fill(0xFF0B0B0B), Tone.fill(0xFF1C1C1C), 1f, UiKit.R_MD));
         c.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -168,7 +168,7 @@ abstract class MetricSurface extends LinearLayout {
     protected android.widget.TextView header(String text) {
         android.widget.TextView t = new android.widget.TextView(ctx);
         t.setText(text.toUpperCase());
-        t.setTextColor(0xFF808080);
+        t.setTextColor(Tone.text(0xFF808080));
         t.setTextSize(12);
         t.setLetterSpacing(0.12f);
         t.setTypeface(font);
@@ -192,7 +192,7 @@ abstract class MetricSurface extends LinearLayout {
         r.setPadding(0, dp(6), 0, dp(6));
         android.widget.TextView kt = new android.widget.TextView(ctx);
         kt.setText(k);
-        kt.setTextColor(Color.WHITE);
+        kt.setTextColor(Tone.text(Color.WHITE));
         kt.setTextSize(14);
         kt.setTypeface(font);
         r.addView(kt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

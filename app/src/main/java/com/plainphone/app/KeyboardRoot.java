@@ -75,6 +75,9 @@ final class KeyboardRoot extends LinearLayout {
 
         /** The cursor's cap mode (TextUtils.CAP_MODE_*): non-zero when the next letter should be a capital. */
         int capsMode();
+
+        /** Commit a picture into the field; false if the field would not take it. */
+        boolean sendPicture(java.io.File png);
     }
 
     // panels, in the order of the toolbar icons
@@ -110,6 +113,11 @@ final class KeyboardRoot extends LinearLayout {
     private int langIdx;
     private View langSheet;      // the language picker, while open
     private final TypingController typing;
+    /** ";command" suggestions for the text before the cursor; empty when none. */
+    private java.util.List<KeyCommands.Suggestion> cmdSugg = new java.util.ArrayList<>();
+    private KeyCommands.Active cmdActive;
+    private final KeyCommandRunner commands;
+    private final Host hostRef;
     private final CandidateBar strip;
     private final View stripWrap;
     private SpellChecker speller;
@@ -137,7 +145,7 @@ final class KeyboardRoot extends LinearLayout {
             ground.setColor(PanelKit.BG);
             float r = PanelKit.dp(ctx, 20);
             ground.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-            ground.setStroke(PanelKit.dp(ctx, 1), 0x33FFFFFF);
+            ground.setStroke(PanelKit.dp(ctx, 1), PanelKit.fill(0x33FFFFFF));
             setBackground(ground);
             setClipToOutline(true);
         } else {
@@ -267,7 +275,10 @@ final class KeyboardRoot extends LinearLayout {
 
         LinearLayout bar = new LinearLayout(ctx);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 3), PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 3));
+        // In Stage the keyboard has rounded top corners (20 dp, clipped), and the highlighted ABC sits in the
+        // left one: keep it clear of the curve, or its corner is cut off and runs over the keyboard's border.
+        if (PanelKit.stage) bar.setPadding(PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 7), PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 3));
+        else bar.setPadding(PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 3), PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 3));
         abc = new PanelKit.IconView(ctx, KeyIcons.KEYS);
         abc.setOnClickListener(v -> show(P_KEYS));
         LayoutParams abcLp = new LayoutParams(PanelKit.dp(ctx, 40), PanelKit.dp(ctx, 30));
@@ -284,7 +295,7 @@ final class KeyboardRoot extends LinearLayout {
         for (int i = 0; i <= P_SEARCH; i++) bar.addView(icons[i], iconLp(ctx));
         readout = PanelKit.caption(ctx, "");
         readout.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        readout.setTextColor(Color.WHITE);
+        readout.setTextColor(PanelKit.text(Color.WHITE));
         readout.setPadding(0, 0, PanelKit.dp(ctx, 8), 0);
         bar.addView(readout, new LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         resize = new PanelKit.IconView(ctx, KeyIcons.RESIZE);
@@ -312,7 +323,7 @@ final class KeyboardRoot extends LinearLayout {
         composeText.setMinHeight(PanelKit.dp(ctx, 36));
         composeText.setGravity(Gravity.CENTER_VERTICAL);
         composeText.setPadding(PanelKit.dp(ctx, 10), 0, PanelKit.dp(ctx, 10), 0);
-        composeText.setBackground(UiKit.rounded(ctx, PanelKit.KEY, 0xFF555555, 1f, 8));
+        composeText.setBackground(UiKit.rounded(ctx, PanelKit.KEY, PanelKit.fill(0xFF555555), 1f, 8));
         composeBar.addView(composeText, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView done = PanelKit.chip(ctx, "Done", true, v -> finishCompose());
         LayoutParams doneLp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, PanelKit.dp(ctx, 36));
@@ -325,7 +336,15 @@ final class KeyboardRoot extends LinearLayout {
         stripBox.setVisibility(GONE);
         addView(stripBox, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        strip = new CandidateBar(ctx, typing::pick);
+        hostRef = host;
+        commands = new KeyCommandRunner(ctx, new KeyCommandRunner.Output() {
+            @Override public void insert(String text) { host.finishComposing(); host.insertText(text); }
+            @Override public void deleteBefore(int n) { host.finishComposing(); host.deleteBefore(n); }
+            @Override public boolean sendImage(java.io.File png) { return host.sendPicture(png); }
+            @Override public void copyImage(java.io.File png) { host.copyImage(png); }
+            @Override public void startActivity(android.content.Intent intent) { ctx.startActivity(intent); }
+        });
+        strip = new CandidateBar(ctx, this::pickStrip);
         LinearLayout stripCol = new LinearLayout(ctx);
         stripCol.setOrientation(VERTICAL);
         stripCol.addView(strip, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, PanelKit.dp(ctx, CandidateBar.HEIGHT_DP)));
@@ -373,6 +392,7 @@ final class KeyboardRoot extends LinearLayout {
     /** What kind of field the keyboard is in; call before {@link #refresh()}. */
     void setFieldKind(boolean secure, boolean noLearning) {
         this.secure = secure;
+        if (secure) { cmdSugg = new java.util.ArrayList<>(); cmdActive = null; }
         search.setField(secure, noLearning);
         emoji.setSecure(secure);
         clip.setSecure(secure);
@@ -488,12 +508,53 @@ final class KeyboardRoot extends LinearLayout {
         });
     }
 
+    /** A tap on the strip: a command suggestion while one is showing, else a word. */
+    private void pickStrip(int i) {
+        if (!cmdSugg.isEmpty() && open < 0 && !composing && !secure) {
+            if (i < 0 || i >= cmdSugg.size() || cmdActive == null) return;
+            KeyCommands.Suggestion s = cmdSugg.get(i);
+            String typed = cmdActive.typed;
+            hostRef.finishComposing();
+            cmdSugg = new java.util.ArrayList<>();
+            cmdActive = null;
+            commands.run(s, typed);
+            updateStrip();
+            return;
+        }
+        typing.pick(i);
+    }
+
+    /** Looks at the text before the cursor for a ";command" and shows what it offers. Never in password fields. */
+    private void refreshCommands() {
+        java.util.List<KeyCommands.Suggestion> next = new java.util.ArrayList<>();
+        KeyCommands.Active a = null;
+        if (!secure) {
+            String before = hostRef.textBefore(120);
+            if (before.indexOf(';') >= 0) {
+                a = KeyCommands.active(before);
+                if (a != null) next = KeyCommands.suggest(a, commands);
+            }
+        }
+        boolean changed = next.size() != cmdSugg.size();
+        for (int i = 0; !changed && i < next.size(); i++) changed = !next.get(i).label.equals(cmdSugg.get(i).label);
+        cmdSugg = next;
+        cmdActive = next.isEmpty() ? null : a;
+        if (changed) updateStrip();
+    }
+
     /** The strip's contents or visibility changed. */
     private void updateStrip() {
-        boolean show = open < 0 && !composing && typing.wantsStrip();
+        boolean cmd = open < 0 && !composing && !secure && !cmdSugg.isEmpty();
+        boolean show = cmd || (open < 0 && !composing && typing.wantsStrip());
         stripWrap.setVisibility(show ? VISIBLE : GONE);
         applyBodyHeight();
-        if (show) strip.set(typing.candidates(), typing.tags(), typing.note(), stripHint);
+        if (cmd) {
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            for (KeyCommands.Suggestion s : cmdSugg) labels.add(s.label);
+            strip.set(labels, java.util.Collections.<String>emptyList(), "", "");
+        } else if (show) {
+            strip.set(typing.candidates(), typing.tags(), typing.note(), stripHint);
+        }
         // auto-capital: arm Shift once the key that caused this change has finished (it clears Shift itself)
         post(this::armShiftNow);
     }
@@ -515,6 +576,7 @@ final class KeyboardRoot extends LinearLayout {
         } else {
             typing.cursorMoved();
         }
+        refreshCommands();
     }
 
     /** Globe tap: the next language in the cycle. */
@@ -534,14 +596,14 @@ final class KeyboardRoot extends LinearLayout {
         Context ctx = getContext();
         FrameLayout sheet = new FrameLayout(ctx);
         View scrim = new View(ctx);
-        scrim.setBackgroundColor(0x99000000);
+        scrim.setBackgroundColor(0x99000000);   // both modes
         scrim.setOnClickListener(v -> dismissLanguagePicker());
         sheet.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout list = new LinearLayout(ctx);
         list.setOrientation(VERTICAL);
-        list.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(0xFF333333, PanelKit.LINE), 1f, 12));
+        list.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(PanelKit.fill(0xFF333333), PanelKit.LINE), 1f, 12));
         list.setPadding(PanelKit.dp(ctx, 6), PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 6), PanelKit.dp(ctx, 4));
         for (int i = 0; i < langs.size(); i++) {
             final int idx = i;
@@ -586,18 +648,18 @@ final class KeyboardRoot extends LinearLayout {
         LinearLayout row = new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(PanelKit.dp(ctx, 8), 0, PanelKit.dp(ctx, 8), 0);
-        row.setBackground(current ? UiKit.rounded(ctx, PanelKit.pick(0xFF1B1B1B, PanelKit.DOWN), 0, 0f, 8) : null);
+        row.setBackground(current ? UiKit.rounded(ctx, PanelKit.pick(PanelKit.fill(0xFF1B1B1B), PanelKit.DOWN), 0, 0f, 8) : null);
         TextView t = new TextView(ctx);
         t.setText(tag);
         t.setTextSize(9);
-        t.setTextColor(PanelKit.pick(0xFF888888, PanelKit.DIM));
+        t.setTextColor(PanelKit.pick(PanelKit.text(0xFF888888), PanelKit.DIM));
         t.setTypeface(PanelKit.font(ctx));
         t.setGravity(Gravity.CENTER);
         row.addView(t, new LayoutParams(PanelKit.dp(ctx, 28), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView n = new TextView(ctx);
         n.setText(name);
         n.setTextSize(14);
-        n.setTextColor(current ? Color.WHITE : PanelKit.FG);
+        n.setTextColor(current ? PanelKit.text(Color.WHITE) : PanelKit.FG);
         n.setTypeface(PanelKit.font(ctx));
         n.setPadding(PanelKit.dp(ctx, 8), 0, 0, 0);
         row.addView(n, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -704,7 +766,7 @@ final class KeyboardRoot extends LinearLayout {
             composeText.setTextColor(PanelKit.DIM);
         } else {
             composeText.setText(compose.toString());
-            composeText.setTextColor(0xFFFFFFFF);
+            composeText.setTextColor(PanelKit.text(0xFFFFFFFF));
         }
     }
 
@@ -784,6 +846,8 @@ final class KeyboardRoot extends LinearLayout {
     }
 
     void release() {
+        cmdSugg = new java.util.ArrayList<>();
+        cmdActive = null;
         dismissLanguagePicker();
         typing.reset();
         translate.release();

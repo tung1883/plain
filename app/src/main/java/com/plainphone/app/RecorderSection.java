@@ -22,6 +22,18 @@ final class RecorderSection {
         SearchResult.Kind K = SearchResult.Kind.RECORDING;
 
         boolean open = host.settingsOpen(HomeMode.RECORDER);
+        if (Skin.cur().stage) {
+            // Stage: one big "New recording" and a ⋯ menu; the settings live in that menu.
+            rows.add(new SearchResult(K, "Recorder settings", null, -1,
+                    () -> a.startActivity(new Intent(a, RecorderSettingsActivity.class))));
+            rows.add(new SearchResult(K, "Locked: " + (Lock.RECORDER.isLocked(a) ? "On" : "Off"),
+                    null, -1, () -> Lock.RECORDER.toggleLock(a, host::refresh)));
+            int local = Recorder.all(a).size();
+            if (local > 0 && VaultFormat.exists(VaultSession.vaultRoot(a))) {
+                rows.add(new SearchResult(K, "Move all recordings to vault", null, -1,
+                        () -> moveAllToVault(host, local)));
+            }
+        } else {
         rows.add(new SearchResult(K, (open ? "▾  " : "▸  ") + "Recorder settings", null, -1,
                 () -> { host.setSettingsOpen(HomeMode.RECORDER, !open); host.refresh(); }));
         if (open) {
@@ -38,6 +50,7 @@ final class RecorderSection {
                 rows.add(new SearchResult(K, "Move all recordings to vault", null, -1,
                         () -> moveAllToVault(host, local)));
             }
+        }
         }
 
         if (SectionJobs.pendingFor(a, HomeMode.RECORDER)) {
@@ -58,7 +71,8 @@ final class RecorderSection {
 
         for (Recording r : Recorder.orderedAll(a)) {
             final String id = r.id;
-            rows.add(new SearchResult(K, r.displayName(), r.subtitle(), -1, () -> open(a, id), r));
+            rows.add(new SearchResult(K, r.displayName(), r.subtitle(), -1,
+                    () -> { if (!host.openRecordingInline(id)) open(a, id); }, r));
         }
 
         if (!VaultSession.get().isUnlocked() && VaultFormat.exists(VaultSession.vaultRoot(a))
@@ -212,6 +226,9 @@ final class RecorderSection {
                 Sharing.sendFiles(a, uris, "audio/*", "Send recordings");
             }));
         }
+        if (locals >= 2 && vaulted == 0 && Skin.cur().stage) {
+            actions.add(new BarAction("Merge", () -> mergeSelected(host, sel)));
+        }
         if (sel.size() == 1 && locals == 1) {
             Recording one = sel.get(0);
             actions.add(new BarAction("Rename", () -> UiKit.textPrompt(a, "Rename recording",
@@ -238,6 +255,9 @@ final class RecorderSection {
                     }
                     host.exitSelection();
                 }, "Cancel", null)));
+        long totalMs = 0;
+        for (Recording r : sel) totalMs += r.durationMs;
+        host.selectionBar().setCaption(fmtTime(totalMs) + " total");
         host.selectionBar().bind(host, ids, actions);
 
         for (Recording r : list) {
@@ -245,6 +265,45 @@ final class RecorderSection {
             rows.add(new SearchResult(K, r.displayName(), r.subtitle(), -1,
                     () -> host.toggle(id), r).check(host.selection().contains(id)));
         }
+    }
+
+    /** Join the picked recordings, oldest first, into one new recording. */
+    private static void mergeSelected(SelectionHost host, List<Recording> picked) {
+        Activity a = host.activity();
+        List<Recording> order = new ArrayList<>(picked);
+        order.sort((x, y) -> Long.compare(x.createdAt, y.createdAt));
+        List<java.io.File> files = new ArrayList<>();
+        long total = 0;
+        for (Recording r : order) { files.add(Recorder.fileFor(a, r)); total += r.durationMs; }
+        final long totalMs = total;
+        Toast.makeText(a, "Joining…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            Recording merged = Recording.create(Recorder.nextName(a), order.get(0).format,
+                    order.get(0).sampleRate, totalMs, "");
+            long us = RecorderMerge.join(files, Recorder.fileFor(a, merged));
+            a.runOnUiThread(() -> {
+                if (us < 0) {
+                    Recorder.fileFor(a, merged).delete();
+                    Toast.makeText(a, "Those recordings can't be joined (different format).", Toast.LENGTH_LONG).show();
+                } else {
+                    merged.durationMs = us / 1000;
+                    Recorder.add(a, merged);
+                    Toast.makeText(a, "Joined " + order.size() + " recordings", Toast.LENGTH_SHORT).show();
+                }
+                host.exitSelection();
+            });
+        }).start();
+    }
+
+    /** {recId, docId, name, format} for the player of one recording. */
+    static String[] playerArgs(Activity a, String id) {
+        if (Recorder.isVaulted(id)) {
+            String name = Recorder.vaultRecordingName(a, id);
+            int dot = name.lastIndexOf('.');
+            return new String[]{null, Recorder.docIdOf(id), dot > 0 ? name.substring(0, dot) : name,
+                    dot >= 0 ? name.substring(dot + 1).toLowerCase() : "m4a"};
+        }
+        return new String[]{id, null, null, null};
     }
 
     private static void open(Activity a, String id) {

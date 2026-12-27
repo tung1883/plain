@@ -13,7 +13,7 @@ import java.util.Set;
  * Takes the operators out of a typed search:
  * <pre>
  *   "exact phrase"   -excluded   app: note: todo: file: web: contact: rec: vault: content:
- *   pdf:invoice  ext:docx  in:today|week|month|year    todo buy milk   note idea
+ *   pdf:invoice  ext:docx  in:today|week|month|year    todo buy milk   note idea   spend 35k coffee
  * </pre>
  * Anything else, including an unknown {@code x:} prefix, a URL or a time like 10:30, stays plain text.
  */
@@ -36,7 +36,7 @@ final class QueryParser {
         String command = null, commandText = "";
         if (tokens.size() >= 2 && tokens.get(0)[0].equals("w")) {
             String first = tokens.get(0)[1].toLowerCase(Locale.ROOT);
-            if (first.equals("todo") || first.equals("note")) {
+            if (first.equals("todo") || first.equals("note") || first.equals("spend")) {
                 command = first;
                 String t = input.trim();
                 commandText = t.substring(Math.min(t.length(), first.length())).trim();

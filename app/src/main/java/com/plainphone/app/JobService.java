@@ -214,8 +214,17 @@ public class JobService extends Service {
                     }
                 });
                 push(notif("Indexing documents", r.indexed + " files read" + (r.paused ? " (waiting)" : ""), 100));
+            } else if (SearchJobs.TYPE_SCREENSHOTS.equals(job.type)) {
+                push(notif("Reading screenshots", "Looking for payments…", 0));
+                int found = ScreenshotScanner.run(app, () -> {
+                    for (JobQueue.Job j : JobQueue.pendingByType(app, SearchJobs.TYPE_SCREENSHOTS)) {
+                        if (j.id.equals(job.id)) return JobQueue.STATUS_PAUSED.equals(j.status);
+                    }
+                    return true;
+                });
+                push(notif("Reading screenshots", found == 0 ? "No payments found" : found + " to confirm in Money", 100));
             }
-        } catch (Exception e) {
+        } catch (Exception | OutOfMemoryError e) {
             android.util.Log.w("JobService", "search job failed", e);
         } finally {
             opensIndexedFiles = false;

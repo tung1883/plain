@@ -43,13 +43,13 @@ public class DevPairActivity extends Activity {
         LinearLayout fieldRow = new LinearLayout(this);
         fieldRow.setOrientation(LinearLayout.HORIZONTAL);
         fieldRow.setGravity(Gravity.CENTER_VERTICAL);
-        fieldRow.setBackground(UiKit.rounded(this, Color.BLACK, Color.WHITE, 2f, UiKit.R_SM));
+        fieldRow.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(Color.WHITE), 2f, UiKit.R_SM));
         UiKit.clipRounded(this, fieldRow, UiKit.R_SM);
 
         link = new EditText(this);
         link.setHint("plaind://…");
-        link.setHintTextColor(Color.GRAY);
-        link.setTextColor(Color.WHITE);
+        link.setHintTextColor(Tone.text(Color.GRAY));
+        link.setTextColor(Tone.text(Color.WHITE));
         link.setTypeface(font);
         link.setBackground(null);
         link.setPadding(32, 24, 16, 24);
@@ -61,7 +61,7 @@ public class DevPairActivity extends Activity {
 
         go = new TextView(this);
         go.setText("→");
-        go.setTextColor(Color.WHITE);
+        go.setTextColor(Tone.text(Color.WHITE));
         go.setTextSize(22);
         go.setTypeface(font);
         go.setGravity(Gravity.CENTER);
@@ -133,7 +133,7 @@ public class DevPairActivity extends Activity {
     private TextView label(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(Color.GRAY);
+        t.setTextColor(Tone.text(Color.GRAY));
         t.setTextSize(13);
         t.setTypeface(font);
         t.setLineSpacing(0, 1.4f);

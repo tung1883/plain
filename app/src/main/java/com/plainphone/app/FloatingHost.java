@@ -179,7 +179,7 @@ final class FloatingHost extends FrameLayout {
             bp.gravity = Gravity.TOP | Gravity.START;
             box.setScaleX(scale);
             box.setScaleY(scale);
-            box.setBackground(UiKit.rounded(getContext(), PanelKit.BG, PanelKit.pick(0xFF2C2C2C, 0x4DFFFFFF), 1f, PanelKit.stage ? 20 : 14));
+            box.setBackground(UiKit.rounded(getContext(), PanelKit.BG, PanelKit.fill(PanelKit.pick(0xFF2C2C2C, 0x4DFFFFFF)), 1f, PanelKit.stage ? 20 : 14));
             box.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View v, Outline outline) {
@@ -335,13 +335,13 @@ final class FloatingHost extends FrameLayout {
 
         @Override
         protected void onDraw(Canvas c) {
-            c.drawColor(PanelKit.pick(0xFF161616, 0xFF5546D6));
+            c.drawColor(PanelKit.pick(PanelKit.fill(0xFF161616), 0xFF5546D6));
             float w = getWidth(), h = getHeight();
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0x44FFFFFF);
+            paint.setColor(PanelKit.pick(PanelKit.fill(0x44FFFFFF), 0x66FFFFFF));
             pill.set((w - px(44)) / 2f, (h - px(4)) / 2f, (w + px(44)) / 2f, (h + px(4)) / 2f);
             c.drawRoundRect(pill, px(2), px(2), paint);
-            KeyIcons.draw(c, KeyIcons.MINUS, w - px(MINUS_ZONE_DP) / 2f, h / 2f, px(6), 0xFFDDDDDD, false);
+            KeyIcons.draw(c, KeyIcons.MINUS, w - px(MINUS_ZONE_DP) / 2f, h / 2f, px(6), PanelKit.pick(PanelKit.text(0xFFDDDDDD), 0xFFFFFFFF), false);
         }
 
         @Override
@@ -410,7 +410,7 @@ final class FloatingHost extends FrameLayout {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(px(STROKE_DP));
             paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setColor(0x88FFFFFF);
+            paint.setColor(PanelKit.fill(0x88FFFFFF));
         }
 
         @Override
@@ -429,7 +429,7 @@ final class FloatingHost extends FrameLayout {
         public boolean onTouchEvent(MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN: {
-                    paint.setColor(Color.WHITE);
+                    paint.setColor(PanelKit.fill(Color.WHITE));
                     invalidate();
                     downX = e.getRawX();
                     scale0 = scale;
@@ -454,7 +454,7 @@ final class FloatingHost extends FrameLayout {
                 }
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
-                    paint.setColor(0x88FFFFFF);
+                    paint.setColor(PanelKit.fill(0x88FFFFFF));
                     invalidate();
                     Config.setKbFloatScale(getContext(), scale);
                     saveBoxPlace();

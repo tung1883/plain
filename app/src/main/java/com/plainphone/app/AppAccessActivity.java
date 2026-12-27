@@ -52,7 +52,7 @@ public class AppAccessActivity extends Activity {
         root.removeAllViews();
 
         boolean nerd = Config.isNerdMode(this);
-        root.addView(SettingsUi.row(this, "Mode", nerd ? "Nerd" : "Noob", Color.WHITE, null, false,
+        root.addView(SettingsUi.row(this, "Mode", nerd ? "Nerd" : "Noob", Tone.text(Color.WHITE), null, false,
                 v -> showModeMenu()));
 
         root.addView(row("Usage access", AllAppsUsage.hasUsageAccess(this), null,
@@ -175,7 +175,7 @@ public class AppAccessActivity extends Activity {
     private TextView sectionHeader(String label) {
         TextView header = new TextView(this);
         header.setText(label.toUpperCase());
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(font);
@@ -205,7 +205,7 @@ public class AppAccessActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(label);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(20);
         title.setTypeface(font);
         head.addView(title, new LinearLayout.LayoutParams(
@@ -214,7 +214,7 @@ public class AppAccessActivity extends Activity {
         if (on != null) {
             TextView value = new TextView(this);
             value.setText(on ? "On" : "Off");
-            value.setTextColor(on ? Color.WHITE : Color.GRAY);
+            value.setTextColor(on ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY));
             value.setTextSize(16);
             value.setTypeface(font);
             head.addView(value);
@@ -224,7 +224,7 @@ public class AppAccessActivity extends Activity {
         if (subtitle != null) {
             TextView detail = new TextView(this);
             detail.setText(subtitle);
-            detail.setTextColor(Color.GRAY);
+            detail.setTextColor(Tone.text(Color.GRAY));
             detail.setTextSize(13);
             detail.setTypeface(font);
             LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(

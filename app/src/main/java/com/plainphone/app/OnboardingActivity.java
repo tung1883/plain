@@ -57,7 +57,7 @@ public class OnboardingActivity extends Activity {
         if (stage) content.addView(progress());
 
         TextView title = new TextView(this);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(24);
         title.setTypeface(georgia);
         title.setPadding(0, 0, 0, 32);
@@ -68,13 +68,13 @@ public class OnboardingActivity extends Activity {
         }
 
         TextView body = new TextView(this);
-        body.setTextColor(Color.WHITE);
+        body.setTextColor(Tone.text(Color.WHITE));
         body.setTextSize(16);
         body.setTypeface(georgia);
         body.setPadding(0, 0, 0, 48);
         content.addView(body);
         if (stage) {
-            body.setTextColor(0xCCFFFFFF);
+            body.setTextColor(Tone.text(0xCCFFFFFF));
             body.setLineSpacing(0f, 1.2f);
         }
 
@@ -146,9 +146,10 @@ public class OnboardingActivity extends Activity {
         if (stage) {
             boolean main = "Next".equals(label) || "Done".equals(label);
             button.setTypeface(StageUi.font(this, 700));
+            if (main) button.setTextColor(Color.WHITE);   // both modes
             button.setStateListAnimator(null);
-            button.setBackground(StageViews.pressable(this, main ? StageUi.VIOLET : StageViews.GLASS,
-                    main ? StageUi.VIOLET : StageViews.GLASS_EDGE, 15));
+            button.setBackground(StageViews.pressable(this, main ? StageUi.VIOLET : StageViews.glass(),
+                    main ? StageUi.VIOLET : Skin.cur().outline, 15));
         }
         content.addView(button, params);
     }
@@ -158,7 +159,7 @@ public class OnboardingActivity extends Activity {
         LinearLayout bars = new LinearLayout(this);
         for (int i = 0; i < STEP_COUNT; i++) {
             View bar = new View(this);
-            bar.setBackground(StageUi.glass(this, i <= step ? 0xFF8B7BFF : 0x40FFFFFF, 0, 2));
+            bar.setBackground(StageUi.glass(this, i <= step ? 0xFF8B7BFF : Tone.fill(0x40FFFFFF), 0, 2));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, UiKit.dp(this, 4), 1f);
             p.leftMargin = p.rightMargin = UiKit.dp(this, 3);
             bars.addView(bar, p);
@@ -170,7 +171,7 @@ public class OnboardingActivity extends Activity {
     private void addLink(String label, View.OnClickListener listener) {
         TextView link = new TextView(this);
         link.setText(label);
-        link.setTextColor(Color.GRAY);
+        link.setTextColor(Tone.text(Color.GRAY));
         link.setTextSize(14);
         link.setTypeface(Fonts.current(this));
         link.setPaintFlags(link.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);

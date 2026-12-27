@@ -33,8 +33,8 @@ final class Sheet {
     private static final Map<Activity, Sheet> OPEN = new WeakHashMap<>();
     private static int panel() { return Skin.cur().surface; }
     private static int edge() { return Skin.cur().outline; }
-    private static int dim() { return Skin.pick(0xFF808080, Skin.cur().dim); }
-    private static int faint() { return Skin.pick(0xFF666666, 0x80FFFFFF); }
+    private static int dim() { return Skin.pick(Tone.fill(0xFF808080), Skin.cur().dim); }
+    private static int faint() { return Tone.fill(Skin.pick(0xFF666666, 0x80FFFFFF)); }
 
     private final Activity activity;
     private final ViewGroup host;
@@ -52,7 +52,7 @@ final class Sheet {
 
         overlay = new FrameLayout(activity);
         View scrim = new View(activity);
-        scrim.setBackgroundColor(0xA0000000);
+        scrim.setBackgroundColor(Tone.scrim(0xA0000000));
         scrim.setOnClickListener(v -> dismiss());
         overlay.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -66,7 +66,7 @@ final class Sheet {
 
         View grab = new View(activity);
         GradientDrawable grabDrawable = new GradientDrawable();
-        grabDrawable.setColor(Skin.pick(0xFF333333, Skin.cur().outline));
+        grabDrawable.setColor(Skin.pick(Tone.fill(0xFF333333), Skin.cur().outline));
         grabDrawable.setCornerRadius(UiKit.dp(activity, 2));
         grab.setBackground(grabDrawable);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(UiKit.dp(activity, 36), UiKit.dp(activity, 4));
@@ -203,7 +203,7 @@ final class Sheet {
         LinearLayout row = baseRow();
         if (icon != null) {
             ImageView iv = new ImageView(activity);
-            iv.setImageDrawable(MiniIcons.byName(icon, UiKit.dp(activity, 22), Skin.pick(0xFF9A9A9A, Skin.cur().dim)));
+            iv.setImageDrawable(MiniIcons.byName(icon, UiKit.dp(activity, 22), Skin.pick(Tone.text(0xFF9A9A9A), Skin.cur().dim)));
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(UiKit.dp(activity, 22), UiKit.dp(activity, 22));
             ip.rightMargin = UiKit.dp(activity, 16);
             row.addView(iv, ip);
@@ -252,7 +252,7 @@ final class Sheet {
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             boolean on = i == selected;
-            TextView t = text(labels[i] + (counts[i] > 0 ? "  " + counts[i] : ""), 14, on ? Skin.cur().onAccent : Skin.pick(0xFFB5B5B5, Skin.cur().ink));
+            TextView t = text(labels[i] + (counts[i] > 0 ? "  " + counts[i] : ""), 14, on ? Skin.cur().onAccent : Skin.pick(Tone.text(0xFFB5B5B5), Skin.cur().ink));
             t.setGravity(Gravity.CENTER);
             t.setSingleLine(true);
             t.setPadding(UiKit.dp(activity, 14), 0, UiKit.dp(activity, 14), 0);
@@ -275,10 +275,10 @@ final class Sheet {
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
             int style = styles[i];
-            TextView b = text(labels[i], 16, style == 1 ? Skin.cur().onAccent : style == 2 ? 0xFFE5484D : Skin.pick(0xFFE8E8E8, Skin.cur().ink));
+            TextView b = text(labels[i], 16, style == 1 ? Skin.cur().onAccent : style == 2 ? Tone.text(0xFFE5484D) : Skin.pick(Tone.text(0xFFE8E8E8), Skin.cur().ink));
             b.setGravity(Gravity.CENTER);
             b.setBackground(style == 1 ? UiKit.rounded(activity, Skin.cur().accent, Skin.cur().accent, 1f, 12)
-                    : UiKit.pressable(activity, Skin.cur().bg, Skin.cur().press, style == 2 ? 0xFF3A1C1E : edge(), 1f, 12));
+                    : UiKit.pressable(activity, Skin.cur().bg, Skin.cur().press, style == 2 ? Tone.fill(0xFF3A1C1E) : edge(), 1f, 12));
             b.setOnClickListener(v -> actions[index].run());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, UiKit.dp(activity, 46), 1f);
             if (i > 0) lp.leftMargin = UiKit.dp(activity, 8);

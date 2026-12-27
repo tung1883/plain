@@ -8,6 +8,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -16,7 +17,7 @@ import java.util.List;
 
 /**
  * The Stage drawing of a section's rows (notes, to-dos, recordings and the rest). The sections
- * build the same {@link SearchResult} rows as for the classic list; here, plain actions become a
+ * build the same {@link SearchResult} rows as for the Minimal list; here, plain actions become a
  * strip of pills and each kind of item gets its own layout.
  */
 final class StageSectionAdapter extends BaseAdapter {
@@ -35,7 +36,22 @@ final class StageSectionAdapter extends BaseAdapter {
     private final Context context;
     private final List<Object> source;
     private final List<Object> shown = new ArrayList<>();
-    private StagePalette palette = StagePalette.DARK;
+    private StagePalette palette = StagePalette.cur();
+    private SectionListView.OnLongPress longPress;
+    /** Note cards per row: two in a narrow window, three in a wide one. */
+    private int columns = 2;
+
+    void setWidthPx(int px) {
+        int wanted = px >= dp(560) ? 3 : 2;
+        if (wanted != columns) { columns = wanted; notifyDataSetChanged(); }
+    }
+
+    void setLongPress(SectionListView.OnLongPress l) { longPress = l; }
+
+    /** Notes, two to a row. */
+    private static final class Cards {
+        final List<SearchResult> rows = new ArrayList<>();
+    }
 
     StageSectionAdapter(Context context, List<Object> source) {
         this.context = context;
@@ -74,10 +90,13 @@ final class StageSectionAdapter extends BaseAdapter {
                 continue;
             }
             strip = null;
+            if (row instanceof SearchResult && ((SearchResult) row).payload instanceof Note) {
+                Object last = shown.isEmpty() ? null : shown.get(shown.size() - 1);
+                if (last instanceof Cards && ((Cards) last).rows.size() < columns) ((Cards) last).rows.add((SearchResult) row);
+                else { Cards c = new Cards(); c.rows.add((SearchResult) row); shown.add(c); }
+                continue;
+            }
             if (row instanceof SearchResult && ((SearchResult) row).payload instanceof Todos.Item) {
-                if (progress.total == 0) shown.add(progress);
-                progress.total++;
-                if (((SearchResult) row).strike) progress.done++;
             }
             shown.add(row);
         }
@@ -95,6 +114,7 @@ final class StageSectionAdapter extends BaseAdapter {
     public View getView(int position, View convertView, ViewGroup parent) {
         Object row = shown.get(position);
         if (row instanceof Actions) return actions((Actions) row);
+        if (row instanceof Cards) return cards((Cards) row);
         if (row instanceof Progress) return progress((Progress) row);
         if (row instanceof SearchResultsAdapter.Header) return header((SearchResultsAdapter.Header) row);
         SearchResult r = (SearchResult) row;
@@ -111,6 +131,10 @@ final class StageSectionAdapter extends BaseAdapter {
     }
 
     private View actions(Actions strip) {
+        for (SearchResult r : strip.rows) {
+            if (r.kind == SearchResult.Kind.RECORDING && r.title.equals("+ New recording")) return recorderHeader(strip);
+            if (r.kind == SearchResult.Kind.NOTE && r.title.equals("+ New sketch")) return notesHeader(strip);
+        }
         FlowLayout flow = new FlowLayout(context, dp(6), dp(6));
         flow.setPadding(dp(10), dp(8), dp(10), dp(6));
         for (SearchResult r : strip.rows) {
@@ -126,6 +150,154 @@ final class StageSectionAdapter extends BaseAdapter {
             flow.addView(pill);
         }
         return flow;
+    }
+
+    /** Recorder: one wide "New recording" button and a ⋯ menu holding everything else. */
+    private View recorderHeader(Actions strip) {
+        LinearLayout line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(dp(12), dp(10), dp(12), dp(6));
+        SearchResult main = null;
+        List<SearchResult> menu = new ArrayList<>();
+        for (SearchResult r : strip.rows) {
+            if (r.title.equals("+ New recording")) main = r;
+            else menu.add(r);
+        }
+        final SearchResult start = main;
+        TextView pill = StageViews.text(context, "●  New recording", 14, 0xFFFFFFFF, 700);
+        pill.setGravity(Gravity.CENTER);
+        pill.setPadding(dp(14), dp(11), dp(14), dp(11));
+        pill.setBackground(ripple(StageUi.VIOLET, 18));
+        pill.setOnClickListener(v -> start.activate());
+        line.addView(pill, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        FrameLayout more = StageViews.iconButton(context, StageIcon.MORE, palette.ink, 18, "More", () -> {});
+        more.setBackground(ripple(palette.soft, 18));
+        more.setOnClickListener(v -> {
+            String[] names = new String[menu.size()];
+            for (int i = 0; i < names.length; i++) {
+                String t = menu.get(i).title;
+                names[i] = t.startsWith("+ ") ? t.substring(2) : t;
+            }
+            StageMenu.show(more, names, i -> menu.get(i).activate());
+        });
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        mp.leftMargin = dp(8);
+        line.addView(more, mp);
+        return line;
+    }
+
+
+    /** Notes: one "+ New" button (text note or sketch) and a ⋯ menu holding everything else. */
+    private View notesHeader(Actions strip) {
+        LinearLayout line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(dp(12), dp(10), dp(12), dp(6));
+        SearchResult text = null, sketch = null;
+        List<SearchResult> menu = new ArrayList<>();
+        for (SearchResult r : strip.rows) {
+            if (r.title.equals("+ New note")) text = r;
+            else if (r.title.equals("+ New sketch")) sketch = r;
+            else menu.add(r);
+        }
+        final SearchResult asText = text, asSketch = sketch;
+        TextView pill = StageViews.text(context, "+  New", 14, 0xFFFFFFFF, 700);
+        pill.setGravity(Gravity.CENTER);
+        pill.setPadding(dp(14), dp(11), dp(14), dp(11));
+        pill.setBackground(ripple(StageUi.VIOLET, 18));
+        pill.setOnClickListener(v -> {
+            StageMenu.show(pill, new String[]{"Text note", "Sketch"}, i -> (i == 0 ? asText : asSketch).activate());
+        });
+        line.addView(pill, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        FrameLayout more = StageViews.iconButton(context, StageIcon.MORE, palette.ink, 18, "More", () -> {});
+        more.setBackground(ripple(palette.soft, 18));
+        more.setOnClickListener(v -> {
+            String[] names = new String[menu.size()];
+            for (int i = 0; i < names.length; i++) {
+                String t = menu.get(i).title;
+                names[i] = t.startsWith("+ ") ? t.substring(2) : t;
+            }
+            StageMenu.show(more, names, i -> menu.get(i).activate());
+        });
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        mp.leftMargin = dp(8);
+        line.addView(more, mp);
+        return line;
+    }
+
+    /** Two note cards side by side. */
+    private View cards(Cards group) {
+        LinearLayout line = new LinearLayout(context);
+        line.setPadding(dp(10), dp(4), dp(10), dp(4));
+        for (int i = 0; i < columns; i++) {
+            if (i < group.rows.size()) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f);
+                lp.setMargins(dp(3), 0, dp(3), 0);
+                line.addView(noteCard(group.rows.get(i)), lp);
+            } else {
+                line.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1f));
+            }
+        }
+        return line;
+    }
+
+    private View noteCard(SearchResult r) {
+        Note note = (Note) r.payload;
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(12), dp(11), dp(12), dp(10));
+        boolean on = r.showCheck && r.checked;
+        GradientDrawable back = fill(on ? 0x226D5EF5 : palette.box, 14);
+        back.setStroke(dp(2), on ? StageUi.VIOLET : note.pinned ? 0x806D5EF5 : palette.edge);
+        card.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x336D5EF5), back, fill(0xFFFFFFFF, 14)));
+        card.setMinimumHeight(dp(96));
+        LinearLayout head = new LinearLayout(context);
+        head.setGravity(Gravity.TOP);
+        TextView title = StageViews.text(context, r.title, 13.5f, palette.ink, 700);
+        title.setMaxLines(2);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        head.addView(title, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        if (r.showCheck) {
+            TextView mark = new TextView(context);
+            UiKit.mark(mark, r.checked);
+            head.addView(mark, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        } else if (note.pinned) {
+            head.addView(StageViews.icon(context, StageIcon.PIN, StageUi.VIOLET, 2f, 14), new LinearLayout.LayoutParams(dp(14), dp(14)));
+        }
+        card.addView(head);
+        if (note.isSketch() && !r.showCheck || note.isSketch()) {
+            card.addView(new SketchThumb(context, note.sketch), thumbParams());
+        } else if (r.subtitle != null && !r.subtitle.isEmpty()) {
+            TextView sub = StageViews.text(context, r.subtitle, 11.5f, palette.dim, 500);
+            sub.setMaxLines(3);
+            sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            sub.setPadding(0, dp(5), 0, 0);
+            card.addView(sub, new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f));
+        }
+        CharSequence when = android.text.format.DateUtils.getRelativeTimeSpanString(note.updatedAt,
+                System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE);
+        TextView age = StageViews.text(context, when, 10.5f, palette.dim, 600);
+        age.setPadding(0, dp(6), 0, 0);
+        card.addView(age);
+        card.setOnClickListener(v -> r.activate());
+        card.setOnLongClickListener(v -> longPress != null && longPress.onLongPress(r));
+        return card;
+    }
+
+    private LinearLayout.LayoutParams thumbParams() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f);
+        p.topMargin = dp(6);
+        return p;
+    }
+
+    /** A sketch note's drawing, scaled to fit its card. */
+    private static final class SketchThumb extends View {
+        private final String json;
+        SketchThumb(Context c, String json) { super(c); this.json = json; }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            android.graphics.RectF box = new android.graphics.RectF(0, 0, getWidth(), getHeight());
+            SketchView.drawThumb(canvas, json, box);
+        }
     }
 
     private View progress(Progress p) {
@@ -158,7 +330,7 @@ final class StageSectionAdapter extends BaseAdapter {
         for (String tag : tags) title = title.replace(tag, "").trim().replaceAll("\\s{2,}", " ");
         if (it.todo.priority != 0 && !it.todo.done) {
             int colour = it.todo.priority == 'A' ? 0xFFE0445A : it.todo.priority == 'B' ? 0xFFE08A12 : 0xFF3D6FE0;
-            TextView badge = StageViews.text(context, String.valueOf(it.todo.priority), 10.5f, colour, 800);
+            TextView badge = StageViews.text(context, String.valueOf(it.todo.priority), 10.5f, palette.light ? Tone.readable(colour, Tone.LIGHT_GROUND) : colour, 800);
             badge.setPadding(dp(6), dp(3), dp(6), dp(3));
             badge.setBackground(fill(colour & 0x00FFFFFF | 0x24000000, 6));
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(StageViews.WRAP, StageViews.WRAP);
@@ -182,8 +354,8 @@ final class StageSectionAdapter extends BaseAdapter {
         for (String tag : tags) {
             if (shownTags++ == 2) break;
             boolean project = tag.startsWith("+");
-            int colour = project ? (palette.light ? StageUi.VIOLET : 0xFFC9C2FF)
-                    : (palette.light ? 0xFFD9700C : StageViews.WARN);
+            int colour = project ? (palette.light ? 0xFF4B3DCA : 0xFFC9C2FF)
+                    : (palette.light ? 0xFF944A00 : StageViews.WARN);
             TextView chip = StageViews.line(context, tag, 10.5f, colour, 700);
             chip.setPadding(dp(8), dp(4), dp(8), dp(4));
             chip.setMaxWidth(dp(90));
@@ -200,10 +372,11 @@ final class StageSectionAdapter extends BaseAdapter {
         if (r.showCheck) {
             row.addView(selectMark(r.checked), new LinearLayout.LayoutParams(dp(20), dp(20)));
         } else if (r.payload instanceof Recording) {
-            TextView play = StageViews.text(context, "▶", 12, 0xFFFFFFFF, 700);
-            play.setGravity(Gravity.CENTER);
-            play.setBackground(fill(StageUi.VIOLET, 16));
-            row.addView(play, new LinearLayout.LayoutParams(dp(32), dp(32)));
+            // The mic tile selects the row; the round play button on the right plays it.
+            FrameLayout mic = StageViews.tile(context, 0xFFFF6B6B, 0xFFD83A4A, StageIcon.MIC, 34);
+            mic.setOnClickListener(v -> { if (longPress != null) longPress.onLongPress(r); });
+            mic.setFocusable(false);
+            row.addView(mic, new LinearLayout.LayoutParams(dp(34), dp(34)));
         }
         LinearLayout words = new LinearLayout(context);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -216,6 +389,16 @@ final class StageSectionAdapter extends BaseAdapter {
             words.addView(sub);
         }
         row.addView(words, grow(r.showCheck || r.payload instanceof Recording ? 11 : 0));
+        if (r.payload instanceof Recording && !r.showCheck) {
+            TextView play = StageViews.text(context, "▶", 12, 0xFFFFFFFF, 700);
+            play.setGravity(Gravity.CENTER);
+            play.setBackground(fill(StageUi.VIOLET, 16));
+            play.setOnClickListener(v -> r.activate());
+            play.setFocusable(false);
+            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(dp(32), dp(32));
+            pp.leftMargin = dp(8);
+            row.addView(play, pp);
+        }
         if (r.payload instanceof Note) {
             CharSequence when = android.text.format.DateUtils.getRelativeTimeSpanString(((Note) r.payload).updatedAt,
                     System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
@@ -256,7 +439,7 @@ final class StageSectionAdapter extends BaseAdapter {
     }
 
     private View button(String label, Runnable run) {
-        TextView b = StageViews.text(context, label, 13, "■".equals(label) ? 0xFFE0445A : palette.ink, 700);
+        TextView b = StageViews.text(context, label, 13, "■".equals(label) ? Tone.text(0xFFE0445A) : palette.ink, 700);
         b.setGravity(Gravity.CENTER);
         b.setBackground(ripple(palette.soft, 17));
         b.setOnClickListener(v -> run.run());

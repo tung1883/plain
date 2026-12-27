@@ -67,7 +67,7 @@ public class AppPickerActivity extends Activity {
             guidance.setText("For these apps, Plain will:\n"
                     + "\u2022 Turn off accessibility service temporarily\n"
                     + "\u2022 Turn it back later");
-            guidance.setTextColor(Color.GRAY);
+            guidance.setTextColor(Tone.text(Color.GRAY));
             guidance.setTextSize(13);
             guidance.setTypeface(font);
             guidance.setLineSpacing(0f, 1.6f);
@@ -121,7 +121,7 @@ public class AppPickerActivity extends Activity {
                     row.setPadding(48, 30, 48, 30);
 
                     label = new TextView(AppPickerActivity.this);
-                    label.setTextColor(Color.WHITE);
+                    label.setTextColor(Tone.text(Color.WHITE));
                     label.setTextSize(Skin.pick(20, 16));
                     label.setTypeface(font);
                     row.addView(label, new LinearLayout.LayoutParams(
@@ -137,7 +137,7 @@ public class AppPickerActivity extends Activity {
                 boolean picked = current().contains(apps.get(position).activityInfo.packageName);
                 label.setText(labels.get(position));
                 UiKit.mark(mark, picked);
-                mark.setTextColor(picked ? Color.WHITE : Color.GRAY);
+                mark.setTextColor(picked ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY));
                 return row;
             }
         };
@@ -160,7 +160,7 @@ public class AppPickerActivity extends Activity {
 
     private TextView modeRow(Typeface font, String mode) {
         TextView row = new TextView(this);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(font);
         row.setPadding(48, 24, 48, 24);

@@ -51,7 +51,7 @@ public class VaultTextViewerActivity extends Activity {
         LinearLayout bar = UiKit.header(this, getIntent().getStringExtra("name"));
         saveButton = new TextView(this);
         saveButton.setText("SAVE");
-        saveButton.setTextColor(Color.DKGRAY);
+        saveButton.setTextColor(Tone.text(Color.DKGRAY));
         saveButton.setTextSize(13);
         saveButton.setLetterSpacing(0.1f);
         saveButton.setTypeface(font);
@@ -67,7 +67,7 @@ public class VaultTextViewerActivity extends Activity {
 
         editor = new EditText(this);
         editor.setBackgroundColor(Skin.cur().bg);
-        editor.setTextColor(Color.WHITE);
+        editor.setTextColor(Tone.text(Color.WHITE));
         editor.setTypeface(font);
         editor.setTextSize(15);
         editor.setGravity(Gravity.TOP | Gravity.START);
@@ -95,7 +95,7 @@ public class VaultTextViewerActivity extends Activity {
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
             public void afterTextChanged(Editable s) {
                 dirty = true;
-                saveButton.setTextColor(Color.WHITE);
+                saveButton.setTextColor(Tone.text(Color.WHITE));
             }
         });
 
@@ -125,7 +125,7 @@ public class VaultTextViewerActivity extends Activity {
         try {
             VaultStore.writeText(this, docId, editor.getText().toString());
             dirty = false;
-            saveButton.setTextColor(Color.DKGRAY);
+            saveButton.setTextColor(Tone.text(Color.DKGRAY));
             VaultUnlockService.touch(this);
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {

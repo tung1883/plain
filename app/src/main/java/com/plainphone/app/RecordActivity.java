@@ -68,7 +68,7 @@ public class RecordActivity extends Activity {
         root.setGravity(Gravity.CENTER);
         TextView msg = new TextView(this);
         msg.setText("plainphone needs microphone access to record.");
-        msg.setTextColor(0xFFB5B5B5);
+        msg.setTextColor(Tone.text(0xFFB5B5B5));
         msg.setTextSize(15);
         msg.setTypeface(font);
         msg.setGravity(Gravity.CENTER);

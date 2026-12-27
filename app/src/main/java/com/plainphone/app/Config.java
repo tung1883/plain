@@ -841,6 +841,14 @@ class Config {
         prefs(context).edit().putString("home_style", style.name()).apply();
     }
 
+    static Mode getMode(Context context) {
+        return Mode.parse(prefs(context).getString("mode", null));
+    }
+
+    static void setMode(Context context, Mode mode) {
+        prefs(context).edit().putString("mode", mode.name()).apply();
+    }
+
     static int getStageUnsettledStarts(Context context) {
         return prefs(context).getInt("stage_unsettled_starts", 0);
     }
@@ -1547,7 +1555,7 @@ class Config {
                 .remove("relock_seconds")
                 .remove("applock_enabled").remove("settings_lock_enabled")
                 .remove("locked_packages");
-        for (String area : new String[]{"notes", "todos", "recorder", "apps", "search", "dev"}) {
+        for (String area : new String[]{"notes", "todos", "recorder", "apps", "search", "dev", "codes", "money", "notifs"}) {
             e.remove(area + "_locked").remove(area + "_unlock_until");
         }
         for (String key : p.getAll().keySet()) {

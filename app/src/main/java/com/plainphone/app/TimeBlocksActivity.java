@@ -56,7 +56,7 @@ public class TimeBlocksActivity extends Activity {
                 }
                 view.setText(text.toString());
                 view.setBackground(rowBackground());
-                view.setTextColor(Color.WHITE);
+                view.setTextColor(Tone.text(Color.WHITE));
                 view.setTextSize(18);
                 view.setPadding(48, 32, 48, 32);
                 view.setGravity(Gravity.START);
@@ -99,7 +99,7 @@ public class TimeBlocksActivity extends Activity {
     private TextView newBlockRow(Typeface georgia) {
         TextView row = new TextView(this);
         row.setText("+ New time block");
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setPadding(48, 32, 48, 32);
         row.setGravity(Gravity.START);

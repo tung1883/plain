@@ -106,7 +106,7 @@ public class CloudAddActivity extends Activity {
         e.setTextColor(CloudUi.ink());
         e.setHintTextColor(CloudUi.dim());
         e.setTextSize(15);
-        e.setBackground(UiKit.rounded(this, Skin.pick(0xFF000000, 0x8C141A30), CloudUi.edge(), 1f, 12));
+        e.setBackground(UiKit.rounded(this, Tone.fill(Skin.pick(0xFF000000, 0x8C141A30)), CloudUi.edge(), 1f, 12));
         e.setPadding(CloudUi.dp(this, 12), CloudUi.dp(this, 12), CloudUi.dp(this, 12), CloudUi.dp(this, 12));
         if (secret) e.setTypeface(android.graphics.Typeface.DEFAULT);   // round password dots
         return e;

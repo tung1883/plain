@@ -44,7 +44,7 @@ final class GithubPanel extends ServicePanel {
 
         contribLabel = new TextView(ctx);
         contribLabel.setText("Contributions…");
-        contribLabel.setTextColor(Color.GRAY);
+        contribLabel.setTextColor(Tone.text(Color.GRAY));
         contribLabel.setTextSize(13);
         contribLabel.setTypeface(font);
         contribLabel.setPadding(inset, gap, inset, gap / 2);

@@ -32,7 +32,7 @@ final class ParsedQuery {
     /** Only things changed after this time (epoch millis) with {@code in:today|week|month|year}; 0 = any. */
     final long since;
 
-    /** {@code "todo"} or {@code "note"} when the query starts with that word and more follows, else null. */
+    /** {@code "todo"}, {@code "note"} or {@code "spend"} when the query starts with that word and more follows, else null. */
     final String command;
 
     /** The text after the command word. */

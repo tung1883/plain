@@ -164,7 +164,7 @@ final class ClipboardPanel extends FrameLayout {
         stage.addView(viewerImage, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         PanelKit.IconView back = new PanelKit.IconView(ctx, KeyIcons.LEFT);
-        back.setBackground(UiKit.rounded(ctx, PanelKit.pick(0xCC161616, 0xCC1C2238), PanelKit.pick(0xFF2B2B2B, PanelKit.LINE), 1f, 10));
+        back.setBackground(UiKit.rounded(ctx, PanelKit.fill(PanelKit.pick(0xCC161616, 0xCC1C2238)), PanelKit.pick(PanelKit.fill(0xFF2B2B2B), PanelKit.LINE), 1f, 10));
         back.setOnClickListener(v -> closeViewer());
         FrameLayout.LayoutParams backLp = new FrameLayout.LayoutParams(PanelKit.dp(ctx, 30), PanelKit.dp(ctx, 26));
         backLp.gravity = Gravity.TOP | Gravity.START;
@@ -250,7 +250,7 @@ final class ClipboardPanel extends FrameLayout {
             searchBar.setTextColor(PanelKit.DIM);
         } else {
             searchBar.setText(query);
-            searchBar.setTextColor(Color.WHITE);
+            searchBar.setTextColor(PanelKit.text(Color.WHITE));
         }
     }
 
@@ -390,7 +390,7 @@ final class ClipboardPanel extends FrameLayout {
         card.setPadding(PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 9), PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 9));
         card.setMinimumHeight(PanelKit.dp(ctx, 76));
         card.setBackground(selecting && picked
-                ? UiKit.pressable(ctx, PanelKit.KEY, PanelKit.DOWN, Color.WHITE, 2f, 12)
+                ? UiKit.pressable(ctx, PanelKit.KEY, PanelKit.DOWN, PanelKit.fill(Color.WHITE), 2f, 12)
                 : UiKit.pressable(ctx, PanelKit.KEY, PanelKit.DOWN, PanelKit.LINE, 1f, 12));
 
         if (item.isImage()) {
@@ -399,7 +399,7 @@ final class ClipboardPanel extends FrameLayout {
             ImageView iv = new ImageView(ctx);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
             iv.setImageBitmap(thumb(item.image, h * 2));
-            iv.setBackground(UiKit.rounded(ctx, 0xFF0A0A0A, 0xFF333333, 1f, 8));
+            iv.setBackground(UiKit.rounded(ctx, PanelKit.fill(0xFF0A0A0A), PanelKit.fill(0xFF333333), 1f, 8));
             UiKit.clipRounded(ctx, iv, 8);
             card.addView(iv, new LinearLayout.LayoutParams(PanelKit.dp(ctx, 52), h));
         } else {
@@ -447,8 +447,8 @@ final class ClipboardPanel extends FrameLayout {
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         boolean filled = selecting ? picked : item.pinned;
-        dot.setColor(filled ? 0xFFFFFFFF : 0x00000000);
-        dot.setStroke(PanelKit.dp(ctx, 1), filled ? 0xFFFFFFFF : 0xFF555555);
+        dot.setColor(filled ? PanelKit.text(0xFFFFFFFF) : 0x00000000);
+        dot.setStroke(PanelKit.dp(ctx, 1), filled ? PanelKit.text(0xFFFFFFFF) : PanelKit.fill(0xFF555555));
         mark.setBackground(dot);
         int size = PanelKit.dp(ctx, selecting ? 14 : 8);
         FrameLayout hit = new FrameLayout(ctx);   // a bigger touch target than the dot itself
@@ -498,10 +498,10 @@ final class ClipboardPanel extends FrameLayout {
         TextView tag = new TextView(ctx);   // a small light tag under the text
         tag.setText(a.label);
         tag.setTextSize(10);
-        tag.setTextColor(0xFF000000);
+        tag.setTextColor(PanelKit.text(0xFF000000));
         tag.setTypeface(PanelKit.font(ctx));
         tag.setPadding(PanelKit.dp(ctx, 7), PanelKit.dp(ctx, 3), PanelKit.dp(ctx, 7), PanelKit.dp(ctx, 3));
-        tag.setBackground(UiKit.rounded(ctx, 0xFFCFCFCF, 0xFFCFCFCF, 0f, 6));
+        tag.setBackground(UiKit.rounded(ctx, PanelKit.fill(0xFFCFCFCF), PanelKit.fill(0xFFCFCFCF), 0f, 6));
         tag.setOnClickListener(v -> {
             try {
                 ctx.startActivity(a.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

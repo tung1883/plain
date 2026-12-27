@@ -54,7 +54,7 @@ public class DevAccountsActivity extends Activity {
         font = Fonts.current(this);
         root.removeAllViews();
 
-        root.addView(row("+ Add account", null, Color.GRAY,
+        root.addView(row("+ Add account", null, Tone.text(Color.GRAY),
                 v -> startActivity(new android.content.Intent(this, CloudAddActivity.class)), null));
 
         List<DevAccount> accounts = DevAccount.all(this);
@@ -66,7 +66,7 @@ public class DevAccountsActivity extends Activity {
                 if (ofKind.isEmpty()) continue;
                 root.addView(sectionLabel(ofKind.get(0).displayKind()));
                 for (DevAccount a : ofKind) {
-                    root.addView(row(a.label, null, Color.WHITE,
+                    root.addView(row(a.label, null, Tone.text(Color.WHITE),
                             v -> { selectedId = a.id.equals(selectedId) ? null : a.id; render(); },
                             () -> confirmRemove(a)));
                     if (a.id.equals(selectedId)) renderWatching(a);
@@ -75,7 +75,7 @@ public class DevAccountsActivity extends Activity {
         }
 
         root.addView(sectionLabel("Section"));
-        root.addView(row("Locked: " + (Lock.DEV.isLocked(this) ? "On" : "Off"), null, Color.GRAY,
+        root.addView(row("Locked: " + (Lock.DEV.isLocked(this) ? "On" : "Off"), null, Tone.text(Color.GRAY),
                 v -> Lock.DEV.toggleLock(this, this::render), null));
     }
 
@@ -135,7 +135,7 @@ public class DevAccountsActivity extends Activity {
 
         TextView name = new TextView(this);
         name.setText(label);
-        name.setTextColor(Color.WHITE);
+        name.setTextColor(Tone.text(Color.WHITE));
         name.setTextSize(15);
         name.setTypeface(font);
         r.addView(name, new LinearLayout.LayoutParams(0,
@@ -146,7 +146,7 @@ public class DevAccountsActivity extends Activity {
         mark.setTypeface(font);
         boolean on = a.isWatched(key);
         UiKit.mark(mark, on);
-        mark.setTextColor(on ? Color.WHITE : 0xFF484848);
+        mark.setTextColor(on ? Tone.text(Color.WHITE) : Tone.text(0xFF484848));
         r.addView(mark);
 
         r.setOnClickListener(v -> {
@@ -154,7 +154,7 @@ public class DevAccountsActivity extends Activity {
             a.save(this, null);
             boolean now = a.isWatched(key);
             UiKit.mark(mark, now);
-            mark.setTextColor(now ? Color.WHITE : 0xFF484848);
+            mark.setTextColor(now ? Tone.text(Color.WHITE) : Tone.text(0xFF484848));
         });
         return r;
     }
@@ -178,7 +178,7 @@ public class DevAccountsActivity extends Activity {
     private TextView hint(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(Color.GRAY);
+        t.setTextColor(Tone.text(Color.GRAY));
         t.setTextSize(13);
         t.setTypeface(font);
         t.setPadding(48, 24, 48, 24);
@@ -188,7 +188,7 @@ public class DevAccountsActivity extends Activity {
     private TextView sectionLabel(String text) {
         TextView t = new TextView(this);
         t.setText(text.toUpperCase());
-        t.setTextColor(0xFF808080);
+        t.setTextColor(Tone.text(0xFF808080));
         t.setTextSize(13);
         t.setLetterSpacing(0.15f);
         t.setTypeface(font);
@@ -217,7 +217,7 @@ public class DevAccountsActivity extends Activity {
         }
         TextView l = new TextView(this);
         l.setText(label);
-        l.setTextColor(Color.WHITE);
+        l.setTextColor(Tone.text(Color.WHITE));
         l.setTextSize(18);
         l.setTypeface(font);
         row.addView(l);

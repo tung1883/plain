@@ -88,7 +88,7 @@ final class CandidateBar extends HorizontalScrollView {
             t.setText(text);
             boolean first = i == 0;
             if (lead.get(t) == null || lead.get(t) != first) {
-                t.setTextColor(first ? Color.WHITE : PanelKit.FG);
+                t.setTextColor(first ? PanelKit.text(Color.WHITE) : PanelKit.FG);
                 if (first) t.setBackground(UiKit.pressable(ctx, PanelKit.KEY, PanelKit.DOWN, PanelKit.KEY, 0f, 8));
                 else t.setBackground(UiKit.pressable(ctx, 0x00000000, PanelKit.DOWN, 0x00000000, 0f, 8));
                 lead.put(t, first);

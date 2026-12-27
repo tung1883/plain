@@ -16,6 +16,24 @@
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/splash_none</item>
     </style>
 
+    <!-- The same screens in light mode; PlainApp swaps it in, because the app's Mode setting can differ
+         from the phone's. -->
+    <style name="Theme.PlainPhone.Light" parent="android:Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:textColor">#1B2030</item>
+        <item name="android:colorAccent">#1B2030</item>
+        <item name="android:colorControlActivated">#1B2030</item>
+        <item name="android:colorControlNormal">#1B2030</item>
+        <item name="android:colorControlHighlight">#22283250</item>
+        <item name="android:textColorHighlight">#556D5EF5</item>
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@android:color/white</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/splash_none</item>
+    </style>
+
     <!-- Every rounded custom-view popup (chess settings, vault confirms, filter sheets, …)
          is built with AlertDialog.Builder(host) using the Activity's own theme, which
          inherits Theme.PlainPhone's android:windowBackground = solid black square above.
@@ -32,5 +50,20 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:windowIsTranslucent">true</item>
+    </style>
+
+    <style name="Theme.PlainPhone.Light.RoundedDialog" parent="android:Theme.Light.NoTitleBar">
+        <item name="android:colorAccent">#1B2030</item>
+        <item name="android:colorControlActivated">#1B2030</item>
+        <item name="android:textColorHighlight">#556D5EF5</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
     </style>
 </resources>

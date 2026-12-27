@@ -190,7 +190,7 @@ class SearchResultsAdapter extends BaseAdapter {
             action.setText(result.actionLabel);
             action.setTypeface(typeface);
             action.setTextSize("❚❚".equals(result.actionLabel) ? 13 : 17);
-            action.setTextColor("■".equals(result.actionLabel) ? 0xFFE84C3D : Skin.cur().ink);
+            action.setTextColor("■".equals(result.actionLabel) ? Tone.text(0xFFE84C3D) : Skin.cur().ink);
             action.setOnClickListener(v -> result.runAction());
         } else {
             action.setVisibility(View.GONE);
@@ -201,7 +201,7 @@ class SearchResultsAdapter extends BaseAdapter {
             action2.setText(result.actionLabel2);
             action2.setTypeface(typeface);
             action2.setTextSize("❚❚".equals(result.actionLabel2) ? 13 : 17);
-            action2.setTextColor("■".equals(result.actionLabel2) ? 0xFFE84C3D : Skin.cur().ink);
+            action2.setTextColor("■".equals(result.actionLabel2) ? Tone.text(0xFFE84C3D) : Skin.cur().ink);
             action2.setOnClickListener(v -> result.runAction2());
         } else {
             action2.setVisibility(View.GONE);
@@ -380,7 +380,7 @@ class SearchResultsAdapter extends BaseAdapter {
         col.addView(title);
 
         TextView where = new TextView(context);
-        where.setTextColor(Skin.pick(0xFFC9C9C9, Skin.cur().dim));
+        where.setTextColor(Skin.pick(Tone.text(0xFFC9C9C9), Skin.cur().dim));
         where.setTextSize(13);
         where.setSingleLine(true);
         where.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
@@ -388,7 +388,7 @@ class SearchResultsAdapter extends BaseAdapter {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         TextView snippet = new TextView(context);
-        snippet.setTextColor(Skin.pick(0xFF9A9A9A, Skin.cur().dim));
+        snippet.setTextColor(Skin.pick(Tone.text(0xFF9A9A9A), Skin.cur().dim));
         snippet.setTextSize(14);
         snippet.setMaxLines(2);
         snippet.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -400,7 +400,7 @@ class SearchResultsAdapter extends BaseAdapter {
         view.addView(col, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView tag = new TextView(context);
-        tag.setTextColor(Skin.pick(0xFF9A9A9A, Skin.cur().dim));
+        tag.setTextColor(Skin.pick(Tone.text(0xFF9A9A9A), Skin.cur().dim));
         tag.setTextSize(11);
         tag.setLetterSpacing(0.1f);
         tag.setSingleLine(true);

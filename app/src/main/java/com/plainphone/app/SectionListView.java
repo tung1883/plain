@@ -16,7 +16,7 @@ import java.util.List;
  * (Notes / To-do / Recorder) use this so they match the normal UI.
  */
 @SuppressLint("ViewConstructor")
-final class SectionListView extends ListView implements StageLight {
+final class SectionListView extends ListView {
 
     interface Provider {
         void fill(List<Object> rows);
@@ -61,11 +61,15 @@ final class SectionListView extends ListView implements StageLight {
     }
 
     @Override
-    public void useLightWindow() {
-        if (stage != null) stage.setPalette(StagePalette.LIGHT);
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        if (stage != null) stage.setWidthPx(w);
     }
 
-    void setLongPress(OnLongPress l) { this.longPress = l; }
+    void setLongPress(OnLongPress l) {
+        this.longPress = l;
+        if (stage != null) stage.setLongPress(l);
+    }
 
     void setProvider(Provider p) {
         this.provider = p;

@@ -97,7 +97,7 @@ abstract class ServicePanel implements PanelContent {
         }
 
         error = new TextView(ctx);
-        error.setTextColor(0xFFC88F87);
+        error.setTextColor(Tone.text(0xFFC88F87));
         error.setTextSize(12);
         error.setTypeface(Fonts.current(ctx));
         error.setPadding(dp(18), dp(8), dp(18), dp(8));
@@ -131,7 +131,7 @@ abstract class ServicePanel implements PanelContent {
     public View[] titleButtons(Context c) {
         TextView r = new TextView(c);
         r.setText("↻");
-        r.setTextColor(Color.WHITE);
+        r.setTextColor(Tone.text(Color.WHITE));
         r.setTextSize(18);
         r.setTypeface(Fonts.current(c));
         r.setGravity(Gravity.CENTER);

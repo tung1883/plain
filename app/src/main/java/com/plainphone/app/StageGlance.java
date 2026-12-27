@@ -42,12 +42,12 @@ final class StageGlance extends LinearLayout {
         }
         setVisibility(VISIBLE);
         boolean warning = tip != null && tip.kind == Tips.Kind.WARNING;
-        setBackground(StageUi.glass(c, 0x8C141A30, warning ? 0x88FFB347 : 0x33FFFFFF, 17));
+        setBackground(StageUi.glass(c, Tone.fill(0x8C141A30), warning ? 0x88FFB347 : Tone.fill(0x33FFFFFF), 17));
         setPadding(dp(6), dp(6), dp(4), dp(6));
 
         if (art != null) {
             FrameLayout frame = new FrameLayout(c);
-            frame.setBackground(StageUi.glass(c, 0x33000000, 0x40FFFFFF, 12));
+            frame.setBackground(StageUi.glass(c, Tone.fill(0x33000000), Tone.fill(0x40FFFFFF), 12));
             frame.setClipToOutline(true);
             frame.addView(art, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
             // The art view keeps its own gestures, so the tap goes on a layer above it.
@@ -65,8 +65,8 @@ final class StageGlance extends LinearLayout {
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(VERTICAL);
         words.addView(StageViews.line(c, sentenceCase(tip.kicker()), 11,
-                warning ? StageViews.WARN : 0xFFC9C2FF, 700));
-        TextView body = StageViews.text(c, tip.text, 13, 0xFFFFFFFF, 500);
+                warning ? StageViews.WARN : Tone.text(0xFFC9C2FF), 700));
+        TextView body = StageViews.text(c, tip.text, 13, Tone.text(0xFFFFFFFF), 500);
         body.setMaxLines(2);
         body.setEllipsize(android.text.TextUtils.TruncateAt.END);
         body.setPadding(0, dp(3), 0, 0);
@@ -92,7 +92,7 @@ final class StageGlance extends LinearLayout {
 
     /** The cross closes the whole card, picture and text. */
     private void addClose() {
-        FrameLayout close = StageViews.iconButton(getContext(), StageIcon.CLOSE, 0x8CFFFFFF, 11, "Hide the card", () -> {
+        FrameLayout close = StageViews.iconButton(getContext(), StageIcon.CLOSE, Tone.text(0x8CFFFFFF), 11, "Hide the card", () -> {
             dismissed = true;
             refresh();
         });

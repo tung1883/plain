@@ -128,6 +128,18 @@ class Todos {
         save(context, todos);
     }
 
+    /** Set ({@code value} non-null) or remove ({@code null}) a {@code key:value} tag on one task. */
+    static void setTag(Context context, int index, String key, String value) {
+        List<Todo> todos = load(context);
+        if (index < 0 || index >= todos.size()) return;
+        Todo t = todos.get(index);
+        String d = t.description.replaceAll("(?:^|\\s)" + java.util.regex.Pattern.quote(key) + ":\\S+", " ")
+                .replaceAll("\\s{2,}", " ").trim();
+        if (value != null) d = (d + " " + key + ":" + value).trim();
+        t.description = d;
+        save(context, todos);
+    }
+
     static void delete(Context context, int index) {
         List<Todo> todos = load(context);
         if (index < 0 || index >= todos.size()) return;
@@ -310,7 +322,7 @@ class Todos {
         root.addView(title);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         root.addView(optionRow(host, font, linked ? "Change file" : "Link file", v -> {
@@ -397,8 +409,8 @@ class Todos {
 
         EditText input = new EditText(host);
         input.setBackground(null);
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.GRAY);
+        input.setTextColor(Tone.text(Color.WHITE));
+        input.setHintTextColor(Tone.text(Color.GRAY));
         input.setHint("Buy milk +groceries");
         input.setTypeface(font);
         input.setTextSize(18);
@@ -410,7 +422,7 @@ class Todos {
         root.addView(input);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         Runnable add = () -> {
@@ -438,7 +450,7 @@ class Todos {
                                       View.OnClickListener listener) {
         TextView row = new TextView(context);
         row.setText(label);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(font);
         row.setPadding(48, 32, 48, 32);

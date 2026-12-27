@@ -71,6 +71,15 @@ final class StageStore {
         prefs(c).edit().putString("last_host", id).apply();
     }
 
+    /** Whether the home screen shows its windows and nothing else. */
+    static boolean onlyWindows(Context c) {
+        return prefs(c).getBoolean("only_windows", false);
+    }
+
+    static void setOnlyWindows(Context c, boolean on) {
+        prefs(c).edit().putBoolean("only_windows", on).apply();
+    }
+
     static boolean glanceCard(Context c) {
         return prefs(c).getBoolean("glance", true);
     }

@@ -119,7 +119,7 @@ final class PackUi {
         LinearLayout box = (LinearLayout) d.findViewById(android.R.id.content).getTag();
         box.addView(title(a, "Download failed"));
         TextView t = body(a, why == null ? "Something went wrong." : why);
-        t.setTextColor(0xFFE57373);
+        t.setTextColor(Tone.text(0xFFE57373));
         box.addView(t);
         buttons(a, box, "Close", () -> {
             d.dismiss();
@@ -148,7 +148,7 @@ final class PackUi {
             name.setText(l.label);
             name.setTypeface(Fonts.current(a));
             name.setTextSize(16);
-            name.setTextColor(l == current ? 0xFFEEEEEE : 0xFF9E9E9E);
+            name.setTextColor(l == current ? Tone.text(0xFFEEEEEE) : Tone.text(0xFF9E9E9E));
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView state = meta(a, p == null ? "built in" : have ? "installed"
                     : "download " + PackStore.mb(p.zipBytes));
@@ -174,8 +174,8 @@ final class PackUi {
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF1C1C1C);
-        bg.setStroke(dp(a, 1), 0xFF333333);
+        bg.setColor(Tone.fill(0xFF1C1C1C));
+        bg.setStroke(dp(a, 1), Tone.fill(0xFF333333));
         bg.setCornerRadius(dp(a, 18));
         box.setBackground(bg);
         box.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 8));
@@ -196,7 +196,7 @@ final class PackUi {
         t.setText(s);
         t.setTypeface(Fonts.current(a));
         t.setTextSize(18);
-        t.setTextColor(0xFFEEEEEE);
+        t.setTextColor(Tone.text(0xFFEEEEEE));
         t.setPadding(0, 0, 0, dp(a, 8));
         return t;
     }
@@ -206,7 +206,7 @@ final class PackUi {
         t.setText(s);
         t.setTypeface(Fonts.current(a));
         t.setTextSize(14);
-        t.setTextColor(0xFFB5B5B5);
+        t.setTextColor(Tone.text(0xFFB5B5B5));
         t.setLineSpacing(0, 1.15f);
         t.setPadding(0, 0, 0, dp(a, 12));
         return t;
@@ -217,7 +217,7 @@ final class PackUi {
         t.setText(s);
         t.setTypeface(Typeface.MONOSPACE);
         t.setTextSize(12);
-        t.setTextColor(0xFF9E9E9E);
+        t.setTextColor(Tone.text(0xFF9E9E9E));
         t.setPadding(0, dp(a, 4), 0, dp(a, 12));
         return t;
     }
@@ -226,8 +226,8 @@ final class PackUi {
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.END);
-        row.addView(button(a, left, 0xFF9E9E9E, onLeft));
-        if (right != null) row.addView(button(a, right, 0xFFEEEEEE, onRight));
+        row.addView(button(a, left, Tone.text(0xFF9E9E9E), onLeft));
+        if (right != null) row.addView(button(a, right, Tone.text(0xFFEEEEEE), onRight));
         box.addView(row);
     }
 

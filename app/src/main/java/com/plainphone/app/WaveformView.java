@@ -38,9 +38,17 @@ class WaveformView extends View {
 
     WaveformView(Context context) {
         super(context);
-        dim.setColor(0xFF4A4A4A);
-        lit.setColor(0xFFDCDCDC);
-        head.setColor(Color.WHITE);
+        dim.setColor(Tone.fill(0xFF4A4A4A));
+        lit.setColor(Tone.fill(0xFFDCDCDC));
+        head.setColor(Tone.fill(Color.WHITE));
+    }
+
+    /** Other colours for the bars, for a pale window: lit and dim ones and the playhead. */
+    void setColors(int litColor, int dimColor, int headColor) {
+        lit.setColor(litColor);
+        dim.setColor(dimColor);
+        head.setColor(headColor);
+        invalidate();
     }
 
     void pushLevel(int level) {

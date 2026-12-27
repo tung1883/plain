@@ -142,9 +142,9 @@ public class PixelSceneActivity extends Activity {
             } else {
                 sel = !off && selected(r.key);
             }
-            r.view.setBackgroundColor(sel ? Skin.pick(Color.WHITE, 0x4D6D5EF5) : Skin.cur().bg);
-            r.label.setTextColor(sel ? Skin.pick(Color.BLACK, Color.WHITE) : Skin.cur().ink);
-            r.marker.setTextColor(sel ? Skin.pick(Color.BLACK, Color.WHITE) : Skin.cur().ink);
+            r.view.setBackgroundColor(sel ? Tone.fill(Skin.pick(Color.WHITE, 0x4D6D5EF5)) : Skin.cur().bg);
+            r.label.setTextColor(sel ? Tone.text(Skin.pick(Color.BLACK, Color.WHITE)) : Skin.cur().ink);
+            r.marker.setTextColor(sel ? Tone.text(Skin.pick(Color.BLACK, Color.WHITE)) : Skin.cur().ink);
             if ("check".equals(r.marker.getTag())) UiKit.mark(r.marker, sel);
         }
         for (Map.Entry<String, View> e : previewByKey.entrySet()) {
@@ -246,7 +246,7 @@ public class PixelSceneActivity extends Activity {
 
         TextView t = new TextView(this);
         t.setText(title.toUpperCase());
-        t.setTextColor(Color.GRAY);
+        t.setTextColor(Tone.text(Color.GRAY));
         t.setTextSize(12);
         t.setLetterSpacing(0.1f);
         t.setTypeface(font);
@@ -255,13 +255,13 @@ public class PixelSceneActivity extends Activity {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                this, R.style.Theme_PlainPhone_RoundedDialog)
+                this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         for (String[] o : opts) {
             TextView row = new TextView(this);
             row.setText(o[0]);
-            row.setTextColor(Color.WHITE);
+            row.setTextColor(Tone.text(Color.WHITE));
             row.setTextSize(19);
             row.setTypeface(font);
             row.setPadding(48, 26, 48, 26);
@@ -332,7 +332,7 @@ public class PixelSceneActivity extends Activity {
     private TextView markerView(String text) {
         TextView v = new TextView(this);
         v.setText(text);
-        v.setTextColor(Color.WHITE);
+        v.setTextColor(Tone.text(Color.WHITE));
         v.setTextSize(14);
         v.setTypeface(font);
         v.setSingleLine(true);
@@ -346,7 +346,7 @@ public class PixelSceneActivity extends Activity {
         TextView v = new TextView(this);
         v.setText(text);
         v.setTextSize(18);
-        v.setTextColor(Color.WHITE);
+        v.setTextColor(Tone.text(Color.WHITE));
         v.setTypeface(font);
         v.setSingleLine(true);
         v.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
@@ -373,7 +373,7 @@ public class PixelSceneActivity extends Activity {
     private TextView sectionHeader(String text) {
         TextView h = new TextView(this);
         h.setText(text.toUpperCase());
-        h.setTextColor(Color.GRAY);
+        h.setTextColor(Tone.text(Color.GRAY));
         h.setTextSize(12);
         h.setLetterSpacing(0.15f);
         h.setTypeface(font);

@@ -36,7 +36,7 @@ final class Meters {
 
         TextView l = new TextView(ctx);
         l.setText(label);
-        l.setTextColor(Skin.pick(0xFF8B8B8B, 0xB3FFFFFF));
+        l.setTextColor(Tone.text(Skin.pick(0xFF8B8B8B, 0xB3FFFFFF)));
         l.setTextSize(11);
         l.setTypeface(font);
         l.setMinWidth(38 * d);
@@ -44,7 +44,7 @@ final class Meters {
 
         LinearLayout track = new LinearLayout(ctx);
         track.setOrientation(LinearLayout.HORIZONTAL);
-        track.setBackground(UiKit.rounded(ctx, Skin.pick(0xFF161616, 0x24FFFFFF), 0, 0f, 4f));
+        track.setBackground(UiKit.rounded(ctx, Tone.fill(Skin.pick(0xFF161616, 0x24FFFFFF)), 0, 0f, 4f));
         UiKit.clipRounded(ctx, track, 4f);
         LinearLayout.LayoutParams trackP = new LinearLayout.LayoutParams(0, 8 * d, 1f);
         trackP.rightMargin = 10 * d;
@@ -61,7 +61,7 @@ final class Meters {
 
         TextView pct = new TextView(ctx);
         pct.setText(trailing != null ? trailing : (Math.round(frac * 100) + "%"));
-        pct.setTextColor(Color.WHITE);
+        pct.setTextColor(Tone.text(Color.WHITE));
         pct.setTextSize(11);
         pct.setTypeface(font);
         pct.setMinWidth(44 * d);

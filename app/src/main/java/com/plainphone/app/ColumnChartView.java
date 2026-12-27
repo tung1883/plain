@@ -41,12 +41,12 @@ class ColumnChartView extends View {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
 
-        bar.setColor(Color.WHITE);
-        axis.setColor(Color.WHITE);
+        bar.setColor(Tone.fill(Color.WHITE));
+        axis.setColor(Tone.fill(Color.WHITE));
         axis.setStrokeWidth(density);
-        grid.setColor(Color.DKGRAY);
+        grid.setColor(Tone.fill(Color.DKGRAY));
         grid.setStrokeWidth(density);
-        text.setColor(Color.WHITE);
+        text.setColor(Tone.text(Color.WHITE));
         text.setTypeface(typeface);
         text.setTextSize(12 * density);
 

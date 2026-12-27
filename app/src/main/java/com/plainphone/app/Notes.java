@@ -45,7 +45,7 @@ class Notes {
 
         TextView body = new TextView(host);
         body.setText(note.title());
-        body.setTextColor(Color.GRAY);
+        body.setTextColor(Tone.text(Color.GRAY));
         body.setTextSize(14);
         body.setTypeface(font);
         body.setSingleLine(true);
@@ -54,7 +54,7 @@ class Notes {
         root.addView(body);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         root.addView(optionRow(host, font, "Delete", v -> {
@@ -309,7 +309,7 @@ class Notes {
         root.addView(UiKit.dialogTitle(host, "Default export folder"));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         root.addView(optionRow(host, font, set ? "Change folder" : "Choose folder", v -> {
@@ -388,7 +388,7 @@ class Notes {
         root.addView(UiKit.dialogTitle(host, "Export note"));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         if (hasExportFolder(host)) {
@@ -431,7 +431,7 @@ class Notes {
                                       View.OnClickListener listener) {
         TextView row = new TextView(context);
         row.setText(label);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(font);
         row.setPadding(48, 32, 48, 32);

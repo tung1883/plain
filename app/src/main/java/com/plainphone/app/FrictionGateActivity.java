@@ -62,7 +62,7 @@ public abstract class FrictionGateActivity extends Activity {
         countdownView.setPadding(48, 48, 48, 48);
 
         countdownText = new TextView(this);
-        countdownText.setTextColor(Color.WHITE);
+        countdownText.setTextColor(Tone.text(Color.WHITE));
         countdownText.setTextSize(20);
         countdownText.setTypeface(font);
         countdownText.setGravity(Gravity.CENTER);

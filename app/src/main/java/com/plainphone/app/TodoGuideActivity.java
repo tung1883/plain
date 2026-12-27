@@ -58,7 +58,7 @@ public class TodoGuideActivity extends Activity {
 
         TextView heading = new TextView(this);
         heading.setText("To-do & todo.txt");
-        heading.setTextColor(Color.WHITE);
+        heading.setTextColor(Tone.text(Color.WHITE));
         heading.setTextSize(24);
         heading.setTypeface(font);
         heading.setPadding(0, 0, 0, 8);
@@ -67,7 +67,7 @@ public class TodoGuideActivity extends Activity {
         for (String[] section : SECTIONS) {
             TextView title = new TextView(this);
             title.setText(section[0].toUpperCase());
-            title.setTextColor(Color.GRAY);
+            title.setTextColor(Tone.text(Color.GRAY));
             title.setTextSize(13);
             title.setLetterSpacing(0.15f);
             title.setTypeface(font);
@@ -77,7 +77,7 @@ public class TodoGuideActivity extends Activity {
 
             TextView body = new TextView(this);
             body.setText(section[1]);
-            body.setTextColor(Color.WHITE);
+            body.setTextColor(Tone.text(Color.WHITE));
             body.setTextSize(16);
             body.setLineSpacing(6f, 1f);
             body.setTypeface(font);

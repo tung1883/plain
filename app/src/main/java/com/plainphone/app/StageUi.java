@@ -39,6 +39,12 @@ final class StageUi {
         return face;
     }
 
+    /** The ground of a menu or pop-up: solid, so what is under it never shows through the words. */
+    static GradientDrawable popup(Context c, float radiusDp) {
+        boolean light = Skin.cur().light;
+        return glass(c, light ? 0xFFFBFBFF : 0xFF1C2238, light ? 0xFFD5D8E3 : 0xFF3D4458, radiusDp);
+    }
+
     /** A translucent rounded panel with a hairline edge. */
     static GradientDrawable glass(Context context, int fill, int edge, float radiusDp) {
         GradientDrawable g = new GradientDrawable();
@@ -48,12 +54,12 @@ final class StageUi {
         return g;
     }
 
-    /** A text editor as a pale sheet: dark text on frosted white. */
+    /** A text editor as one near-solid sheet. */
     static void paper(android.widget.EditText editor) {
         Context c = editor.getContext();
-        editor.setBackground(glass(c, 0xEBF4F5FB, 0x40FFFFFF, 15));
-        editor.setTextColor(StagePalette.LIGHT.ink);
-        editor.setHintTextColor(StagePalette.LIGHT.dim);
+        editor.setBackground(glass(c, Skin.cur().light ? 0xEBF4F5FB : 0xEB161C31, Skin.cur().outline, 15));
+        editor.setTextColor(StagePalette.cur().ink);
+        editor.setHintTextColor(StagePalette.cur().dim);
         int pad = UiKit.dp(c, 16);
         editor.setPadding(pad, pad, pad, pad);
     }
@@ -86,7 +92,7 @@ final class StageUi {
     /** Put a page's list on one frosted card. */
     static void listPage(android.view.View list) {
         Context c = list.getContext();
-        list.setBackground(glass(c, 0x8C141A30, 0x38FFFFFF, 16));
+        list.setBackground(glass(c, Skin.cur().card, Skin.cur().outline, 16));
         list.setClipToOutline(true);
         android.view.ViewGroup.LayoutParams p = list.getLayoutParams();
         if (p instanceof android.view.ViewGroup.MarginLayoutParams) {
@@ -97,11 +103,11 @@ final class StageUi {
 
     /** The chosen wallpaper. */
     static Drawable wallpaper(Context context) {
-        return StageWallpaper.current(context).drawable();
+        return StageWallpaper.current(context).drawable(Skin.cur().light);
     }
 
     /** The chosen wallpaper's ground colour, for covers that have to be opaque. */
     static int base(Context context) {
-        return StageWallpaper.current(context).base;
+        return StageWallpaper.current(context).base(Skin.cur().light);
     }
 }

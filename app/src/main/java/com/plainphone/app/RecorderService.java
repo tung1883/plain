@@ -1026,6 +1026,21 @@ public class RecorderService extends Service {
         finishAndStop();
     }
 
+    /** Playback speed, 0.5 to 2; the pitch stays put. */
+    void playSpeed(float speed) {
+        if (player == null || android.os.Build.VERSION.SDK_INT < 23) return;
+        try {
+            boolean was = player.isPlaying();
+            player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
+            if (!was && player.isPlaying()) player.pause();   // setting the speed can start a paused player
+        } catch (IllegalStateException | IllegalArgumentException ignored) { }
+    }
+
+    void playSeekBy(int ms) {
+        if (player == null) return;
+        seekTo(player.getCurrentPosition() + ms);
+    }
+
     void playSeekFraction(float fraction) {
         if (player == null) return;
         seekTo(Math.round(fraction * player.getDuration()));

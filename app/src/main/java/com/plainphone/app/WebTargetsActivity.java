@@ -56,7 +56,7 @@ public class WebTargetsActivity extends Activity {
         hint.setText("Use " + WebTarget.WORD + " for your searched text.\n"
                 + "Tap a search to edit it.\n"
                 + "Hold and drag to reorder.");
-        hint.setTextColor(Color.GRAY);
+        hint.setTextColor(Tone.text(Color.GRAY));
         hint.setTextSize(14);
         hint.setTypeface(georgia);
         hint.setPadding(48, 40, 48, 24);
@@ -77,7 +77,7 @@ public class WebTargetsActivity extends Activity {
         if (working.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText("No web searches yet.");
-            empty.setTextColor(Color.GRAY);
+            empty.setTextColor(Tone.text(Color.GRAY));
             empty.setTextSize(16);
             empty.setTypeface(georgia);
             empty.setPadding(48, 24, 48, 24);
@@ -97,7 +97,7 @@ public class WebTargetsActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(editing ? "Edit" : "Add");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(20);
         title.setTypeface(Typeface.create(georgia, Typeface.BOLD));
 
@@ -111,7 +111,7 @@ public class WebTargetsActivity extends Activity {
 
             close.setText("×");
             close.setTextSize(24);
-            close.setTextColor(Color.WHITE);
+            close.setTextColor(Tone.text(Color.WHITE));
             close.setTypeface(georgia);
             close.setAllCaps(false);
             close.setPadding(28, 8, 28, 8);
@@ -126,7 +126,7 @@ public class WebTargetsActivity extends Activity {
 
         EditText name = new EditText(this);
         name.setHint("Name");
-        name.setHintTextColor(Color.GRAY);
+        name.setHintTextColor(Tone.text(Color.GRAY));
         name.setSingleLine(true);
         UiKit.style(this, name);
         if (editing) name.setText(existing.name);
@@ -134,7 +134,7 @@ public class WebTargetsActivity extends Activity {
 
         EditText url = new EditText(this);
         url.setHint("https://example.com/search?q=" + WebTarget.WORD);
-        url.setHintTextColor(Color.GRAY);
+        url.setHintTextColor(Tone.text(Color.GRAY));
         url.setSingleLine(true);
         url.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
         UiKit.style(this, url);
@@ -182,7 +182,7 @@ public class WebTargetsActivity extends Activity {
         card.addView(buttons, topMargin(32));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, card, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         close.setOnClickListener(v -> dialog.dismiss());
@@ -224,7 +224,7 @@ public class WebTargetsActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("Remove " + WebTarget.nameOrHost(target.name, target.url) + "?");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(18);
         title.setTypeface(georgia);
         card.addView(title);
@@ -249,7 +249,7 @@ public class WebTargetsActivity extends Activity {
         card.addView(buttons, topMargin(28));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, card, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         cancel.setOnClickListener(v -> dialog.dismiss());
@@ -347,7 +347,7 @@ public class WebTargetsActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(label);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(20);
         title.setGravity(Gravity.START);
         title.setTypeface(georgia);
@@ -356,7 +356,7 @@ public class WebTargetsActivity extends Activity {
         if (subtitle != null) {
             TextView detail = new TextView(this);
             detail.setText(subtitle);
-            detail.setTextColor(Color.GRAY);
+            detail.setTextColor(Tone.text(Color.GRAY));
             detail.setTextSize(13);
             detail.setSingleLine(true);
             detail.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);

@@ -167,7 +167,7 @@ public class TipsSettingsActivity extends Activity {
                 + " to default?"));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, popup, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         popup.addView(optionRow("Reset", v -> {
@@ -187,7 +187,7 @@ public class TipsSettingsActivity extends Activity {
     private TextView optionRow(String label, View.OnClickListener listener) {
         TextView row = new TextView(this);
         row.setText(label);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(font);
         row.setPadding(48, 32, 48, 32);
@@ -205,7 +205,7 @@ public class TipsSettingsActivity extends Activity {
     private TextView sectionHeader(String label) {
         TextView header = new TextView(this);
         header.setText(label.toUpperCase());
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(font);
@@ -216,7 +216,7 @@ public class TipsSettingsActivity extends Activity {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 40, 48, 40);
         view.setGravity(Gravity.START);

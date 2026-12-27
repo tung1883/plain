@@ -43,7 +43,7 @@ public class HomeStyleActivity extends Activity {
         card.addView(phone(style), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360)));
 
         FrameLayout scrim = UiKit.wrapScrim(this, card, 0.9f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         LinearLayout buttons = new LinearLayout(this);
@@ -63,7 +63,6 @@ public class HomeStyleActivity extends Activity {
     private void apply(HomeStyle style) {
         Config.setHomeStyle(this, style);
         Config.setStageUnsettledStarts(this, 0);
-        HomeSwitch.requestClassic(false);
         startActivity(new Intent(this, MainActivity.class)
                 .setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

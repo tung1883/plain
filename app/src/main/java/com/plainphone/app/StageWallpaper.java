@@ -23,23 +23,39 @@ import java.util.Map;
  * screen and stretched to whatever size they are given.
  */
 enum StageWallpaper {
-    ECLIPSE("Eclipse", "A night sky with the eclipse dipping in from above.", 0xFF000000),
-    CONTOUR("Contour", "Deep teal with map contour lines.", 0xFF0B1A1C),
-    GRAPHITE("Graphite", "Near-black, one soft light and a fine dot grid.", 0xFF0D0E11),
-    DUSK("Dusk ridges", "An evening sky over four hills.", 0xFF1B1530),
-    AURORA("Aurora", "Blue, violet and teal glows on navy.", 0xFF0E1630);
+    ECLIPSE("Eclipse", "A night sky with the eclipse dipping in from above.",
+            "A bright morning sky with a pale sun dipping in from above.", 0xFF000000, 0xFFEAEEF8),
+    CONTOUR("Contour", "Deep teal with map contour lines.",
+            "Soft mint with map contour lines.", 0xFF0B1A1C, 0xFFE6F1EE),
+    GRAPHITE("Graphite", "Near-black, one soft light and a fine dot grid.",
+            "Off-white, one soft light and a fine dot grid.", 0xFF0D0E11, 0xFFE9EBF0),
+    DUSK("Dusk ridges", "An evening sky over four hills.",
+            "A dawn sky over four hills.", 0xFF1B1530, 0xFFCDAFC4),
+    AURORA("Aurora", "Blue, violet and teal glows on navy.",
+            "Blue, violet and teal glows on white.", 0xFF0E1630, 0xFFEDF1FD);
 
     private static final float W = 360, H = 760;
 
     final String label;
-    final String description;
-    /** The darkest ground colour, for covers that have to be opaque. */
-    final int base;
+    private final String dark, pale;
+    private final int darkBase, lightBase;
 
-    StageWallpaper(String label, String description, int base) {
+    StageWallpaper(String label, String dark, String pale, int darkBase, int lightBase) {
         this.label = label;
-        this.description = description;
-        this.base = base;
+        this.dark = dark;
+        this.pale = pale;
+        this.darkBase = darkBase;
+        this.lightBase = lightBase;
+    }
+
+    /** What it shows in that mode. */
+    String description(boolean light) {
+        return light ? pale : dark;
+    }
+
+    /** The ground colour, for covers that have to be opaque. */
+    int base(boolean light) {
+        return light ? lightBase : darkBase;
     }
 
     /** The stored name back to a wallpaper; anything unknown is the first. */
@@ -57,8 +73,9 @@ enum StageWallpaper {
                 .putString("wallpaper", wallpaper.name()).apply();
     }
 
-    Drawable drawable() {
-        return new Picture(this);
+    /** Every wallpaper has a pale version for light mode. */
+    Drawable drawable(boolean light) {
+        return new Picture(this, light);
     }
 
     // --- drawing ------------------------------------------------------------
@@ -71,12 +88,12 @@ enum StageWallpaper {
         }
     };
 
-    private static synchronized Bitmap render(StageWallpaper which, int width, int height) {
-        String key = which.name() + " " + width + "x" + height;
+    private static synchronized Bitmap render(StageWallpaper which, boolean light, int width, int height) {
+        String key = which.name() + (light ? " light " : " dark ") + width + "x" + height;
         Bitmap picture = rendered.get(key);
         if (picture == null) {
             picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-            which.paint(new Canvas(picture), width, height);
+            which.paint(new Canvas(picture), light, width, height);
             rendered.put(key, picture);
         }
         return picture;
@@ -84,16 +101,18 @@ enum StageWallpaper {
 
     private static final class Picture extends Drawable {
         private final StageWallpaper which;
+        private final boolean light;
         private final Paint copy = new Paint(Paint.FILTER_BITMAP_FLAG);
         private Bitmap picture;
 
-        Picture(StageWallpaper which) {
+        Picture(StageWallpaper which, boolean light) {
             this.which = which;
+            this.light = light;
         }
 
         @Override
         protected void onBoundsChange(Rect bounds) {
-            picture = bounds.isEmpty() ? null : render(which, bounds.width(), bounds.height());
+            picture = bounds.isEmpty() ? null : render(which, light, bounds.width(), bounds.height());
         }
 
         @Override
@@ -106,15 +125,15 @@ enum StageWallpaper {
         @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
-    private void paint(Canvas c, int width, int height) {
-        c.drawColor(base);
+    private void paint(Canvas c, boolean light, int width, int height) {
+        c.drawColor(base(light));
         float sx = width / W, sy = height / H;
         switch (this) {
-            case ECLIPSE: eclipse(c, sx, sy); break;
-            case CONTOUR: contour(c, sx, sy); break;
-            case GRAPHITE: graphite(c, sx, sy); break;
-            case DUSK: dusk(c, sx, sy); break;
-            case AURORA: aurora(c, width, height); break;
+            case ECLIPSE: eclipse(c, light, sx, sy); break;
+            case CONTOUR: contour(c, light, sx, sy); break;
+            case GRAPHITE: graphite(c, light, sx, sy); break;
+            case DUSK: dusk(c, light, sx, sy); break;
+            case AURORA: aurora(c, light, width, height); break;
         }
     }
 
@@ -154,14 +173,37 @@ enum StageWallpaper {
             {.467f, .484f, .2f}, {.346f, .269f, .4f}};
 
     /** The sky of the Totality app: stars, a faint haze, and the eclipse just above the top edge. */
-    private static void eclipse(Canvas c, float sx, float sy) {
+    private static void eclipse(Canvas c, boolean light, float sx, float sy) {
+        float unit = Math.min(sx, sy);
+        if (light) {   // the same sky by day: a pale sun where the eclipse hangs, and no stars
+            vertical(c, W * sx, H * sy, new int[]{0xFFDFE7F8, 0xFFEEF1F9, 0xFFF6EEF0}, new float[]{0f, 0.55f, 1f});
+            light(c, sx, sy, 40, 700, 300, 0x4796AAEB);
+            light(c, sx, sy, 320, 590, 240, 0x40E1AAD7);
+            light(c, sx, sy, 236, 0, 260, 0x73FFC896);
+            daySun(c, 236 * sx, -44 * sy, 112 * unit, unit);
+            return;
+        }
         light(c, sx, sy, 40, 700, 300, 0x2B5A6EBE);
         light(c, sx, sy, 320, 590, 240, 0x1F8C5AAA);
         light(c, sx, sy, 236, 0, 260, 0x1AFFC896);
-        float unit = Math.min(sx, sy);
         stars(c, sx, sy, unit, BRIGHT, 410, 330, 60);
         stars(c, sx, sy, unit, FAINT, 230, 190, 0);
         sun(c, 236 * sx, -44 * sy, 112 * unit, unit);
+    }
+
+    private static void daySun(Canvas c, float cx, float cy, float r, float unit) {
+        float reach = r + 150 * unit, rim = r / reach;
+        Paint p = smooth();
+        p.setShader(new RadialGradient(cx, cy, reach, new int[]{0xBFFFBE6E, 0xBFFFBE6E, 0x57FFBE6E, 0x17FFBE6E, 0x00FFBE6E},
+                new float[]{0f, rim, rim + (1 - rim) * 0.06f, rim + (1 - rim) * 0.3f, 1f}, Shader.TileMode.CLAMP));
+        c.drawCircle(cx, cy, reach, p);
+        p.setShader(null);
+        p.setColor(0xFFFFFAF0);
+        c.drawCircle(cx, cy, r, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.6f * unit);
+        p.setColor(0xFFF3B765);
+        c.drawCircle(cx, cy, r, p);
     }
 
     private static void stars(Canvas c, float sx, float sy, float unit, float[][] tile, int width, int height,
@@ -223,8 +265,8 @@ enum StageWallpaper {
         c.drawCircle(cx, cy, r, disc);
     }
 
-    private static void contour(Canvas c, float sx, float sy) {
-        light(c, sx, sy, 300, 120, 460, 0xBF1C4A47);
+    private static void contour(Canvas c, boolean light, float sx, float sy) {
+        light(c, sx, sy, 300, 120, 460, light ? 0xBFB2E0D4 : 0xBF1C4A47);
         float unit = Math.min(sx, sy);
         float[][] hills = {{60, 170, 1.7f}, {330, 520, 0.4f}, {80, 760, 3.1f}};
         Paint line = smooth();
@@ -246,41 +288,42 @@ enum StageWallpaper {
                 path.close();
                 boolean major = i % 5 == 0;
                 float alpha = (major ? 0.36f : 0.17f) * Math.max(0, 1 - i / 19f);
-                line.setColor(Math.round(alpha * 255) << 24 | 0x7FE3C8);
+                line.setColor(Math.round(alpha * 255) << 24 | (light ? 0x1E7864 : 0x7FE3C8));
                 line.setStrokeWidth((major ? 1.5f : 1f) * unit);
                 c.drawPath(path, line);
             }
         }
     }
 
-    private static void graphite(Canvas c, float sx, float sy) {
-        light(c, sx, sy, 180, -60, 560, 0xD93A3F4E);
+    private static void graphite(Canvas c, boolean light, float sx, float sy) {
+        light(c, sx, sy, 180, -60, 560, light ? 0xF2FFFFFF : 0xD93A3F4E);
         float unit = Math.min(sx, sy);
         Paint dot = smooth();
-        dot.setColor(0x1CFFFFFF);
+        dot.setColor(light ? 0x211E2841 : 0x1CFFFFFF);
         float step = 18 * unit;
         for (float y = 1.5f * unit; y < H * sy; y += step) {
             for (float x = 1.5f * unit; x < W * sx; x += step) c.drawCircle(x, y, 1.05f * unit, dot);
         }
-        vertical(c, W * sx, H * sy, new int[]{0x000D0E11, 0x400D0E11, 0xBF0D0E11}, new float[]{0f, 0.7f, 1f});
+        if (!light) vertical(c, W * sx, H * sy, new int[]{0x000D0E11, 0x400D0E11, 0xBF0D0E11}, new float[]{0f, 0.7f, 1f});
     }
 
-    private static void dusk(Canvas c, float sx, float sy) {
+    private static void dusk(Canvas c, boolean light, float sx, float sy) {
         vertical(c, W * sx, H * sy,
-                new int[]{0xFF15142B, 0xFF2E2250, 0xFF6D3A63, 0xFFC4685A, 0xFFC4685A},
+                light ? new int[]{0xFFDBE6F8, 0xFFEBE4F3, 0xFFF7DCDC, 0xFFFBD3B4, 0xFFFBD3B4}
+                        : new int[]{0xFF15142B, 0xFF2E2250, 0xFF6D3A63, 0xFFC4685A, 0xFFC4685A},
                 new float[]{0f, 0.42f, 0.64f, 0.77f, 1f});
         float unit = Math.min(sx, sy);
         Paint sun = smooth();
         float cx = 262 * sx, cy = 535 * sy;
-        sun.setShader(new RadialGradient(cx, cy, 150 * unit, 0x8CFFB070, 0x00FFB070, Shader.TileMode.CLAMP));
+        sun.setShader(new RadialGradient(cx, cy, 150 * unit, light ? 0xD9FFF4D8 : 0x8CFFB070, light ? 0x00FFF4D8 : 0x00FFB070, Shader.TileMode.CLAMP));
         c.drawCircle(cx, cy, 150 * unit, sun);
         sun.setShader(null);
-        sun.setColor(0xE6FFC784);
+        sun.setColor(light ? 0xFFFFF8E6 : 0xE6FFC784);
         c.drawCircle(cx, cy, 42 * unit, sun);
-        ridge(c, sx, sy, 572, 30, 0.4, 0xFF6E3C5E);
-        ridge(c, sx, sy, 622, 32, 2.1, 0xFF4A2C4E);
-        ridge(c, sx, sy, 670, 28, 4.4, 0xFF2F2040);
-        ridge(c, sx, sy, 718, 24, 1.3, 0xFF1B1530);
+        ridge(c, sx, sy, 572, 30, 0.4, light ? 0xFFF0CFCC : 0xFF6E3C5E);
+        ridge(c, sx, sy, 622, 32, 2.1, light ? 0xFFE6C3CA : 0xFF4A2C4E);
+        ridge(c, sx, sy, 670, 28, 4.4, light ? 0xFFDAB8C8 : 0xFF2F2040);
+        ridge(c, sx, sy, 718, 24, 1.3, light ? 0xFFCDAFC4 : 0xFF1B1530);
     }
 
     private static void ridge(Canvas c, float sx, float sy, double base, double amp, double phase, int colour) {
@@ -298,12 +341,13 @@ enum StageWallpaper {
         c.drawPath(path, p);
     }
 
-    private static void aurora(Canvas c, int width, int height) {
+    private static void aurora(Canvas c, boolean light, int width, int height) {
         // colour, centre x, centre y, radius x, radius y (fractions of the screen), drawn in this order
         int[] colours = {0xFF12C2A5, 0xFFB46BFF, 0xFF5B8CFF};
         float[][] glows = {{0.35f, 1.00f, 0.90f, 0.65f}, {0.95f, 0.28f, 0.80f, 0.55f}, {0.15f, 0.08f, 0.90f, 0.55f}};
         for (int i = 0; i < glows.length; i++) {
-            RadialGradient glow = new RadialGradient(0, 0, 1f, colours[i], colours[i] & 0x00FFFFFF,
+            int colour = light ? colours[i] & 0x00FFFFFF | 0x5C000000 : colours[i];
+            RadialGradient glow = new RadialGradient(0, 0, 1f, colour, colour & 0x00FFFFFF,
                     Shader.TileMode.CLAMP);
             Matrix place = new Matrix();
             place.setScale(Math.max(1f, width * glows[i][2] * 0.62f), Math.max(1f, height * glows[i][3] * 0.62f));

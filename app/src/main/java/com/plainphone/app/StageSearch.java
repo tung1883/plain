@@ -114,7 +114,11 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     private final Host host;
     private final SearchEngine engine;
     private final EditText input;
-    private final FlowLayout chips;
+    /** Empties the box; shown only while there is text in it. */
+    private final View clear;
+    private final LinearLayout chips;
+    private android.widget.HorizontalScrollView chipScroll;
+    private TextView chevLeft, chevRight;
     private final ScrollView scroll;
     private final LinearLayout results;
     private Filter filter = Filter.ALL;
@@ -127,13 +131,13 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         this.apps = apps;
         this.host = host;
         this.engine = new SearchEngine(this);
-        setBackgroundColor(0x8C080C1C);
+        setBackgroundColor(Tone.scrim(0x8C080C1C));
         setOnClickListener(v -> host.closeOverlay());
 
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setClickable(true);
-        card.setBackground(StageUi.glass(activity, 0xF21C2238, 0x38FFFFFF, 22));
+        card.setBackground(StageUi.popup(activity, 22));
         card.setPadding(dp(10), dp(6), dp(10), dp(8));
         LayoutParams cp = new LayoutParams(StageViews.MATCH, StageViews.MATCH);
         cp.setMargins(dp(10), dp(44), dp(10), dp(10));
@@ -142,14 +146,14 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         LinearLayout line = new LinearLayout(activity);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setPadding(dp(8), 0, 0, 0);
-        line.addView(StageViews.icon(activity, StageIcon.SEARCH, 0xFFFFFFFF, 2f, 19),
+        line.addView(StageViews.icon(activity, StageIcon.SEARCH, Tone.text(0xFFFFFFFF), 2f, 19),
                 new LinearLayout.LayoutParams(dp(19), dp(19)));
         input = new EditText(activity);
         input.setBackground(null);
         input.setSingleLine(true);
         input.setHint("Search everything");
-        input.setHintTextColor(0x80FFFFFF);
-        input.setTextColor(0xFFFFFFFF);
+        input.setHintTextColor(Tone.text(0x80FFFFFF));
+        input.setTextColor(Tone.text(0xFFFFFFFF));
         input.setTextSize(18);
         input.setTypeface(StageUi.font(activity, 600));
         input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
@@ -161,6 +165,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
+                updateClear();
                 engine.setQuery(s.toString());
                 // Keys that arrive faster than a result set can be drawn (holding backspace) share one drawing.
                 if (android.os.SystemClock.uptimeMillis() - renderedAt >= 60) render();
@@ -170,14 +175,43 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             }
         });
         line.addView(input, new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f));
-        line.addView(StageViews.iconButton(activity, StageIcon.CLOSE, 0xB3FFFFFF, 14, "Close search",
-                host::closeOverlay), new LinearLayout.LayoutParams(dp(42), StageViews.MATCH));
+        clear = StageViews.iconButton(activity, StageIcon.CLOSE, Tone.text(0xB3FFFFFF), 14, "Clear search",
+                () -> input.setText(""));
+        line.addView(clear, new LinearLayout.LayoutParams(dp(42), StageViews.MATCH));
+        updateClear();
         card.addView(line, new LinearLayout.LayoutParams(StageViews.MATCH, dp(48)));
         card.addView(rule());
 
-        chips = new FlowLayout(activity, dp(6), dp(6));
-        chips.setPadding(dp(2), dp(9), 0, dp(4));
-        card.addView(chips);
+        // One line that scrolls sideways like the Minimal header: it springs back at either end,
+        // a chevron shows while there is more that way, and a tag cut by the edge is dimmed.
+        chips = new LinearLayout(activity);
+        chips.setGravity(Gravity.CENTER_VERTICAL);
+        chipScroll = new android.widget.HorizontalScrollView(activity) {
+            @Override
+            protected boolean overScrollBy(int dx, int dy, int sx, int sy, int rangeX, int rangeY,
+                                           int maxOverX, int maxOverY, boolean isTouch) {
+                return super.overScrollBy(dx, dy, sx, sy, rangeX, rangeY, dp(40), 0, isTouch);
+            }
+
+            @Override
+            protected void onScrollChanged(int l, int t, int ol, int ot) {
+                super.onScrollChanged(l, t, ol, ot);
+                updateChipEdges();
+            }
+        };
+        chipScroll.setHorizontalScrollBarEnabled(false);
+        chipScroll.setOverScrollMode(OVER_SCROLL_ALWAYS);
+        chipScroll.addView(chips);
+        chipScroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(this::updateChipEdges));
+        chevLeft = chipChevron("‹");
+        chevRight = chipChevron("›");
+        LinearLayout chipLine = new LinearLayout(activity);
+        chipLine.setGravity(Gravity.CENTER_VERTICAL);
+        chipLine.setPadding(0, dp(9), 0, dp(4));
+        chipLine.addView(chevLeft, new LinearLayout.LayoutParams(dp(16), StageViews.WRAP));
+        chipLine.addView(chipScroll, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        chipLine.addView(chevRight, new LinearLayout.LayoutParams(dp(16), StageViews.WRAP));
+        card.addView(chipLine, new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP));
 
         scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(false);
@@ -192,6 +226,11 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             InputMethodManager ime = (InputMethodManager) activity.getSystemService(Activity.INPUT_METHOD_SERVICE);
             if (ime != null) ime.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
         });
+    }
+
+    /** Hidden, not gone, so the box keeps its width. */
+    private void updateClear() {
+        clear.setVisibility(input.length() > 0 ? VISIBLE : INVISIBLE);
     }
 
     void close() {
@@ -254,7 +293,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         for (int k = 0; k < n && !pending.isEmpty(); k++) {
             Object item = pending.remove(0);
             if (item instanceof String) {
-                TextView h = StageViews.line(activity, (String) item, 12, 0x8CFFFFFF, 700);
+                TextView h = StageViews.line(activity, (String) item, 12, Tone.text(0x8CFFFFFF), 700);
                 h.setPadding(dp(9), dp(11), dp(9), dp(5));
                 results.addView(h);
             } else {
@@ -264,22 +303,44 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         if (!pending.isEmpty()) results.postOnAnimation(drainer);
     }
 
+    private TextView chipChevron(String glyph) {
+        TextView t = StageViews.text(activity, glyph, 16, Tone.text(0xA6FFFFFF), 700);
+        t.setGravity(Gravity.CENTER);
+        t.setVisibility(INVISIBLE);   // the space is kept, so the line never shifts
+        return t;
+    }
+
+    /** Chevrons only while there is more that way; a tag the edge cuts through is dimmed. */
+    private void updateChipEdges() {
+        if (chipScroll == null || chevLeft == null) return;
+        chevLeft.setVisibility(chipScroll.canScrollHorizontally(-1) ? VISIBLE : INVISIBLE);
+        chevRight.setVisibility(chipScroll.canScrollHorizontally(1) ? VISIBLE : INVISIBLE);
+        int start = chipScroll.getScrollX(), end = start + chipScroll.getWidth();
+        for (int i = 0; i < chips.getChildCount(); i++) {
+            View chip = chips.getChildAt(i);
+            chip.setAlpha(chip.getLeft() < start || chip.getRight() > end ? 0.35f : 1f);
+        }
+    }
+
     private void renderChips() {
         if (chipsFor == filter && chips.getChildCount() > 0) return;
         chipsFor = filter;
         chips.removeAllViews();
         for (Filter f : Filter.values()) {
             boolean on = f == filter;
-            TextView chip = StageViews.text(activity, f.label, 12, 0xFFFFFFFF, 700);
+            TextView chip = StageViews.text(activity, f.label, 12, on ? 0xFFFFFFFF : Skin.cur().ink, 700);
             chip.setPadding(dp(12), dp(7), dp(12), dp(7));
             chip.setBackground(StageViews.pressable(activity, on ? StageUi.VIOLET : 0,
-                    on ? StageUi.VIOLET : 0x47FFFFFF, 14));
+                    on ? StageUi.VIOLET : Tone.fill(0x47FFFFFF), 14));
             chip.setOnClickListener(v -> {
                 filter = f;
                 render();
                 scroll.scrollTo(0, 0);
             });
-            chips.addView(chip);
+            LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(StageViews.WRAP, StageViews.WRAP);
+            chipLp.rightMargin = dp(6);
+            chips.addView(chip, chipLp);
+            chip.post(this::updateChipEdges);
         }
     }
 
@@ -287,7 +348,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         List<Row> rows = new ArrayList<>();
         if (filter == Filter.ALL || filter == Filter.SETTINGS) {
             rows.add(new Row(new SearchResult(SearchResult.Kind.PLAIN, "Plain settings",
-                    "Home style, computers, apps", 0, host::openSettings), StageIcon.LAYOUT, 0xFF8A94A6, 0xFF4B5565));
+                    "Home style, computers, apps", 0, host::openSettings), StageIcon.GEAR_SOLID, 0xFF8A94A6, 0xFF4B5565));
         }
         if (filter == Filter.ALL || filter == Filter.DEV) {
             for (DevHost h : DevHost.all(activity)) {
@@ -315,7 +376,23 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
     private void renderMatches() {
         List<Row> prompts = new ArrayList<>();
-        for (Map.Entry<SearchResult.Kind, List<SearchResult>> group : engine.search().entrySet()) {
+        Map<SearchResult.Kind, List<SearchResult>> found = engine.search();
+        if (filter == Filter.ALL) {
+            // "Open" leads: the window that matches, then the settings pages that match, each with its own tile.
+            List<Row> open = new ArrayList<>();
+            TextMatch.Query q = engine.query();
+            if (!q.empty) {
+                for (StageKind k : StageKind.values()) {
+                    if (k.legacy() || k.needsHost() || open.size() >= 3) continue;
+                    if (TextMatch.score(k.label + " " + StageHome.keywords(k), q) != TextMatch.NO_MATCH) open.add(windowRow(k, "Window"));
+                }
+            }
+            List<SearchResult> plain = found.get(SearchResult.Kind.PLAIN);
+            if (plain != null) for (int i = 0; i < Math.min(3, plain.size()); i++) open.add(row(plain.get(i)));
+            section("Open", open);
+        }
+        for (Map.Entry<SearchResult.Kind, List<SearchResult>> group : found.entrySet()) {
+            if (filter == Filter.ALL && group.getKey() == SearchResult.Kind.PLAIN) continue;
             List<Row> rows = new ArrayList<>();
             for (SearchResult r : group.getValue()) {
                 // "Best match" mixes kinds, so filter on the row's own.
@@ -347,8 +424,8 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         }
         section("Computers", rows);
         List<Row> windows = new ArrayList<>();
-        for (StageKind k : StageKind.values()) {
-            if (!k.needsHost() && TextMatch.score(k.label, query) != TextMatch.NO_MATCH) {
+        if (filter == Filter.DEV) for (StageKind k : StageKind.values()) {
+            if (!k.legacy() && !k.needsHost() && TextMatch.score(k.label, query) != TextMatch.NO_MATCH) {
                 windows.add(windowRow(k, "Window"));
             }
         }
@@ -420,7 +497,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             case CONTENT: return new Row(r, StageIcon.FILE, 0xFFFFD25A, 0xFFF0A100);
             case CONTACT: return new Row(r, StageIcon.CHIP, 0xFF9AA7C7, 0xFF5B6A9A);
             case PLAIN:
-            case SYSTEM: return new Row(r, StageIcon.LAYOUT, 0xFF8A94A6, 0xFF4B5565);
+            case SYSTEM: return new Row(r, StageIcon.GEAR_SOLID, 0xFF8A94A6, 0xFF4B5565);
             default: return new Row(r, StageIcon.COMMAND, 0xFF2B3440, 0xFF0F141B);
         }
     }
@@ -457,11 +534,11 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
         LinearLayout words = new LinearLayout(activity);
         words.setOrientation(LinearLayout.VERTICAL);
-        TextView title = StageViews.line(activity, marked(r.title), 15, r.strike ? 0x80FFFFFF : 0xFFFFFFFF, 700);
+        TextView title = StageViews.line(activity, marked(r.title), 15, r.strike ? Tone.text(0x80FFFFFF) : Tone.text(0xFFFFFFFF), 700);
         if (r.strike) title.setPaintFlags(title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         words.addView(title);
         if (r.subtitle != null && !r.subtitle.isEmpty()) {
-            TextView sub = StageViews.text(activity, r.subtitle, 12, 0xB3FFFFFF, 500);
+            TextView sub = StageViews.text(activity, r.subtitle, 12, Tone.text(0xB3FFFFFF), 500);
             sub.setMaxLines(r.kind == SearchResult.Kind.CONTENT ? 2 : 1);
             sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
             sub.setPadding(0, dp(3), 0, 0);
@@ -484,9 +561,9 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     }
 
     private View inline(String label, Runnable run) {
-        TextView t = StageViews.text(activity, label, 12.5f, 0xFFFFFFFF, 700);
+        TextView t = StageViews.text(activity, label, 12.5f, Tone.text(0xFFFFFFFF), 700);
         t.setPadding(dp(10), dp(8), dp(10), dp(8));
-        t.setBackground(StageViews.pressable(activity, StageViews.GLASS, StageViews.GLASS_EDGE, 12));
+        t.setBackground(StageViews.pressable(activity, StageViews.glass(), Skin.cur().outline, 12));
         t.setOnClickListener(v -> run.run());
         return t;
     }
@@ -499,7 +576,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         int at = folded.indexOf(typed);
         if (at < 0 || folded.length() != title.length()) return title;
         SpannableString s = new SpannableString(title);
-        s.setSpan(new ForegroundColorSpan(0xFFC9C2FF), at, at + typed.length(), 0);
+        s.setSpan(new ForegroundColorSpan(Tone.text(0xFFC9C2FF)), at, at + typed.length(), 0);
         s.setSpan(new UnderlineSpan(), at, at + typed.length(), 0);
         return s;
     }
@@ -512,7 +589,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     }
 
     private void note(String text) {
-        TextView t = StageViews.text(activity, text, 13, 0x99FFFFFF, 600);
+        TextView t = StageViews.text(activity, text, 13, Tone.text(0x99FFFFFF), 600);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(30), 0, dp(30));
         results.addView(t);
@@ -520,7 +597,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
     private View rule() {
         View v = new View(activity);
-        v.setBackgroundColor(0x24FFFFFF);
+        v.setBackgroundColor(Tone.fill(0x24FFFFFF));
         v.setLayoutParams(new LinearLayout.LayoutParams(StageViews.MATCH, 1));
         return v;
     }

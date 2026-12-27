@@ -42,7 +42,7 @@ final class VaultUi {
         if (message != null) {
             TextView body = new TextView(host);
             body.setText(message);
-            body.setTextColor(Color.GRAY);
+            body.setTextColor(Tone.text(Color.GRAY));
             body.setTextSize(14);
             body.setTypeface(font);
             body.setPadding(48, 0, 48, 16);
@@ -50,7 +50,7 @@ final class VaultUi {
         }
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         box.addView(option(host, font, okLabel, () -> {
@@ -83,7 +83,7 @@ final class VaultUi {
         box.addView(titleRow(host, font, title));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         for (int i = 0; i < labels.length; i++) {
@@ -98,7 +98,7 @@ final class VaultUi {
                 int from = text.length();
                 text.append(details[i]);
                 text.setSpan(new android.text.style.RelativeSizeSpan(0.65f), from, text.length(), 0);
-                text.setSpan(new android.text.style.ForegroundColorSpan(Color.GRAY), from, text.length(), 0);
+                text.setSpan(new android.text.style.ForegroundColorSpan(Tone.text(Color.GRAY)), from, text.length(), 0);
                 row.setText(text);
             }
             box.addView(row);
@@ -127,7 +127,7 @@ final class VaultUi {
 
         TextView list = new TextView(host);
         list.setText(android.text.TextUtils.join("\n", lines));
-        list.setTextColor(Color.GRAY);
+        list.setTextColor(Tone.text(Color.GRAY));
         list.setTextSize(14);
         list.setTypeface(font);
         list.setPadding(48, 0, 48, 16);
@@ -138,7 +138,7 @@ final class VaultUi {
         box.addView(scroller);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         for (int i = 0; i < labels.length; i++) {
@@ -174,7 +174,7 @@ final class VaultUi {
     private static TextView option(Activity host, Typeface font, String label, Choice onClick) {
         TextView view = new TextView(host);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setTypeface(font);
         view.setPadding(48, 28, 48, 28);

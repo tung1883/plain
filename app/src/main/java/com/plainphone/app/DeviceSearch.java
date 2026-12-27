@@ -428,6 +428,12 @@ class DeviceSearch {
     }
 
     private static void openFile(Activity host, Uri uri, String mime) {
+        // Pictures, video, audio, PDF and plain text open in Plain's own viewer; "Open with" still reaches other apps.
+        if (ViewerKind.of(mime, uri.getLastPathSegment()) != ViewerKind.NONE) {
+            host.startActivity(new Intent(host, ViewerActivity.class).setDataAndType(uri, mime)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         Intent view = new Intent(Intent.ACTION_VIEW);
         view.setDataAndType(uri, TextUtils.isEmpty(mime) ? "*/*" : mime);
         // its own task: the viewer gets its own recents card instead of hiding in the launcher's task

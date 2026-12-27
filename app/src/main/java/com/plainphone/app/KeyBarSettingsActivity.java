@@ -28,11 +28,11 @@ public class KeyBarSettingsActivity extends Activity {
         String size = Config.getKeyBarSize(this);
 
         root.addView(SettingsUi.row(this, "Rows shown", rows == 0 ? "All" : String.valueOf(rows),
-                Color.WHITE, null, false, v -> pickRows()));
-        root.addView(SettingsUi.row(this, "Key size", capitalise(size), Color.WHITE, null, false,
+                Tone.text(Color.WHITE), null, false, v -> pickRows()));
+        root.addView(SettingsUi.row(this, "Key size", capitalise(size), Tone.text(Color.WHITE), null, false,
                 v -> pickSize()));
         root.addView(SettingsUi.row(this, "Section labels",
-                Config.isKeyBarLabels(this) ? "On" : "Off", Color.WHITE, null, false, v -> {
+                Config.isKeyBarLabels(this) ? "On" : "Off", Tone.text(Color.WHITE), null, false, v -> {
                     Config.setKeyBarLabels(this, !Config.isKeyBarLabels(this));
                     render();
                 }));

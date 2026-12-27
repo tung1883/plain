@@ -44,19 +44,19 @@ public class StageWallpaperActivity extends Activity {
 
         FrameLayout picture = new FrameLayout(this);
         View ground = new View(this);
-        ground.setBackground(wallpaper.drawable());
+        ground.setBackground(wallpaper.drawable(Skin.cur().light));
         picture.addView(ground, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         picture.setBackground(StageUi.glass(this, 0, 0, 18));
         picture.setClipToOutline(true);
-        picture.setForeground(UiKit.rounded(this, 0, chosen ? StageUi.VIOLET : 0x4DFFFFFF,
+        picture.setForeground(UiKit.rounded(this, 0, chosen ? StageUi.VIOLET : Tone.fill(0x4DFFFFFF),
                 UiKit.dp(this, chosen ? 3 : 1), 18));
         box.addView(picture, new LinearLayout.LayoutParams(StageViews.MATCH, UiKit.dp(this, 270)));
 
-        TextView name = StageViews.text(this, wallpaper.label + (chosen ? "  ✓" : ""), 14, 0xFFFFFFFF, 700);
+        TextView name = StageViews.text(this, wallpaper.label + (chosen ? "  ✓" : ""), 14, Tone.text(0xFFFFFFFF), 700);
         name.setGravity(Gravity.CENTER);
         name.setPadding(0, UiKit.dp(this, 9), 0, UiKit.dp(this, 3));
         box.addView(name);
-        TextView about = StageViews.text(this, wallpaper.description, 11.5f, 0xA6FFFFFF, 500);
+        TextView about = StageViews.text(this, wallpaper.description(Skin.cur().light), 11.5f, Tone.text(0xA6FFFFFF), 500);
         about.setGravity(Gravity.CENTER);
         about.setLines(2);
         box.addView(about);

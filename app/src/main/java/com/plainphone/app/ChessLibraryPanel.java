@@ -114,15 +114,15 @@ final class ChessLibraryPanel {
         searchBox.setBackground(ChessStyle.box(host, Color.BLACK, Color.WHITE, 2f, UiKit.R_SM));
         search = new EditText(host);
         search.setBackground(null);
-        search.setTextColor(Color.WHITE);
+        search.setTextColor(Tone.text(Color.WHITE));
         search.setTypeface(ChessStyle.font(host));
         search.setHint("Search players, event…");
-        search.setHintTextColor(0xFF6E6E6E);
+        search.setHintTextColor(Tone.text(0xFF6E6E6E));
         search.setSingleLine(true);
         search.setPadding(UiKit.dp(host, 16), UiKit.dp(host, 14), UiKit.dp(host, 8), UiKit.dp(host, 14));
         searchBox.addView(search, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         android.widget.ImageView filterIcon = new android.widget.ImageView(host);
-        filterIcon.setImageDrawable(host.getResources().getDrawable(R.drawable.ic_chess_filter, host.getTheme()));
+        filterIcon.setImageDrawable(MiniIcons.inked(host, R.drawable.ic_chess_filter));
         filterIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         filterIcon.setContentDescription("Filters");
         filterIcon.setOnClickListener(v -> openFilters());
@@ -136,14 +136,14 @@ final class ChessLibraryPanel {
         root.addView(searchWrap);
 
         countLine = new TextView(host);
-        countLine.setTextColor(0xFF6E6E6E);
+        countLine.setTextColor(Tone.text(0xFF6E6E6E));
         countLine.setTextSize(12);
         countLine.setTypeface(ChessStyle.font(host));
         countLine.setPadding(UiKit.dp(host, 24), 0, UiKit.dp(host, 24), UiKit.dp(host, 12));
         root.addView(countLine);
 
         ListView list = new ListView(host);
-        list.setDivider(new ColorDrawable(Skin.pick(0xFF1C1C1C, 0x1FFFFFFF)));
+        list.setDivider(new ColorDrawable(Tone.fill(Skin.pick(0xFF1C1C1C, 0x1FFFFFFF))));
         list.setDividerHeight(1);
         list.setCacheColorHint(ChessStyle.ground());
         adapter = new BaseAdapter() {
@@ -255,13 +255,13 @@ final class ChessLibraryPanel {
 
         jobTitle = new TextView(host);
         jobTitle.setText("Importing PGN");
-        jobTitle.setTextColor(Color.WHITE);
+        jobTitle.setTextColor(Tone.text(Color.WHITE));
         jobTitle.setTypeface(ChessStyle.font(host));
         jobTitle.setTextSize(13);
         card.addView(jobTitle);
 
         jobStat = new TextView(host);
-        jobStat.setTextColor(0xFF8A8A8A);
+        jobStat.setTextColor(Tone.text(0xFF8A8A8A));
         jobStat.setTypeface(ChessStyle.font(host));
         jobStat.setTextSize(12);
         jobStat.setPadding(0, UiKit.dp(host, 6), 0, 0);
@@ -269,7 +269,7 @@ final class ChessLibraryPanel {
 
         jobStop = new TextView(host);
         jobStop.setText("Stop");
-        jobStop.setTextColor(Color.WHITE);
+        jobStop.setTextColor(Tone.text(Color.WHITE));
         jobStop.setTypeface(ChessStyle.font(host));
         jobStop.setTextSize(12);
         jobStop.setPadding(0, UiKit.dp(host, 10), 0, 0);
@@ -418,10 +418,10 @@ final class ChessLibraryPanel {
 
         EditText filterSearch = new EditText(host);
         filterSearch.setBackground(ChessStyle.box(host, Color.BLACK, Color.WHITE, 2f, UiKit.R_SM));
-        filterSearch.setTextColor(Color.WHITE);
+        filterSearch.setTextColor(Tone.text(Color.WHITE));
         filterSearch.setTypeface(ChessStyle.font(host));
         filterSearch.setHint("Search");
-        filterSearch.setHintTextColor(0xFF6E6E6E);
+        filterSearch.setHintTextColor(Tone.text(0xFF6E6E6E));
         filterSearch.setSingleLine(true);
         filterSearch.setTextSize(14);
         filterSearch.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 10), UiKit.dp(host, 14), UiKit.dp(host, 10));
@@ -445,7 +445,7 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
         int[] activeTab = {0};
         Runnable[] renderList = new Runnable[1];
@@ -460,7 +460,7 @@ final class ChessLibraryPanel {
                 boolean sel = t.selected.contains(value);
                 TextView row = new TextView(host);
                 row.setText(ChessStyle.mark(sel) + value);
-                row.setTextColor(sel ? Color.WHITE : 0xFFB7B7B7);
+                row.setTextColor(sel ? Tone.text(Color.WHITE) : Tone.text(0xFFB7B7B7));
                 row.setTypeface(ChessStyle.font(host), sel ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
                 row.setTextSize(15);
                 row.setPadding(UiKit.dp(host, 16), UiKit.dp(host, 10), UiKit.dp(host, 16), UiKit.dp(host, 10));
@@ -485,7 +485,7 @@ final class ChessLibraryPanel {
                 t.setBackground(on
                         ? ChessStyle.box(host, Color.WHITE, 0, 0f, UiKit.R_SM)
                         : ChessStyle.box(host, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_SM));
-                t.setTextColor(on ? ChessStyle.onAccent() : Color.WHITE);
+                t.setTextColor(on ? ChessStyle.onAccent() : Tone.text(Color.WHITE));
                 t.setOnClickListener(v -> { activeTab[0] = idx; renderTabs[0].run(); renderList[0].run(); });
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                 if (idx > 0) lp.leftMargin = UiKit.dp(host, 6);
@@ -515,7 +515,7 @@ final class ChessLibraryPanel {
     private View applyRow(android.app.AlertDialog dialog) {
         TextView row = new TextView(host);
         row.setText("Done");
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(18);
         row.setTypeface(ChessStyle.font(host));
         row.setGravity(Gravity.CENTER);
@@ -536,7 +536,7 @@ final class ChessLibraryPanel {
      *  the press highlight sits centered on the dots instead of offset into dead space. */
     private ImageView kebabIcon() {
         ImageView kebab = new ImageView(host);
-        kebab.setImageResource(R.drawable.ic_kebab);
+        kebab.setImageDrawable(MiniIcons.inked(host, R.drawable.ic_kebab, 0xFF8A8A8A));
         kebab.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         kebab.setBackground(ChessStyle.press(host, Color.TRANSPARENT, Color.DKGRAY, 0, 0f, 4f));
         return kebab;
@@ -544,7 +544,7 @@ final class ChessLibraryPanel {
 
     private View headIcon(int drawableRes, String description, View.OnClickListener onClick) {
         android.widget.ImageView icon = new android.widget.ImageView(host);
-        icon.setImageDrawable(host.getResources().getDrawable(drawableRes, host.getTheme()));
+        icon.setImageDrawable(MiniIcons.inked(host, drawableRes));
         icon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         icon.setContentDescription(description);
         icon.setBackground(ChessStyle.press(host, Color.BLACK, Color.DKGRAY, 0xFF262626, 2f, UiKit.R_SM));
@@ -568,14 +568,14 @@ final class ChessLibraryPanel {
         row.setBackground(bg);
         LinearLayout lines = new LinearLayout(host);
         lines.setOrientation(LinearLayout.VERTICAL);
-        lines.addView(text(16, Color.WHITE));
-        TextView meta = text(12, 0xFF8A8A8A);
+        lines.addView(text(16, Tone.text(Color.WHITE)));
+        TextView meta = text(12, Tone.text(0xFF8A8A8A));
         meta.setPadding(0, UiKit.dp(host, 3), 0, 0);
         lines.addView(meta);
         LinearLayout.LayoutParams linesLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         linesLp.rightMargin = UiKit.dp(host, 30);
         row.addView(lines, linesLp);
-        TextView result = text(13, 0xFF8A8A8A);
+        TextView result = text(13, Tone.text(0xFF8A8A8A));
         row.addView(result);
         row.addView(kebabIcon(), new LinearLayout.LayoutParams(UiKit.dp(host, 20), UiKit.dp(host, 20)));
         return row;
@@ -605,9 +605,9 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
-        box.addView(optionRow("Edit metadata", Color.WHITE, v -> {
+        box.addView(optionRow("Edit metadata", Tone.text(Color.WHITE), v -> {
             dialog.dismiss();
             ChessMetadataDialog.show(host, e.white, e.black, e.event, e.round, e.date, e.eco, e.result,
                     (tags, result) -> new Thread(() -> {
@@ -616,7 +616,7 @@ final class ChessLibraryPanel {
                     }).start(),
                     null);
         }));
-        box.addView(optionRow("Cancel", 0xFF8A8A8A, v -> dialog.dismiss()));
+        box.addView(optionRow("Cancel", Tone.text(0xFF8A8A8A), v -> dialog.dismiss()));
 
         UiKit.finishCentered(dialog, scrim);
     }
@@ -651,16 +651,16 @@ final class ChessLibraryPanel {
         LinearLayout bar = new LinearLayout(host);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(Skin.pick(0xFF0A0A0A, 0x33000000));
+        bar.setBackgroundColor(Tone.fill(Skin.pick(0xFF0A0A0A, 0x33000000)));
         bar.setPadding(UiKit.dp(host, 20), UiKit.dp(host, 12), UiKit.dp(host, 20), UiKit.dp(host, 12));
 
-        selectCountLabel = text(14, Color.WHITE);
+        selectCountLabel = text(14, Tone.text(Color.WHITE));
         bar.addView(selectCountLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        bar.addView(selectBarAction("Move", Color.WHITE, v -> promptMoveSelected()));
-        bar.addView(selectBarAction("Export", Color.WHITE, v -> exportSelected()));
-        bar.addView(selectBarAction("Delete", 0xFFE05C5C, v -> confirmDeleteSelected()));
-        bar.addView(selectBarAction("Cancel", 0xFF8A8A8A, v -> exitSelectMode()));
+        bar.addView(selectBarAction("Move", Tone.text(Color.WHITE), v -> promptMoveSelected()));
+        bar.addView(selectBarAction("Export", Tone.text(Color.WHITE), v -> exportSelected()));
+        bar.addView(selectBarAction("Delete", Tone.text(0xFFE05C5C), v -> confirmDeleteSelected()));
+        bar.addView(selectBarAction("Cancel", Tone.text(0xFF8A8A8A), v -> exitSelectMode()));
 
         bar.setVisibility(View.GONE);
         return bar;
@@ -693,15 +693,15 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
         for (ChessLibrary.SourceSummary s : sources) {
-            box.addView(optionRow(s.label + " (" + s.gameCount + ")", Color.WHITE, v -> {
+            box.addView(optionRow(s.label + " (" + s.gameCount + ")", Tone.text(Color.WHITE), v -> {
                 dialog.dismiss();
                 moveSelectedTo(ids, s.label);
             }));
         }
-        box.addView(optionRow("+ New PGN…", 0xFF4A9EFF, v -> {
+        box.addView(optionRow("+ New PGN…", Tone.text(0xFF4A9EFF), v -> {
             dialog.dismiss();
             UiKit.textPrompt(host, "New PGN", "", "Create", true, name -> {
                 String normalized = ChessLibrary.normalizeSourceName(name);
@@ -709,7 +709,7 @@ final class ChessLibraryPanel {
                 moveSelectedTo(ids, normalized);
             });
         }));
-        box.addView(optionRow("Cancel", 0xFF8A8A8A, v -> dialog.dismiss()));
+        box.addView(optionRow("Cancel", Tone.text(0xFF8A8A8A), v -> dialog.dismiss()));
 
         UiKit.finishCentered(dialog, scrim);
     }
@@ -749,7 +749,7 @@ final class ChessLibraryPanel {
 
         EditText input = new EditText(host);
         input.setBackground(ChessStyle.box(host, Color.BLACK, Color.WHITE, 2f, UiKit.R_SM));
-        input.setTextColor(Color.WHITE);
+        input.setTextColor(Tone.text(Color.WHITE));
         input.setTypeface(ChessStyle.font(host));
         input.setSingleLine(true);
         input.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 10), UiKit.dp(host, 14), UiKit.dp(host, 10));
@@ -762,9 +762,9 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
-        box.addView(optionRow("Create", Color.WHITE, v -> {
+        box.addView(optionRow("Create", Tone.text(Color.WHITE), v -> {
             String name = input.getText().toString().trim();
             dialog.dismiss();
             if (name.isEmpty()) return;
@@ -773,7 +773,7 @@ final class ChessLibraryPanel {
                 host.runOnUiThread(this::refresh);
             }).start();
         }));
-        box.addView(optionRow("Cancel", 0xFF8A8A8A, v -> dialog.dismiss()));
+        box.addView(optionRow("Cancel", Tone.text(0xFF8A8A8A), v -> dialog.dismiss()));
 
         UiKit.finishCentered(dialog, scrim);
     }
@@ -789,7 +789,7 @@ final class ChessLibraryPanel {
         wrap.setOrientation(LinearLayout.VERTICAL);
 
         View topBorder = new View(host);
-        topBorder.setBackgroundColor(Skin.pick(0xFF333333, 0x26FFFFFF));
+        topBorder.setBackgroundColor(Tone.fill(Skin.pick(0xFF333333, 0x26FFFFFF)));
         wrap.addView(topBorder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
 
         LinearLayout row = new LinearLayout(host);
@@ -799,17 +799,17 @@ final class ChessLibraryPanel {
         row.setPadding(UiKit.dp(host, 20), UiKit.dp(host, 14), UiKit.dp(host, 20), UiKit.dp(host, 14));
 
         ImageView chevron = new ImageView(host);
-        chevron.setImageResource(R.drawable.ic_chevron_right);
+        chevron.setImageDrawable(MiniIcons.inked(host, R.drawable.ic_chevron_right, 0xFF8A8A8A));
         LinearLayout.LayoutParams chevronLp = new LinearLayout.LayoutParams(UiKit.dp(host, 20), UiKit.dp(host, 20));
         chevronLp.rightMargin = UiKit.dp(host, 8);
         row.addView(chevron, chevronLp);
 
         LinearLayout lines = new LinearLayout(host);
         lines.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text(15, Color.WHITE);
+        TextView title = text(15, Tone.text(Color.WHITE));
         title.setTypeface(ChessStyle.font(host), android.graphics.Typeface.BOLD);
         lines.addView(title);
-        TextView meta = text(11, 0xFF6E6E6E);
+        TextView meta = text(11, Tone.text(0xFF6E6E6E));
         meta.setPadding(0, UiKit.dp(host, 3), 0, 0);
         lines.addView(meta);
         row.addView(lines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -819,7 +819,7 @@ final class ChessLibraryPanel {
         wrap.addView(row);
 
         View bottomBorder = new View(host);
-        bottomBorder.setBackgroundColor(Skin.pick(0xFF333333, 0x26FFFFFF));
+        bottomBorder.setBackgroundColor(Tone.fill(Skin.pick(0xFF333333, 0x26FFFFFF)));
         wrap.addView(bottomBorder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
 
         return wrap;
@@ -849,17 +849,17 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
-        box.addView(optionRow("Rename", Color.WHITE, v -> { dialog.dismiss(); promptRename(source); }));
-        box.addView(optionRow("Export this PGN", Color.WHITE, v -> { dialog.dismiss(); listener.onExportSource(source); }));
-        box.addView(optionRow("Generate puzzles", Color.WHITE, v -> {
+        box.addView(optionRow("Rename", Tone.text(Color.WHITE), v -> { dialog.dismiss(); promptRename(source); }));
+        box.addView(optionRow("Export this PGN", Tone.text(Color.WHITE), v -> { dialog.dismiss(); listener.onExportSource(source); }));
+        box.addView(optionRow("Generate puzzles", Tone.text(Color.WHITE), v -> {
             dialog.dismiss();
             ChessPuzzleJobs.start(host, source);
             android.widget.Toast.makeText(host, "Generating puzzles - " + source, android.widget.Toast.LENGTH_SHORT).show();
         }));
-        box.addView(optionRow("Delete this PGN", 0xFFE05C5C, v -> { dialog.dismiss(); confirmDeleteSource(source); }));
-        box.addView(optionRow("Cancel", 0xFF8A8A8A, v -> dialog.dismiss()));
+        box.addView(optionRow("Delete this PGN", Tone.text(0xFFE05C5C), v -> { dialog.dismiss(); confirmDeleteSource(source); }));
+        box.addView(optionRow("Cancel", Tone.text(0xFF8A8A8A), v -> dialog.dismiss()));
 
         UiKit.finishCentered(dialog, scrim);
     }
@@ -888,7 +888,7 @@ final class ChessLibraryPanel {
 
         EditText input = new EditText(host);
         input.setBackground(ChessStyle.box(host, Color.BLACK, Color.WHITE, 2f, UiKit.R_SM));
-        input.setTextColor(Color.WHITE);
+        input.setTextColor(Tone.text(Color.WHITE));
         input.setTypeface(ChessStyle.font(host));
         input.setSingleLine(true);
         input.setText(source);
@@ -903,9 +903,9 @@ final class ChessLibraryPanel {
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
 
-        box.addView(optionRow("Rename", Color.WHITE, v -> {
+        box.addView(optionRow("Rename", Tone.text(Color.WHITE), v -> {
             String newName = input.getText().toString().trim();
             dialog.dismiss();
             if (newName.isEmpty() || newName.equals(source)) return;
@@ -917,7 +917,7 @@ final class ChessLibraryPanel {
                 host.runOnUiThread(this::refresh);
             }).start();
         }));
-        box.addView(optionRow("Cancel", 0xFF8A8A8A, v -> dialog.dismiss()));
+        box.addView(optionRow("Cancel", Tone.text(0xFF8A8A8A), v -> dialog.dismiss()));
 
         UiKit.finishCentered(dialog, scrim);
     }

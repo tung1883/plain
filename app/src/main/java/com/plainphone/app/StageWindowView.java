@@ -32,6 +32,7 @@ final class StageWindowView extends LinearLayout {
         void onHostChip();
     }
 
+    /** Terminals and a computer's screen keep a near-black frame; the other kinds follow the mode. */
     private static final int BODY = 0xFF10141B, BAR = 0xFF171D27, BAR_INK = 0xFFD8E0F0, BAR_ICON = 0xFF9FB0CF;
     private static final float RADIUS = 16;
     /** How far in from a side or the bottom, from the top, and from a corner a resize can start. */
@@ -81,7 +82,7 @@ final class StageWindowView extends LinearLayout {
         this.kind = kind;
         this.listener = listener;
         setOrientation(VERTICAL);
-        boolean light = kind.light();
+        boolean light = kind.light(), console = kind == StageKind.SHELL || kind == StageKind.SCREEN;
         int barInk = light ? StagePalette.LIGHT.ink : BAR_INK;
         int barIcon = light ? 0xFF5B6478 : BAR_ICON;
         back.setCornerRadius(dp(RADIUS));
@@ -93,14 +94,14 @@ final class StageWindowView extends LinearLayout {
         card = new LinearLayout(c);
         card.setOrientation(VERTICAL);
         // Opaque: windows can lie over one another.
-        cardBack.setColor(light ? 0xFFEDEFF7 : BODY);
+        cardBack.setColor(light ? 0xFFEDEFF7 : console ? BODY : StagePalette.DARK.page);
         card.setBackground(cardBack);
         card.setClipToOutline(true);
         addView(card, new LayoutParams(StageViews.MATCH, StageViews.MATCH));
 
         LinearLayout bar = new LinearLayout(c);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(light ? 0x99FFFFFF : BAR);
+        bar.setBackgroundColor(light ? 0x99FFFFFF : console ? BAR : 0xFF1F263D);
         bar.setPadding(dp(11), 0, dp(2), 0);
 
         // The name takes what the buttons leave, so they stay on the bar however narrow it gets.
@@ -142,8 +143,17 @@ final class StageWindowView extends LinearLayout {
         if (extra != null) {
             for (View button : extra) {
                 if (button.getParent() != null) ((ViewGroup) button.getParent()).removeView(button);
-                button.setMinimumWidth(dp(34));
-                bar.addView(button, new LayoutParams(StageViews.WRAP, StageViews.MATCH));
+                // A window's own icon button (the gear) gets the bar's icon colour and width, so it matches the buttons beside it.
+                boolean iconOnly = button instanceof FrameLayout && ((FrameLayout) button).getChildCount() == 1
+                        && ((FrameLayout) button).getChildAt(0) instanceof android.widget.ImageView
+                        && ((android.widget.ImageView) ((FrameLayout) button).getChildAt(0)).getDrawable() instanceof StageIcon;
+                if (iconOnly) {
+                    ((StageIcon) ((android.widget.ImageView) ((FrameLayout) button).getChildAt(0)).getDrawable()).setColor(barIcon);
+                    bar.addView(button, new LayoutParams(dp(30), StageViews.MATCH));
+                } else {
+                    button.setMinimumWidth(dp(34));
+                    bar.addView(button, new LayoutParams(StageViews.WRAP, StageViews.MATCH));
+                }
                 extras.add(button);
             }
         }
@@ -170,20 +180,7 @@ final class StageWindowView extends LinearLayout {
         holder.addView(body, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         card.addView(holder, new LayoutParams(StageViews.MATCH, 0, 1f));
 
-        if (light) {
-            if (content instanceof StageLight) ((StageLight) content).useLightWindow();
-            lighten(body);
-        }
         setFocusedWindow(false);
-    }
-
-    /** Tell every view that can draw for a pale window to do so. */
-    static void lighten(View v) {
-        if (v instanceof StageLight) ((StageLight) v).useLightWindow();
-        if (v instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) v;
-            for (int i = 0; i < group.getChildCount(); i++) lighten(group.getChildAt(i));
-        }
     }
 
     /** The content's own title, shown after the window's name when it says something more. */

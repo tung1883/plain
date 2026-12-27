@@ -51,7 +51,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
     static final String EXTRA_COLLECTION = "collection";
 
     private static final int[] FILL_COLORS = {0xFFFF5C9A, 0xFFFF6B6B, 0xFFFFB84D, 0xFFFFE066, 0xFF7ED957, 0xFF6FE3B0, 0xFF5CC8FF, 0xFF3F7CFF,
-            0xFFA78BFA, 0xFFE04FD8, 0xFFFFFFFF, 0xFF3A3A3A};
+            0xFFA78BFA, 0xFFE04FD8, PanelKit.fill(0xFFFFFFFF), PanelKit.fill(0xFF3A3A3A)};
     private static final String[] FONT_NAMES = {"Round", "Hand", "Serif", "Bold"};
     private static final String[][] BORDER_STYLES = {{"white", "White"}, {"color", "Color"}, {"neon", "Neon"}, {"none", "None"}};
     private static final String[][] PIC_STYLES = {{"white", "White"}, {"color", "Color"}, {"neon", "Neon"}, {"dotted", "Dotted"}, {"none", "None"}};
@@ -115,13 +115,13 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) { finish(); return; }
-        PanelKit.applyStyle(Config.getHomeStyle(this) == HomeStyle.STAGE);
+        PanelKit.applyStyle(this);
         String start = getIntent().getStringExtra(EXTRA_COLLECTION);
         if (start != null && !start.isEmpty()) collection = start;
         StickerLib.load(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(PanelKit.fill(Color.BLACK));
         setContentView(root);
         pick();
     }
@@ -193,7 +193,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         head.addView(back, new LinearLayout.LayoutParams(dp(40), dp(34)));
         title = new TextView(this);
         title.setTextSize(15);
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(PanelKit.text(Color.WHITE));
         title.setTypeface(Fonts.cascadiaMono(this));
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         count = PanelKit.caption(this, "");
@@ -206,7 +206,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         clp.setMargins(dp(12), dp(2), dp(12), 0);
         clp.gravity = Gravity.CENTER_HORIZONTAL;
-        canvas.setBackground(UiKit.rounded(this, 0xFF0D0D0D, PanelKit.LINE, 1f, 14));
+        canvas.setBackground(UiKit.rounded(this, PanelKit.fill(0xFF0D0D0D), PanelKit.LINE, 1f, 14));
         UiKit.clipRounded(this, canvas, 14);
         root.addView(canvas, clp);
 
@@ -247,7 +247,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         // save
         saveHost = new LinearLayout(this);
         saveHost.setOrientation(LinearLayout.VERTICAL);
-        saveHost.setBackgroundColor(Skin.pick(0xFF0A0A0A, 0x33000000));
+        saveHost.setBackgroundColor(Tone.fill(Skin.pick(0xFF0A0A0A, 0x33000000)));
         root.addView(saveHost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         refreshSave();
         onSelect(null);
@@ -311,7 +311,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
                         cv.drawCircle(getWidth() / 2f, getHeight() / 2f, r - dp(2), p);
                         p.setStyle(Paint.Style.STROKE);
                         p.setStrokeWidth(on ? dp(2.2f) : dp(1));
-                        p.setColor(on ? Color.WHITE : 0xFF555555);
+                        p.setColor(on ? PanelKit.fill(Color.WHITE) : PanelKit.fill(0xFF555555));
                         cv.drawCircle(getWidth() / 2f, getHeight() / 2f, r - dp(2), p);
                     }
                 };
@@ -346,7 +346,7 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
             head.addView(PanelKit.caption(AddStickerActivity.this, label), new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             pill = new TextView(AddStickerActivity.this);
             pill.setTextSize(12);
-            pill.setTextColor(Color.WHITE);
+            pill.setTextColor(PanelKit.text(Color.WHITE));
             pill.setTypeface(Fonts.cascadiaMono(AddStickerActivity.this));
             pill.setGravity(Gravity.CENTER);
             pill.setMinWidth(dp(46));
@@ -358,10 +358,10 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
             bar = new SeekBar(AddStickerActivity.this);
             bar.setMax(Math.round((max - min) / step));
             GradientDrawable track = new GradientDrawable();
-            track.setColor(0xFF2A2A2A);
+            track.setColor(PanelKit.fill(0xFF2A2A2A));
             track.setCornerRadius(dp(3));
             GradientDrawable fill = new GradientDrawable();
-            fill.setColor(Color.WHITE);
+            fill.setColor(PanelKit.fill(Color.WHITE));
             fill.setCornerRadius(dp(3));
             LayerDrawable ld = new LayerDrawable(new Drawable[]{track, new ClipDrawable(fill, Gravity.LEFT, ClipDrawable.HORIZONTAL)});
             ld.setId(0, android.R.id.background);
@@ -373,8 +373,8 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
             bar.setProgressDrawable(ld);
             GradientDrawable thumb = new GradientDrawable();
             thumb.setShape(GradientDrawable.OVAL);
-            thumb.setColor(Color.WHITE);
-            thumb.setStroke(dp(4), Color.BLACK);
+            thumb.setColor(PanelKit.fill(Color.WHITE));
+            thumb.setStroke(dp(4), PanelKit.fill(Color.BLACK));
             thumb.setSize(dp(26), dp(26));
             bar.setThumb(thumb);
             bar.setThumbOffset(0);
@@ -408,11 +408,11 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         textIn = new EditText(this);
         textIn.setHint("Cute text...");
         textIn.setHintTextColor(PanelKit.DIM);
-        textIn.setTextColor(Color.WHITE);
+        textIn.setTextColor(PanelKit.text(Color.WHITE));
         textIn.setTextSize(15);
         textIn.setSingleLine(true);
         textIn.setPadding(dp(11), 0, dp(11), 0);
-        textIn.setBackground(UiKit.rounded(this, PanelKit.KEY, 0xFF555555, 1f, 9));
+        textIn.setBackground(UiKit.rounded(this, PanelKit.KEY, PanelKit.fill(0xFF555555), 1f, 9));
         textIn.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         textIn.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
@@ -668,12 +668,12 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         emojiIn = new EditText(this);
         emojiIn.setHint("Emoji from the keyboard");
         emojiIn.setHintTextColor(PanelKit.DIM);
-        emojiIn.setTextColor(Color.WHITE);
+        emojiIn.setTextColor(PanelKit.text(Color.WHITE));
         emojiIn.setTextSize(16);
         emojiIn.setTypeface(Fonts.cascadiaMono(this));
         emojiIn.setSingleLine(true);
         emojiIn.setPadding(dp(11), 0, dp(11), 0);
-        emojiIn.setBackground(UiKit.rounded(this, PanelKit.KEY, 0xFF555555, 1f, 9));
+        emojiIn.setBackground(UiKit.rounded(this, PanelKit.KEY, PanelKit.fill(0xFF555555), 1f, 9));
         emojiIn.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         emojiIn.setOnEditorActionListener((v, a, e) -> { addTypedEmoji(); return true; });
         row.addView(emojiIn, new LinearLayout.LayoutParams(0, dp(40), 1f));
@@ -871,13 +871,13 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
             EditText name = new EditText(this);
             name.setHint("New collection name");
             name.setHintTextColor(PanelKit.DIM);
-            name.setTextColor(Color.WHITE);
+            name.setTextColor(PanelKit.text(Color.WHITE));
             name.setTextSize(13);
             name.setTypeface(Fonts.cascadiaMono(this));
             name.setSingleLine(true);
             name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(30)});
             name.setPadding(dp(11), 0, dp(11), 0);
-            name.setBackground(UiKit.rounded(this, PanelKit.KEY, 0xFF555555, 1f, 9));
+            name.setBackground(UiKit.rounded(this, PanelKit.KEY, PanelKit.fill(0xFF555555), 1f, 9));
             name.setText(newName);
             name.setSelection(newName.length());
             name.addTextChangedListener(new TextWatcher() {
@@ -933,10 +933,10 @@ public class AddStickerActivity extends Activity implements StickerCanvasView.Li
         }
         save.setText(saveLabel());
         save.setTextSize(14);
-        save.setTextColor(Color.BLACK);
+        save.setTextColor(PanelKit.text(Color.BLACK));
         save.setGravity(Gravity.CENTER);
         save.setTypeface(Fonts.cascadiaMono(this));
-        save.setBackground(UiKit.pressable(this, Color.WHITE, 0xFFBBBBBB, Color.WHITE, 1f, 12));
+        save.setBackground(UiKit.pressable(this, PanelKit.fill(Color.WHITE), PanelKit.fill(0xFFBBBBBB), PanelKit.fill(Color.WHITE), 1f, 12));
         save.setOnClickListener(v -> save());
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
         sl.topMargin = dp(11);

@@ -28,12 +28,12 @@ final class StorageSurface extends MetricSurface {
             double frac = total > 0 ? (double) used / total : 0;
 
             LinearLayout c = card();
-            c.addView(line(str(d, "mount"), android.graphics.Color.WHITE));
-            c.addView(Meters.bar(ctx, font, "", frac, Meters.fillFor(frac, 0xFFD0D0D0),
+            c.addView(line(str(d, "mount"), Tone.text(android.graphics.Color.WHITE)));
+            c.addView(Meters.bar(ctx, font, "", frac, Meters.fillFor(frac, Tone.fill(0xFFD0D0D0)),
                     Fmt.bytes(used) + " / " + Fmt.bytes(total)));
-            c.addView(line(str(d, "fs") + "  ·  " + str(d, "kind"), 0xFF8B8B8B));
+            c.addView(line(str(d, "fs") + "  ·  " + str(d, "kind"), Tone.text(0xFF8B8B8B)));
             c.addView(line("↓ " + Fmt.rate(DevProtocol.num(d, "read_bps", 0))
-                    + "   ↑ " + Fmt.rate(DevProtocol.num(d, "write_bps", 0)), 0xFF8B8B8B));
+                    + "   ↑ " + Fmt.rate(DevProtocol.num(d, "write_bps", 0)), Tone.text(0xFF8B8B8B)));
             body.addView(c);
         }
     }

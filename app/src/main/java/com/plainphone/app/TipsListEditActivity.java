@@ -52,7 +52,7 @@ public class TipsListEditActivity extends Activity {
         root.setBackgroundColor(Skin.cur().bg);
 
         header = new TextView(this);
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(font);
@@ -63,8 +63,8 @@ public class TipsListEditActivity extends Activity {
 
         input = new EditText(this);
         input.setBackgroundColor(Skin.cur().bg);
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.GRAY);
+        input.setTextColor(Tone.text(Color.WHITE));
+        input.setHintTextColor(Tone.text(Color.GRAY));
         input.setHint(quotes ? "One quote per line" : "One tip per line");
         input.setTypeface(font);
         input.setTextSize(16);
@@ -134,14 +134,14 @@ public class TipsListEditActivity extends Activity {
 
     private void flashLimitWarning() {
         header.setText("!No more than 60 characters");
-        header.setTextColor(Color.WHITE);
+        header.setTextColor(Tone.text(Color.WHITE));
         handler.removeCallbacks(clearWarning);
         handler.postDelayed(clearWarning, WARNING_MS);
     }
 
     private void showBaseHeader() {
         header.setText(baseHeader);
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
     }
 
     static Intent forQuotes(Activity host, boolean quotes) {

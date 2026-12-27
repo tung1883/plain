@@ -77,7 +77,7 @@ public class FlaggedAppsActivity extends Activity {
                     row.setPadding(48, 30, 48, 30);
 
                     label = new TextView(FlaggedAppsActivity.this);
-                    label.setTextColor(Color.WHITE);
+                    label.setTextColor(Tone.text(Color.WHITE));
                     label.setTextSize(Skin.pick(20, 16));
                     label.setTypeface(georgia);
                     label.setGravity(Gravity.START);
@@ -100,7 +100,7 @@ public class FlaggedAppsActivity extends Activity {
                 label.setPaintFlags(flagged ? (flags | Paint.STRIKE_THRU_TEXT_FLAG)
                         : (flags & ~Paint.STRIKE_THRU_TEXT_FLAG));
                 UiKit.mark(mark, flagged);
-                mark.setTextColor(flagged ? Color.WHITE : Color.GRAY);
+                mark.setTextColor(flagged ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY));
                 return row;
             }
         };
@@ -167,7 +167,7 @@ public class FlaggedAppsActivity extends Activity {
 
         TextView listTitle = new TextView(this);
         listTitle.setText("List of apps");
-        listTitle.setTextColor(Color.GRAY);
+        listTitle.setTextColor(Tone.text(Color.GRAY));
         listTitle.setTextSize(14);
         listTitle.setTypeface(georgia);
         listTitle.setPadding(48, 24, 48, 16);
@@ -195,7 +195,7 @@ public class FlaggedAppsActivity extends Activity {
 
     private TextView row(Typeface georgia, View.OnClickListener listener) {
         TextView view = new TextView(this);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 32, 48, 32);
         view.setGravity(Gravity.START);
@@ -207,7 +207,7 @@ public class FlaggedAppsActivity extends Activity {
 
     private View divider() {
         View line = new View(this);
-        line.setBackgroundColor(Color.DKGRAY);
+        line.setBackgroundColor(Tone.fill(Color.DKGRAY));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 2);
         params.topMargin = 16;

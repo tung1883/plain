@@ -18,6 +18,17 @@ final class StageMapContent implements PanelContent {
 
     @Override public String title() { return "Map"; }
 
+    @Override
+    public View[] titleButtons(Context c) {
+        if (!Skin.cur().stage) return null;
+        android.widget.FrameLayout gear = StageViews.gearButton(c, "Map settings", () -> {});
+        gear.setOnClickListener(v -> StageMenu.show(gear, new String[]{"Offline areas", "Compass"}, i -> {
+            if (nav == null) return;
+            if (i == 0) nav.openOffline(); else nav.openCompass();
+        }));
+        return new View[]{gear};
+    }
+
     @Override public String kind() { return "map"; }
 
     @Override

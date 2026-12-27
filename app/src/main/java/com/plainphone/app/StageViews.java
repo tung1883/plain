@@ -16,8 +16,11 @@ final class StageViews {
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
-    static final int GLASS = 0x2EFFFFFF;
-    static final int GLASS_EDGE = 0x38FFFFFF;
+    /** Frosted fill of the small controls that sit straight on the wallpaper. */
+    static int glass() {
+        return Skin.cur().light ? 0x99FFFFFF : 0x2EFFFFFF;
+    }
+
     static final int LIVE = 0xFF2FCB8E;
     static final int OFFLINE = 0xFF8A94A6;
     static final int WARN = 0xFFFFB347;
@@ -65,10 +68,20 @@ final class StageViews {
         return b;
     }
 
+    /** The settings gear for a window's title bar: lighter strokes than the other bar icons, whose glyphs are simpler. */
+    static FrameLayout gearButton(Context c, String description, Runnable click) {
+        FrameLayout b = new FrameLayout(c);
+        ImageView i = icon(c, StageIcon.GEAR, Tone.text(0xFF9FB0CF), 1.55f, 14);
+        b.addView(i, new FrameLayout.LayoutParams(dp(c, 14), dp(c, 14), Gravity.CENTER));
+        b.setContentDescription(description);
+        b.setOnClickListener(v -> click.run());
+        return b;
+    }
+
     /** The round frosted button of the menu bar. */
     static FrameLayout roundButton(Context c, String spec, String description, Runnable click) {
-        FrameLayout b = iconButton(c, spec, 0xFFFFFFFF, 17, description, click);
-        b.setBackground(pressable(c, GLASS, GLASS_EDGE, 17));
+        FrameLayout b = iconButton(c, spec, Skin.cur().ink, 17, description, click);
+        b.setBackground(pressable(c, glass(), Skin.cur().outline, 17));
         return b;
     }
 
@@ -77,7 +90,7 @@ final class StageViews {
         GradientDrawable mask = new GradientDrawable();
         mask.setColor(0xFFFFFFFF);
         mask.setCornerRadius(dp(c, radiusDp));
-        return new RippleDrawable(android.content.res.ColorStateList.valueOf(0x40FFFFFF), shape, mask);
+        return new RippleDrawable(android.content.res.ColorStateList.valueOf(Skin.cur().light ? 0x24283250 : 0x40FFFFFF), shape, mask);
     }
 
     /** An app-like tile: a gradient rounded square with a white icon. */
@@ -86,11 +99,16 @@ final class StageViews {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
         g.setCornerRadius(dp(c, sizeDp * 0.26f));
         t.setBackground(g);
-        float inner = sizeDp * 0.5f;
+        float inner = sizeDp * iconShare(iconSpec);
         t.addView(icon(c, iconSpec, 0xFFFFFFFF, 2f, inner),
                 new FrameLayout.LayoutParams(dp(c, inner), dp(c, inner), Gravity.CENTER));
         t.setLayoutParams(new ViewGroup.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
         return t;
+    }
+
+    /** How much of a tile its icon fills: a solid shape needs a little more room than an outline. */
+    private static float iconShare(String spec) {
+        return spec.startsWith("F:") ? 0.6f : 0.5f;
     }
 
     /** {@link #tile} as a drawable, to sit beside a row's text. */
@@ -102,7 +120,8 @@ final class StageViews {
                 new android.graphics.drawable.Drawable[]{back, new StageIcon(iconSpec, 0xFFFFFFFF, 2f)});
         int size = dp(c, sizeDp);
         layers.setLayerSize(0, size, size);
-        layers.setLayerSize(1, size / 2, size / 2);
+        int inner = Math.round(size * iconShare(iconSpec));
+        layers.setLayerSize(1, inner, inner);
         layers.setLayerGravity(1, Gravity.CENTER);
         layers.setBounds(0, 0, size, size);
         return layers;
