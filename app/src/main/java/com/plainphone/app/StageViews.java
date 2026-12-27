@@ -96,11 +96,16 @@ final class StageViews {
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
         g.setCornerRadius(dp(c, sizeDp * 0.26f));
         t.setBackground(g);
-        float inner = sizeDp * 0.5f;
+        float inner = sizeDp * iconShare(iconSpec);
         t.addView(icon(c, iconSpec, 0xFFFFFFFF, 2f, inner),
                 new FrameLayout.LayoutParams(dp(c, inner), dp(c, inner), Gravity.CENTER));
         t.setLayoutParams(new ViewGroup.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
         return t;
+    }
+
+    /** How much of a tile its icon fills: a solid shape needs a little more room than an outline. */
+    private static float iconShare(String spec) {
+        return spec.startsWith("F:") ? 0.6f : 0.5f;
     }
 
     /** {@link #tile} as a drawable, to sit beside a row's text. */
@@ -112,7 +117,8 @@ final class StageViews {
                 new android.graphics.drawable.Drawable[]{back, new StageIcon(iconSpec, 0xFFFFFFFF, 2f)});
         int size = dp(c, sizeDp);
         layers.setLayerSize(0, size, size);
-        layers.setLayerSize(1, size / 2, size / 2);
+        int inner = Math.round(size * iconShare(iconSpec));
+        layers.setLayerSize(1, inner, inner);
         layers.setLayerGravity(1, Gravity.CENTER);
         layers.setBounds(0, 0, size, size);
         return layers;

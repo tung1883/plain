@@ -338,7 +338,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         List<Row> rows = new ArrayList<>();
         if (filter == Filter.ALL || filter == Filter.SETTINGS) {
             rows.add(new Row(new SearchResult(SearchResult.Kind.PLAIN, "Plain settings",
-                    "Home style, computers, apps", 0, host::openSettings), StageIcon.LAYOUT, 0xFF8A94A6, 0xFF4B5565));
+                    "Home style, computers, apps", 0, host::openSettings), StageIcon.GEAR_SOLID, 0xFF8A94A6, 0xFF4B5565));
         }
         if (filter == Filter.ALL || filter == Filter.DEV) {
             for (DevHost h : DevHost.all(activity)) {
@@ -487,7 +487,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             case CONTENT: return new Row(r, StageIcon.FILE, 0xFFFFD25A, 0xFFF0A100);
             case CONTACT: return new Row(r, StageIcon.CHIP, 0xFF9AA7C7, 0xFF5B6A9A);
             case PLAIN:
-            case SYSTEM: return new Row(r, StageIcon.LAYOUT, 0xFF8A94A6, 0xFF4B5565);
+            case SYSTEM: return new Row(r, StageIcon.GEAR_SOLID, 0xFF8A94A6, 0xFF4B5565);
             default: return new Row(r, StageIcon.COMMAND, 0xFF2B3440, 0xFF0F141B);
         }
     }

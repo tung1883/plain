@@ -153,12 +153,12 @@ final class StageLibrary extends FrameLayout {
             plain.add(plainCell(k.label, k.top, k.bottom, k.icon, () -> host.openWindow(k)));
         }
         if (TextMatch.score("Settings", query) != TextMatch.NO_MATCH) {
-            plain.add(plainCell("Settings", 0xFF8A94A6, 0xFF4B5565, StageIcon.LAYOUT, host::openSettings));
+            plain.add(plainCell("Settings", 0xFF8A94A6, 0xFF4B5565, StageIcon.GEAR_SOLID, host::openSettings));
         }
         extra(plain, query, "Windows", 0xFF4CC9F0, 0xFF2A82B8, StageIcon.LAYOUT, host::openFloatingWindows);
         extra(plain, query, "Cloud", 0xFF6FA8FF, 0xFF3B5BDB, StageIcon.CLOUD, host::openCloud);
         extra(plain, query, "Automation", 0xFFFF8A5C, 0xFFD9542B, StageIcon.PLAY, host::openAutomation);
-        extra(plain, query, "Sandbox", 0xFF38D0C7, 0xFF1A8F93, StageIcon.FLASK, host::openSandbox);
+        extra(plain, query, "Sandbox", 0xFF38D0C7, 0xFF1A8F93, StageIcon.CODE, host::openSandbox);
         extra(plain, query, "Lock all", 0xFFFF6B6B, 0xFFD83A4A, StageIcon.LOCK, host::lockAll);
         extra(plain, query, "Classic list", 0xFF3A3F4B, 0xFF16181D, StageIcon.LAYOUT_SINGLE, host::openClassicList);
         if (!plain.isEmpty()) {

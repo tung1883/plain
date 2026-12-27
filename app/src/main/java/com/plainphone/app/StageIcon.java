@@ -14,7 +14,8 @@ import java.util.List;
 /**
  * Stroke icons on a 24-unit grid (lucide style), drawn from the same SVG path data the
  * Stage mockup uses. Spec items are separated by '|': {@code P:<path d>}, {@code R:x,y,w,h,r},
- * {@code C:cx,cy,r}.
+ * {@code C:cx,cy,r}. {@code F:<path d>} is filled instead of stroked and {@code H:<path d>} is a shaded
+ * part of a filled shape.
  */
 final class StageIcon extends Drawable {
 
@@ -51,9 +52,11 @@ final class StageIcon extends Drawable {
     static final String WALLET = "R:3,6,18,13,2.5|P:M3 10h18M16 14.5h2";
     static final String BELL = "P:M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4";
     static final String LOCK = "R:5,11,14,10,2|P:M8 11V8a4 4 0 018 0v3";
-    static final String KNIGHT = "P:M6 21h12M17 21c0-3 1-6 0-9-1-3-4-6-8-6l-1-2-2 3 1 3-3 3 1 2 3-1 3-2c-1 3-3 4-3 7v2|P:M12 8.5h.01";
-    static final String FLASK = "P:M9.5 3h5M10.5 3v6L5.5 18a2 2 0 001.8 3h9.4a2 2 0 001.8-3l-5-9V3M8 15h8";
-    static final String PAWN = "C:12,7,3|P:M9 11h6M10 11l-1 8M14 11l1 8M7 21h10";
+    static final String CODE = "P:M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14";
+    /** A solid pawn whose right half is shaded. */
+    static final String PAWN = "F:M12 1.8a4.3 4.3 0 00-2.9 7.500H8.300a1.100 1.100 0 000 2.200h1.500c-.2 3-1.500 5.100-3.900 6.900-.8.6-1.200 1.400-1.200 2.400 0 .8.500 1.400 1.300 1.400h12c.8 0 1.300-.6 1.300-1.400 0-1-.4-1.800-1.200-2.400-2.400-1.800-3.700-3.900-3.900-6.900h1.500a1.100 1.100 0 000-2.200h-.8A4.300 4.300 0 0012 1.800Z|H:M12 1.8V22.200h6c.8 0 1.300-.6 1.300-1.400 0-1-.4-1.800-1.200-2.400-2.400-1.800-3.700-3.900-3.900-6.900h1.500a1.100 1.100 0 000-2.200h-.8A4.300 4.300 0 0012 1.800Z";
+    /** The solid gear on the settings tile; {@link #GEAR} is the outline one for title bars. */
+    static final String GEAR_SOLID = "F:M8.15 5.19Q9.53 4.39 9.73 2.90L9.75 2.78Q9.96 1.29 11.56 1.29L12.44 1.29Q14.04 1.29 14.25 2.78L14.27 2.90Q14.47 4.39 15.85 5.19L15.97 5.26Q17.35 6.05 18.74 5.49L18.86 5.44Q20.25 4.88 21.05 6.26L21.49 7.03Q22.29 8.42 21.11 9.34L21.01 9.41Q19.83 10.34 19.83 11.93L19.83 12.07Q19.83 13.66 21.01 14.59L21.11 14.66Q22.29 15.58 21.49 16.97L21.05 17.74Q20.25 19.12 18.86 18.56L18.74 18.51Q17.35 17.95 15.97 18.74L15.85 18.81Q14.47 19.61 14.27 21.10L14.25 21.22Q14.04 22.71 12.44 22.71L11.56 22.71Q9.96 22.71 9.75 21.22L9.73 21.10Q9.53 19.61 8.15 18.81L8.03 18.74Q6.65 17.95 5.26 18.51L5.14 18.56Q3.75 19.12 2.95 17.74L2.51 16.97Q1.71 15.58 2.89 14.66L2.99 14.59Q4.17 13.66 4.17 12.07L4.17 11.93Q4.17 10.34 2.99 9.41L2.89 9.34Q1.71 8.42 2.51 7.03L2.95 6.26Q3.75 4.88 5.14 5.44L5.26 5.49Q6.65 6.05 8.03 5.26ZM15.6 12a3.6 3.6 0 10-7.2 0 3.6 3.6 0 107.2 0Z";
     static final String MIC = "R:9,3,6,11,3|P:M5 11a7 7 0 0014 0M12 18v3";
     static final String FILE = "P:M6 3h8l4 4v14H6z|P:M14 3v4h4";
     static final String FILE_CODE = "P:M6 3h8l4 4v14H6z|P:M14 3v4h4M10 12l-2 2 2 2M14 12l2 2-2 2";
@@ -91,6 +94,8 @@ final class StageIcon extends Drawable {
     private final List<Object[]> ops = new ArrayList<>();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float strokeUnits;
+    /** How strongly the shaded part of a solid icon is darkened, of 255. */
+    private static final int SHADE = 51, SHADE_COLOUR = 0x3F6B22;
     private final Path scratch = new Path();
 
     StageIcon(String spec, int color, float strokeUnits) {
@@ -102,8 +107,8 @@ final class StageIcon extends Drawable {
         for (String item : spec.split("\\|")) {
             char kind = item.charAt(0);
             String body = item.substring(2);
-            if (kind == 'P') {
-                ops.add(new Object[]{'P', parsePath(body)});
+            if (kind == 'P' || kind == 'F' || kind == 'H') {
+                ops.add(new Object[]{kind, parsePath(body)});
             } else {
                 String[] f = body.split(",");
                 float[] v = new float[f.length];
@@ -130,6 +135,13 @@ final class StageIcon extends Drawable {
             char k = (Character) op[0];
             if (k == 'P') {
                 c.drawPath((Path) op[1], paint);
+            } else if (k == 'F' || k == 'H') {
+                int colour = paint.getColor();
+                if (k == 'H') paint.setColor((colour >>> 24) * SHADE / 255 << 24 | SHADE_COLOUR);
+                paint.setStyle(Paint.Style.FILL);
+                c.drawPath((Path) op[1], paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setColor(colour);
             } else if (k == 'R') {
                 float[] v = (float[]) op[1];
                 c.drawRoundRect(new RectF(v[0], v[1], v[0] + v[2], v[1] + v[3]), v[4], v[4], paint);

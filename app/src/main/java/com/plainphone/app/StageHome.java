@@ -1000,7 +1000,7 @@ final class StageHome implements DevService.StateListener, StageLibrary.Host, St
         card.action(StageIcon.PLUS, "Pair a computer", null, false,
                 () -> activity.startActivity(new Intent(activity, DevPairActivity.class)));
         if (!hosts.isEmpty()) card.action(StageIcon.SYNC, "Sync folders", null, false, this::sync);
-        card.action(StageIcon.LAYOUT, "Plain settings", null, false, this::settings);
+        card.action(StageIcon.GEAR, "Plain settings", null, false, this::settings);
     }
 
     private interface Chosen {

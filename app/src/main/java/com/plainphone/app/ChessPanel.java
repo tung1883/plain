@@ -362,7 +362,7 @@ final class ChessPanel implements PanelContent {
         hello.setPadding(UiKit.dp(host, 4), 0, 0, UiKit.dp(host, 10));
         col.addView(hello);
         String[][] cards = {
-                {"Play", "Board and engine", StageIcon.KNIGHT, "0xFF8F7BFF"},
+                {"Play", "Board and engine", StageIcon.PAWN, "0xFF8F7BFF"},
                 {"Puzzles", "Rated tactics", StageIcon.BOLT_ICON, "0xFFFFB347"},
                 {"Library", "Your games and PGN files", StageIcon.FILE, "0xFF38D0C7"},
                 {"Analyse", "Find the best moves", StageIcon.BARS, "0xFFFF7AA8"}};
