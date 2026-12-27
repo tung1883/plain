@@ -37,11 +37,14 @@ final class ChessStyle {
         int side = UiKit.dp(c, 10);
         row.setPadding(side, UiKit.dp(c, 8), side, UiKit.dp(c, 8));
         for (int i = 0; i < row.getChildCount(); i++) {
-            android.widget.TextView button = (android.widget.TextView) row.getChildAt(i);
+            android.view.View button = row.getChildAt(i);   // a glyph, or an icon button
             button.setTranslationX(0);
-            button.setGravity(android.view.Gravity.CENTER);
-            button.setTypeface(StageUi.mono(c, 700));
-            button.setTextSize(15);
+            if (button instanceof android.widget.TextView) {
+                android.widget.TextView glyph = (android.widget.TextView) button;
+                glyph.setGravity(android.view.Gravity.CENTER);
+                glyph.setTypeface(StageUi.mono(c, 700));
+                glyph.setTextSize(15);
+            }
             button.setBackground(StageViews.pressable(c, 0x8C141A30, 0x38FFFFFF, 12));
             android.widget.LinearLayout.LayoutParams p =
                     (android.widget.LinearLayout.LayoutParams) button.getLayoutParams();
