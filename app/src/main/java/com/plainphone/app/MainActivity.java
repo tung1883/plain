@@ -5,7 +5,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.WallpaperManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -462,6 +461,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         }
 
         if (HomeSwitch.showsStage(this)) {
+            BlackWallpaper.ensure(this, false);
             startStage();
             return;
         }
@@ -796,7 +796,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
     private void startLoadingHomeUi() {
         requestNotificationPermissionIfNeeded();
-        setBlackWallpaperOnce();
+        BlackWallpaper.ensure(this, true);
 
         showLoadingSpinner();
         new Thread(() -> {
@@ -3574,19 +3574,6 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         row.setBackground(rowBackground());
         row.setOnClickListener(listener);
         return row;
-    }
-
-    private void setBlackWallpaperOnce() {
-        SharedPreferences prefs = getSharedPreferences("plain", Context.MODE_PRIVATE);
-        if (prefs.getBoolean("wallpaper_set", false)) return;
-        try {
-            Bitmap black = Bitmap.createBitmap(2, 2, Bitmap.Config.RGB_565);
-            black.eraseColor(Color.BLACK);
-            WallpaperManager.getInstance(this).setBitmap(black);
-            prefs.edit().putBoolean("wallpaper_set", true).apply();
-        } catch (Exception ignored) {
-
-        }
     }
 
 }
