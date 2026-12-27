@@ -86,8 +86,8 @@ final class NavPanel {
 
     /** A round white button over the map, with a drawn icon. */
     private FrameLayout mapButton(Activity a, String icon, String label, Runnable click) {
-        FrameLayout b = StageViews.iconButton(a, icon, 0xFF1B2030, 18, label, click);
-        b.setBackground(StageUi.glass(a, 0xF2FFFFFF, 0x24283250, 20));
+        FrameLayout b = StageViews.iconButton(a, icon, Tone.pale(0xFF1B2030), 18, label, click);
+        b.setBackground(StageUi.glass(a, Tone.pale(0xF2FFFFFF), Tone.pale(0x24283250), 20));
         b.setElevation(UiKit.dp(a, 3));
         return b;
     }
@@ -103,7 +103,7 @@ final class NavPanel {
         View locate = mapPanel.locateView();
         if (locate != null && locate.getParent() instanceof ViewGroup) {
             ((ViewGroup) locate.getParent()).removeView(locate);
-            locate.setBackground(StageUi.glass(a, 0xF2FFFFFF, 0x24283250, 20));
+            locate.setBackground(StageUi.glass(a, Tone.pale(0xF2FFFFFF), Tone.pale(0x24283250), 20));
             locate.setElevation(UiKit.dp(a, 3));
             buttons.add(locate);
         }
@@ -120,9 +120,9 @@ final class NavPanel {
         rp.rightMargin = UiKit.dp(a, 10);
         root.addView(rail, rp);
 
-        backToMap = StageViews.text(a, "←  Map", 13, 0xFF1B2030, 700);
+        backToMap = StageViews.text(a, "←  Map", 13, Tone.pale(0xFF1B2030), 700);
         backToMap.setPadding(UiKit.dp(a, 14), UiKit.dp(a, 9), UiKit.dp(a, 14), UiKit.dp(a, 9));
-        backToMap.setBackground(StageUi.glass(a, 0xF2FFFFFF, 0x24283250, 18));
+        backToMap.setBackground(StageUi.glass(a, Tone.pale(0xF2FFFFFF), Tone.pale(0x24283250), 18));
         backToMap.setOnClickListener(v -> selectTab(0));
         backToMap.setVisibility(View.GONE);
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -134,7 +134,7 @@ final class NavPanel {
         // The bottom sheet: Layers | Offline areas.
         sheet = new LinearLayout(a);
         sheet.setOrientation(LinearLayout.VERTICAL);
-        sheet.setBackground(StageUi.glass(a, 0xFFF8F9FD, 0x24283250, 20));
+        sheet.setBackground(StageUi.glass(a, Tone.pale(0xFFF8F9FD), Tone.pale(0x24283250), 20));
         sheet.setElevation(UiKit.dp(a, 8));
         sheet.setVisibility(View.GONE);
         sheet.setClickable(true);
@@ -145,7 +145,7 @@ final class NavPanel {
         String[] names = {"Layers", "Offline areas"};
         for (int i = 0; i < 2; i++) {
             final int at = i;
-            sheetTabs[i] = StageViews.text(a, names[i], 13, 0xFF1B2030, 700);
+            sheetTabs[i] = StageViews.text(a, names[i], 13, Tone.pale(0xFF1B2030), 700);
             sheetTabs[i].setGravity(Gravity.CENTER);
             sheetTabs[i].setPadding(UiKit.dp(a, 14), UiKit.dp(a, 8), UiKit.dp(a, 14), UiKit.dp(a, 8));
             sheetTabs[i].setOnClickListener(v -> openSheet(at));
@@ -155,7 +155,7 @@ final class NavPanel {
         }
         View grow = new View(a);
         head.addView(grow, new LinearLayout.LayoutParams(0, 1, 1f));
-        head.addView(StageViews.iconButton(a, StageIcon.CLOSE, 0xFF1B2030, 15, "Close", this::closeSheet),
+        head.addView(StageViews.iconButton(a, StageIcon.CLOSE, Tone.pale(0xFF1B2030), 15, "Close", this::closeSheet),
                 new LinearLayout.LayoutParams(UiKit.dp(a, 38), UiKit.dp(a, 38)));
         sheet.addView(head);
         sheetBody = new FrameLayout(a);
@@ -171,7 +171,7 @@ final class NavPanel {
         sheet.setVisibility(View.VISIBLE);
         for (int i = 0; i < 2; i++) {
             boolean on = i == tab;
-            sheetTabs[i].setTextColor(on ? 0xFFFFFFFF : 0xFF1B2030);
+            sheetTabs[i].setTextColor(on ? 0xFFFFFFFF : Tone.pale(0xFF1B2030));
             sheetTabs[i].setBackground(on ? StageUi.glass(a, StageUi.VIOLET, StageUi.VIOLET, 15) : null);
         }
         sheetBody.removeAllViews();
@@ -205,8 +205,8 @@ final class NavPanel {
         row.setPadding(0, UiKit.dp(a, 10), 0, UiKit.dp(a, 10));
         LinearLayout words = new LinearLayout(a);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(StageViews.text(a, name, 15, on ? 0xFF1B2030 : 0xFF8A94A6, 700));
-        words.addView(StageViews.text(a, detail, 11.5f, 0xFF6A7488, 500));
+        words.addView(StageViews.text(a, name, 15, on ? Tone.pale(0xFF1B2030) : Tone.pale(0xFF8A94A6), 700));
+        words.addView(StageViews.text(a, detail, 11.5f, Tone.pale(0xFF6A7488), 500));
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (on) row.addView(StageViews.icon(a, StageIcon.CHECK, StageUi.VIOLET, 2.4f, 20), new LinearLayout.LayoutParams(UiKit.dp(a, 20), UiKit.dp(a, 20)));
         return row;
@@ -260,9 +260,9 @@ final class NavPanel {
         for (int i = 0; i < tabButtons.length; i++) {
             boolean on = i == activeTab;
             tabButtons[i].setBackground(on
-                    ? UiKit.rounded(tabButtons[i].getContext(), Color.WHITE, 0, 0f, UiKit.R_SM)
-                    : UiKit.rounded(tabButtons[i].getContext(), Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_SM));
-            tabButtons[i].setTextColor(on ? Color.BLACK : Color.WHITE);
+                    ? UiKit.rounded(tabButtons[i].getContext(), Tone.pale(Color.WHITE), 0, 0f, UiKit.R_SM)
+                    : UiKit.rounded(tabButtons[i].getContext(), Tone.pale(Color.BLACK), Tone.pale(0xFF2C2C2C), 2f, UiKit.R_SM));
+            tabButtons[i].setTextColor(on ? Tone.pale(Color.BLACK) : Tone.pale(Color.WHITE));
         }
     }
 

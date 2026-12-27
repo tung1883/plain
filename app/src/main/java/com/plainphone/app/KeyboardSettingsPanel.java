@@ -178,7 +178,7 @@ final class KeyboardSettingsPanel extends LinearLayout {
 
     private void divider(Context ctx) {
         View line = new View(ctx);
-        line.setBackgroundColor(PanelKit.pick(0xFF181818, PanelKit.LINE));
+        line.setBackgroundColor(PanelKit.pick(PanelKit.fill(0xFF181818), PanelKit.LINE));
         list.addView(line, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
     }
 
@@ -214,7 +214,7 @@ final class KeyboardSettingsPanel extends LinearLayout {
         row.addView(PanelKit.chipSmall(ctx, button, false, v -> open.run()));
         list.addView(row, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         View line = new View(ctx);
-        line.setBackgroundColor(PanelKit.pick(0xFF181818, PanelKit.LINE));
+        line.setBackgroundColor(PanelKit.pick(PanelKit.fill(0xFF181818), PanelKit.LINE));
         list.addView(line, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
     }
 
@@ -248,7 +248,7 @@ final class KeyboardSettingsPanel extends LinearLayout {
         list.addView(row, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         View line = new View(ctx);
-        line.setBackgroundColor(PanelKit.pick(0xFF181818, PanelKit.LINE));
+        line.setBackgroundColor(PanelKit.pick(PanelKit.fill(0xFF181818), PanelKit.LINE));
         list.addView(line, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
     }
 }

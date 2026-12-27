@@ -75,7 +75,7 @@ final class ScanPanel extends LinearLayout {
         GradientDrawable dashed = new GradientDrawable();
         dashed.setColor(0x00000000);
         dashed.setCornerRadius(PanelKit.dp(ctx, 12));
-        dashed.setStroke(PanelKit.dp(ctx, 1), 0xFF333333, PanelKit.dp(ctx, 5), PanelKit.dp(ctx, 4));
+        dashed.setStroke(PanelKit.dp(ctx, 1), PanelKit.fill(0xFF333333), PanelKit.dp(ctx, 5), PanelKit.dp(ctx, 4));
         drop.setBackground(dashed);
         PanelKit.IconView icon = new PanelKit.IconView(ctx, KeyIcons.SCAN);
         drop.addView(icon, new LayoutParams(PanelKit.dp(ctx, 64), PanelKit.dp(ctx, 44)));
@@ -90,7 +90,7 @@ final class ScanPanel extends LinearLayout {
         // found: the text in a card
         result = new TextView(ctx);
         result.setTextSize(13);
-        result.setTextColor(0xFFFFFFFF);
+        result.setTextColor(PanelKit.text(0xFFFFFFFF));
         result.setTypeface(PanelKit.font(ctx));
         result.setPadding(PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 10), PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 10));
         result.setBackground(PanelKit.card(ctx));
@@ -99,14 +99,14 @@ final class ScanPanel extends LinearLayout {
 
         // camera: a live preview in place of the drop zone / result
         camBox = new FrameLayout(ctx);
-        camBox.setBackground(UiKit.rounded(ctx, 0xFF000000, PanelKit.LINE, 1f, 12));
+        camBox.setBackground(UiKit.rounded(ctx, PanelKit.fill(0xFF000000), PanelKit.LINE, 1f, 12));
         UiKit.clipRounded(ctx, camBox, 12);
         camBox.setVisibility(GONE);
         addView(camBox, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         newPreview();
         flip = new PanelKit.IconView(ctx, KeyIcons.SWAP);   // front / back camera, top right of the view
         flip.setIconScale(0.3f);
-        flip.setBackground(UiKit.rounded(ctx, PanelKit.pick(0xCC161616, 0xCC1C2238), PanelKit.pick(0xFF2B2B2B, PanelKit.LINE), 1f, 10));
+        flip.setBackground(UiKit.rounded(ctx, PanelKit.fill(PanelKit.pick(0xCC161616, 0xCC1C2238)), PanelKit.pick(PanelKit.fill(0xFF2B2B2B), PanelKit.LINE), 1f, 10));
         flip.setOnClickListener(v -> flipCamera());
         FrameLayout.LayoutParams flipLp = new FrameLayout.LayoutParams(PanelKit.dp(ctx, 34), PanelKit.dp(ctx, 28),
                 Gravity.TOP | Gravity.END);
@@ -116,10 +116,10 @@ final class ScanPanel extends LinearLayout {
 
         zoomLabel = new TextView(ctx);   // "2.0x" while pinching
         zoomLabel.setTextSize(11);
-        zoomLabel.setTextColor(0xFFFFFFFF);
+        zoomLabel.setTextColor(PanelKit.text(0xFFFFFFFF));
         zoomLabel.setTypeface(PanelKit.font(ctx));
         zoomLabel.setPadding(PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 8), PanelKit.dp(ctx, 4));
-        zoomLabel.setBackground(UiKit.rounded(ctx, PanelKit.pick(0xCC161616, 0xCC1C2238), PanelKit.pick(0xFF2B2B2B, PanelKit.LINE), 1f, 8));
+        zoomLabel.setBackground(UiKit.rounded(ctx, PanelKit.fill(PanelKit.pick(0xCC161616, 0xCC1C2238)), PanelKit.pick(PanelKit.fill(0xFF2B2B2B), PanelKit.LINE), 1f, 8));
         zoomLabel.setAlpha(0f);
         FrameLayout.LayoutParams zLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);

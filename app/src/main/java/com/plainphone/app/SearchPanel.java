@@ -98,7 +98,7 @@ final class SearchPanel extends LinearLayout {
         pinDots = new TextView(ctx);
         pinDots.setTextSize(20);
         pinDots.setGravity(Gravity.CENTER);
-        pinDots.setTextColor(android.graphics.Color.WHITE);
+        pinDots.setTextColor(PanelKit.text(android.graphics.Color.WHITE));
         pinDots.setTypeface(PanelKit.font(ctx));
         pinDots.setPadding(0, PanelKit.dp(ctx, 4), 0, PanelKit.dp(ctx, 4));
         pinBox.addView(pinDots, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -277,7 +277,7 @@ final class SearchPanel extends LinearLayout {
             queryBar.setTextColor(PanelKit.DIM);
         } else {
             queryBar.setText(query);
-            queryBar.setTextColor(android.graphics.Color.WHITE);
+            queryBar.setTextColor(PanelKit.text(android.graphics.Color.WHITE));
         }
     }
 

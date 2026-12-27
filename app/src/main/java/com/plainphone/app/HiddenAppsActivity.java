@@ -71,7 +71,7 @@ public class HiddenAppsActivity extends Activity {
                     row.setPadding(48, 30, 48, 30);
 
                     label = new TextView(HiddenAppsActivity.this);
-                    label.setTextColor(Color.WHITE);
+                    label.setTextColor(Tone.text(Color.WHITE));
                     label.setTextSize(Skin.pick(20, 16));
                     label.setTypeface(georgia);
                     label.setGravity(Gravity.START);
@@ -94,7 +94,7 @@ public class HiddenAppsActivity extends Activity {
                 label.setPaintFlags(hidden ? (flags | Paint.STRIKE_THRU_TEXT_FLAG)
                         : (flags & ~Paint.STRIKE_THRU_TEXT_FLAG));
                 UiKit.mark(mark, hidden);
-                mark.setTextColor(hidden ? Color.WHITE : Color.GRAY);
+                mark.setTextColor(hidden ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY));
                 return row;
             }
         };

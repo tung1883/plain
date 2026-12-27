@@ -43,11 +43,11 @@ final class CheckView extends View {
         if (radio) {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(stroke);
-            paint.setColor(checked ? 0xFFFFFFFF : 0xFF4A4A4A);
+            paint.setColor(checked ? Tone.fill(0xFFFFFFFF) : Tone.fill(0xFF4A4A4A));
             canvas.drawCircle(w / 2f, w / 2f, w / 2f - stroke / 2f, paint);
             if (checked) {
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(0xFFFFFFFF);
+                paint.setColor(Tone.fill(0xFFFFFFFF));
                 canvas.drawCircle(w / 2f, w / 2f, w * 0.25f, paint);
             }
             return;
@@ -56,13 +56,13 @@ final class CheckView extends View {
         rect.set(stroke / 2f, stroke / 2f, w - stroke / 2f, w - stroke / 2f);
         if (checked) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(0xFFFFFFFF);
+            paint.setColor(Tone.fill(0xFFFFFFFF));
             canvas.drawRoundRect(rect, r, r, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(UiKit.dp(getContext(), 2.2f));
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
-            paint.setColor(0xFF000000);
+            paint.setColor(Tone.fill(0xFF000000));
             android.graphics.Path tick = new android.graphics.Path();
             tick.moveTo(w * 0.25f, w * 0.52f);
             tick.lineTo(w * 0.44f, w * 0.70f);
@@ -71,7 +71,7 @@ final class CheckView extends View {
         } else {
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(stroke);
-            paint.setColor(0xFF4A4A4A);
+            paint.setColor(Tone.fill(0xFF4A4A4A));
             canvas.drawRoundRect(rect, r, r, paint);
         }
     }

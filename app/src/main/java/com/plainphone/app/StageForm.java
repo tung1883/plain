@@ -64,20 +64,20 @@ final class StageForm {
         if (click != null) row.setOnClickListener(v -> click.run());
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
-        words.addView(text(c, label, 20, 0xFFFFFFFF));
+        words.addView(text(c, label, 20, Tone.text(0xFFFFFFFF)));
         if (detail != null) {
-            TextView d = text(c, detail, 13, 0xA6FFFFFF);
+            TextView d = text(c, detail, 13, Tone.text(0xA6FFFFFF));
             d.setPadding(0, UiKit.dp(c, 3), 0, 0);
             words.addView(d);
         }
         row.addView(words, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         if (value != null) {
-            TextView v = text(c, value, 16, 0xB3FFFFFF);
+            TextView v = text(c, value, 16, Tone.text(0xB3FFFFFF));
             v.setPadding(UiKit.dp(c, 12), 0, 0, 0);
             row.addView(v);
         }
         if (click != null && !"On".equals(value) && !"Off".equals(value)) {
-            android.widget.ImageView more = StageViews.icon(c, StageIcon.CHEVRON_RIGHT, 0xB3FFFFFF, 2.2f, 15);
+            android.widget.ImageView more = StageViews.icon(c, StageIcon.CHEVRON_RIGHT, Tone.text(0xB3FFFFFF), 2.2f, 15);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(UiKit.dp(c, 15), UiKit.dp(c, 15));
             p.leftMargin = UiKit.dp(c, 6);
             row.addView(more, p);
@@ -90,12 +90,12 @@ final class StageForm {
     static View segmented(LinearLayout column, String[] labels, int selected, IntConsumer pick) {
         Context c = column.getContext();
         LinearLayout strip = new LinearLayout(c);
-        strip.setBackground(StageUi.glass(c, 0x24FFFFFF, 0x1FFFFFFF, 15));
+        strip.setBackground(StageUi.glass(c, Tone.fill(0x24FFFFFF), Tone.fill(0x1FFFFFFF), 15));
         int pad = UiKit.dp(c, 3);
         strip.setPadding(pad, pad, pad, pad);
         for (int i = 0; i < labels.length; i++) {
             int at = i;
-            TextView t = text(c, labels[i], 13.5f, 0xFFFFFFFF);
+            TextView t = text(c, labels[i], 13.5f, i == selected ? 0xFFFFFFFF : Skin.cur().ink);
             t.setTypeface(StageUi.font(c, 700));
             t.setGravity(Gravity.CENTER);
             t.setBackground(StageViews.pressable(c, i == selected ? StageUi.VIOLET : 0, 0, 12));
@@ -112,13 +112,13 @@ final class StageForm {
         Context c = column.getContext();
         LinearLayout box = new LinearLayout(c);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(StageUi.glass(c, Skin.STAGE.card, Skin.STAGE.outline, 16));
+        box.setBackground(StageUi.glass(c, Skin.cur().card, Skin.cur().outline, 16));
         box.setPadding(UiKit.dp(c, 14), 0, UiKit.dp(c, 10), 0);
-        TextView name = text(c, label, 16, 0xFFFFFFFF);
+        TextView name = text(c, label, 16, Tone.text(0xFFFFFFFF));
         name.setTypeface(StageUi.font(c, 700));
         box.addView(name, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         box.addView(step(c, "−", "Earlier", less), new LinearLayout.LayoutParams(UiKit.dp(c, 34), UiKit.dp(c, 34)));
-        TextView shown = text(c, value, 21, 0xFFFFFFFF);
+        TextView shown = text(c, value, 21, Tone.text(0xFFFFFFFF));
         shown.setTypeface(StageUi.mono(c, 700));
         shown.setGravity(Gravity.CENTER);
         shown.setMinWidth(UiKit.dp(c, 92));
@@ -129,11 +129,11 @@ final class StageForm {
     }
 
     static TextView step(Context c, String sign, String description, Runnable run) {
-        TextView b = text(c, sign, 20, 0xFFFFFFFF);
+        TextView b = text(c, sign, 20, Tone.text(0xFFFFFFFF));
         b.setTypeface(StageUi.font(c, 700));
         b.setGravity(Gravity.CENTER);
         b.setContentDescription(description);
-        b.setBackground(StageViews.pressable(c, StageViews.GLASS, 0, 11));
+        b.setBackground(StageViews.pressable(c, StageViews.glass(), 0, 11));
         b.setOnClickListener(v -> run.run());
         return b;
     }
@@ -141,11 +141,11 @@ final class StageForm {
     /** The full-width button of a page: violet for the main action, glass otherwise. */
     static TextView button(LinearLayout column, String label, boolean primary, Runnable run) {
         Context c = column.getContext();
-        TextView b = text(c, label, 15, 0xFFFFFFFF);
+        TextView b = text(c, label, 15, primary ? 0xFFFFFFFF : Skin.cur().ink);
         b.setTypeface(StageUi.font(c, 700));
         b.setGravity(Gravity.CENTER);
-        b.setBackground(StageViews.pressable(c, primary ? StageUi.VIOLET : StageViews.GLASS,
-                primary ? StageUi.VIOLET : StageViews.GLASS_EDGE, 15));
+        b.setBackground(StageViews.pressable(c, primary ? StageUi.VIOLET : StageViews.glass(),
+                primary ? StageUi.VIOLET : Skin.cur().outline, 15));
         b.setOnClickListener(v -> run.run());
         column.addView(loose(b, UiKit.dp(c, 48), 12));
         return b;

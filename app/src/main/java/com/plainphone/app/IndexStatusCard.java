@@ -44,7 +44,7 @@ final class IndexStatusCard {
 
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(UiKit.rounded(a, Color.BLACK, EDGE, 1f, UiKit.R_MD));
+        card.setBackground(UiKit.rounded(a, Tone.fill(Color.BLACK), Tone.fill(EDGE), 1f, UiKit.R_MD));
         card.setPadding(1, 1, 1, 1);     // keep the children off the border
 
         LinearLayout body = new LinearLayout(a);
@@ -54,8 +54,8 @@ final class IndexStatusCard {
 
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.BOTTOM);
-        top.addView(text(a, font, String.valueOf(stats.count("ok")), 30, Color.WHITE));
-        TextView small = text(a, font, "files indexed", 14, GRAY);
+        top.addView(text(a, font, String.valueOf(stats.count("ok")), 30, Tone.text(Color.WHITE)));
+        TextView small = text(a, font, "files indexed", 14, Tone.text(GRAY));
         small.setPadding(UiKit.dp(a, 6), 0, 0, UiKit.dp(a, 4));
         top.addView(small);
         body.addView(top);
@@ -70,7 +70,7 @@ final class IndexStatusCard {
             fraction = SearchSettingsText.usedFraction(stats.bytes, maxMb);
         }
         bar.setFraction(fraction);
-        bar.setFill(userPaused ? PAUSED_FILL : Color.WHITE);
+        bar.setFill(userPaused ? Tone.fill(PAUSED_FILL) : Tone.fill(Color.WHITE));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(a, 6));
         bp.topMargin = UiKit.dp(a, 12);
         body.addView(bar, bp);
@@ -97,11 +97,11 @@ final class IndexStatusCard {
         }
         LinearLayout meta = new LinearLayout(a);
         meta.setPadding(0, UiKit.dp(a, 6), 0, 0);
-        TextView leftView = text(a, font, left, 12, GRAY);
+        TextView leftView = text(a, font, left, 12, Tone.text(GRAY));
         leftView.setSingleLine(true);
         leftView.setEllipsize(TextUtils.TruncateAt.END);
         meta.addView(leftView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView rightView = text(a, font, right, 12, GRAY);
+        TextView rightView = text(a, font, right, 12, Tone.text(GRAY));
         rightView.setSingleLine(true);
         rightView.setPadding(UiKit.dp(a, 8), 0, 0, 0);
         meta.addView(rightView);
@@ -116,8 +116,8 @@ final class IndexStatusCard {
             String name = stopped ? Config.getContentPausedNext(a) : ContentIndexer.currentFile();
             LinearLayout line = new LinearLayout(a);
             line.setGravity(Gravity.CENTER_VERTICAL);
-            line.addView(text(a, font, what, 12, DIM));
-            TextView file = text(a, font, name, 12, 0xFFB0B0B0);
+            line.addView(text(a, font, what, 12, Tone.text(DIM)));
+            TextView file = text(a, font, name, 12, Tone.text(0xFFB0B0B0));
             file.setSingleLine(true);
             file.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             file.setPadding(UiKit.dp(a, 6), 0, 0, 0);
@@ -130,9 +130,9 @@ final class IndexStatusCard {
             LinearLayout pills = new LinearLayout(a);
             pills.setGravity(Gravity.CENTER_VERTICAL);
             for (String s : skipped) {
-                TextView p = text(a, font, s, 12, 0xFFB0B0B0);
+                TextView p = text(a, font, s, 12, Tone.text(0xFFB0B0B0));
                 p.setPadding(UiKit.dp(a, 10), UiKit.dp(a, 3), UiKit.dp(a, 10), UiKit.dp(a, 3));
-                p.setBackground(UiKit.rounded(a, Color.TRANSPARENT, EDGE, 1f, 12));
+                p.setBackground(UiKit.rounded(a, Color.TRANSPARENT, Tone.fill(EDGE), 1f, 12));
                 LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                 pp.rightMargin = UiKit.dp(a, 6);
@@ -147,20 +147,20 @@ final class IndexStatusCard {
         card.addView(hairline(a), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
         LinearLayout actions = new LinearLayout(a);
         if (pausing) {
-            actions.addView(action(a, font, "Pausing…", DIM, null));
+            actions.addView(action(a, font, "Pausing…", Tone.text(DIM), null));
         } else if (running) {
-            actions.addView(action(a, font, "Pause", Color.WHITE, () -> {
+            actions.addView(action(a, font, "Pause", Tone.text(Color.WHITE), () -> {
                 SearchJobs.pauseContentIndex(a);
                 changed.run();
             }));
         } else {
-            actions.addView(action(a, font, stopped ? "Resume" : "Index now", Color.WHITE, () -> start(a, changed)));
+            actions.addView(action(a, font, stopped ? "Resume" : "Index now", Tone.text(Color.WHITE), () -> start(a, changed)));
         }
         actions.addView(hairline(a), new LinearLayout.LayoutParams(1, ViewGroup.LayoutParams.MATCH_PARENT));
-        actions.addView(action(a, font, "Files", onFiles ? DIM : Color.WHITE,
+        actions.addView(action(a, font, "Files", onFiles ? Tone.text(DIM) : Tone.text(Color.WHITE),
                 onFiles ? null : () -> a.startActivity(new android.content.Intent(a, IndexedFilesActivity.class))));
         actions.addView(hairline(a), new LinearLayout.LayoutParams(1, ViewGroup.LayoutParams.MATCH_PARENT));
-        actions.addView(action(a, font, "Clear", Color.WHITE, () -> confirmClear(a, cleared)));
+        actions.addView(action(a, font, "Clear", Tone.text(Color.WHITE), () -> confirmClear(a, cleared)));
         card.addView(actions);
 
         LinearLayout wrap = new LinearLayout(a);
@@ -213,7 +213,7 @@ final class IndexStatusCard {
 
     private static View hairline(Activity a) {
         View v = new View(a);
-        v.setBackgroundColor(HAIR);
+        v.setBackgroundColor(Tone.fill(HAIR));
         return v;
     }
 

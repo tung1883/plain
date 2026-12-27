@@ -17,7 +17,9 @@ class FlowLayout extends ViewGroup {
 
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
-        int maxW = MeasureSpec.getSize(wSpec) - getPaddingLeft() - getPaddingRight();
+        // With no limit given everything goes on one line; the size in such a spec is 0, not a width.
+        int maxW = MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED ? Integer.MAX_VALUE >> 2
+                : Math.max(0, MeasureSpec.getSize(wSpec) - getPaddingLeft() - getPaddingRight());
         int x = 0, y = 0, rowH = 0, usedW = 0;
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);

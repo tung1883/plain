@@ -20,11 +20,10 @@ import java.util.Locale;
  * a scrollable action row. Shared by the home screen and workspace panels; a
  * caller {@link #bind}s it every render.
  */
-final class SelectionBar extends LinearLayout implements StageLight {
+final class SelectionBar extends LinearLayout {
 
     /** Actions go in a bar under the list (Stage windows only); null keeps them on top. */
     private LinearLayout bottom;
-    private StagePalette pal;
     private String caption;
 
     /** A line under "N selected" (for example the total length); cleared by passing null. */
@@ -56,12 +55,6 @@ final class SelectionBar extends LinearLayout implements StageLight {
         if (bottom != null) bottom.setVisibility(v);
     }
 
-    @Override
-    public void useLightWindow() {
-        pal = StagePalette.LIGHT;
-        if (lastHost != null) bind(lastHost, lastIds, lastActions);
-    }
-
     private static String iconFor(String label) {
         String l = label.toLowerCase(Locale.US);
         if (l.contains("vault")) return StageIcon.LOCK;
@@ -77,7 +70,7 @@ final class SelectionBar extends LinearLayout implements StageLight {
 
     private void bindStage(SelBarHost host, List<String> allIds, List<BarAction> actions) {
         Context c = getContext();
-        StagePalette p = pal != null ? pal : StagePalette.DARK;
+        StagePalette p = StagePalette.cur();
         removeAllViews();
         bottom.removeAllViews();
         setBackgroundColor(p.light ? 0xFFEBEEFA : 0x33000000);
@@ -119,12 +112,12 @@ final class SelectionBar extends LinearLayout implements StageLight {
         top.addView(chip);
         addView(top);
 
-        bottom.setBackgroundColor(p.light ? 0xFFF8F9FD : 0xE610141B);
+        bottom.setBackgroundColor(p.light ? 0xFFF8F9FD : 0xFF1C2238);
         bottom.setPadding(StageViews.dp(c, 4), StageViews.dp(c, 4), StageViews.dp(c, 4), StageViews.dp(c, 6));
         boolean enabled = n > 0;
         for (BarAction a : actions) {
             boolean danger = a.label.toLowerCase(Locale.US).contains("delete");
-            int ink = !enabled ? (p.light ? 0x55283250 : 0x66FFFFFF) : danger ? 0xFFE0445A : p.ink;
+            int ink = !enabled ? (p.light ? 0x55283250 : 0x66FFFFFF) : danger ? Tone.pale(0xFFC4304A) : p.ink;
             LinearLayout cell = new LinearLayout(c);
             cell.setOrientation(VERTICAL);
             cell.setGravity(Gravity.CENTER);
@@ -196,7 +189,7 @@ final class SelectionBar extends LinearLayout implements StageLight {
         for (BarAction a : actions) {
             TextView t = new TextView(c);
             t.setText(a.label.toUpperCase(Locale.US));
-            t.setTextColor(enabled ? Skin.cur().ink : Skin.pick(0xFF555555, 0x66FFFFFF));
+            t.setTextColor(enabled ? Skin.cur().ink : Tone.text(Skin.pick(0xFF555555, 0x66FFFFFF)));
             t.setTextSize(12);
             t.setLetterSpacing(0.08f);
             t.setTypeface(font);

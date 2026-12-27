@@ -66,7 +66,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
     private PackageManager pm;
     private AppRepository apps;
-    /** Non-null while this activity is showing the Stage home instead of the classic list. */
+    /** Non-null while this activity is showing the Stage home instead of the Minimal list. */
     private StageHome stage;
     private final Handler stageHandler = new Handler(Looper.getMainLooper());
     private final SearchEngine engine = new SearchEngine(this);
@@ -215,12 +215,6 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
             openStageSection(intent);
             return;
         }
-        // Home from the classic list reached through Stage goes back to Stage.
-        if (HomeSwitch.classicRequested() && intent.hasCategory(Intent.CATEGORY_HOME)) {
-            HomeSwitch.requestClassic(false);
-            recreate();
-            return;
-        }
         if (!homeUiBuilt) {
             recreate();
             return;
@@ -298,7 +292,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         }
     }
 
-    /** Results of the chess file pickers, which the classic list and Stage's chess page share. */
+    /** Results of the chess file pickers, which the Minimal list and Stage's chess page share. */
     private boolean handleChessResult(int requestCode, int resultCode, Intent data) {
         if (requestCode < REQUEST_CHESS_IMPORT || requestCode > REQUEST_CHESS_EXPORT_SELECTED
                 || chessBoard == null) {
@@ -316,11 +310,6 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
             handleChessExportSelected(resultCode, data);
         }
         return true;
-    }
-
-    /** Stage: the window in front is pale. */
-    boolean focusedWindowIsPale() {
-        return stage != null && stage.focusedIsPale();
     }
 
     void openStageChessPage() {
@@ -760,11 +749,11 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Tone.fill(Color.BLACK));
         root.setPadding(48, 48, 48, 48);
 
         TextView message = new TextView(this);
-        message.setTextColor(Color.WHITE);
+        message.setTextColor(Tone.text(Color.WHITE));
         message.setTextSize(18);
         message.setTypeface(georgia);
         message.setGravity(Gravity.CENTER);
@@ -811,7 +800,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Tone.fill(Color.BLACK));
 
         // the launcher foreground is the logo on a 108 canvas; at 90dp the mark is about 46dp wide
         android.widget.ImageView logo = new android.widget.ImageView(this);
@@ -821,7 +810,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
         TextView name = new TextView(this);
         name.setText("PLAIN");
-        name.setTextColor(Color.WHITE);
+        name.setTextColor(Tone.text(Color.WHITE));
         name.setTextSize(19.5f);
         name.setTypeface(Fonts.current(this));
         name.setLetterSpacing(0.32f);
@@ -833,12 +822,12 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         int trackW = Math.round(81 * dp), segW = Math.round(33 * dp), barH = Math.max(2, Math.round(3 * dp));
         FrameLayout track = new FrameLayout(this);
         android.graphics.drawable.GradientDrawable trackBg = new android.graphics.drawable.GradientDrawable();
-        trackBg.setColor(0xFF222222);
+        trackBg.setColor(Tone.fill(0xFF222222));
         trackBg.setCornerRadius(barH / 2f);
         track.setBackground(trackBg);
         View seg = new View(this);
         android.graphics.drawable.GradientDrawable segBg = new android.graphics.drawable.GradientDrawable();
-        segBg.setColor(Color.WHITE);
+        segBg.setColor(Tone.fill(Color.WHITE));
         segBg.setCornerRadius(barH / 2f);
         seg.setBackground(segBg);
         track.addView(seg, new FrameLayout.LayoutParams(segW, barH));
@@ -865,8 +854,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         collapsedSections = Config.getCollapsedSections(this);
         homeMode = Config.getHomeMode(this);
         modeOrder = Config.getHomeModeOrder(this);
-        String wanted = HomeSwitch.takeClassicSection();
-        if (wanted == null && getIntent() != null) wanted = getIntent().getStringExtra(EXTRA_OPEN_MODE);
+        String wanted = getIntent() == null ? null : getIntent().getStringExtra(EXTRA_OPEN_MODE);
         if (wanted != null) {                    // a cold start from the keyboard: land on that plugin
             if (getIntent() != null) getIntent().removeExtra(EXTRA_OPEN_MODE);
             try {
@@ -882,7 +870,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(Tone.fill(Color.BLACK));
         root.setFocusableInTouchMode(true);
         root.setDefaultFocusHighlightEnabled(false);   // it is only a focus sink; no outline when focused
         homeFocusSink = root;
@@ -900,16 +888,16 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         // swipe on the tab strip folds it away, clipping from the bottom.
         headerZone = new LinearLayout(this);
         headerZone.setOrientation(LinearLayout.VERTICAL);
-        headerZone.setBackgroundColor(Color.BLACK);
+        headerZone.setBackgroundColor(Tone.fill(Color.BLACK));
         headerZone.setClipChildren(true);
         root.addView(headerZone, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         search = new EditText(this);
         search.setHint("Search");
-        search.setHintTextColor(Color.GRAY);
-        search.setTextColor(Color.WHITE);
-        search.setBackgroundColor(Color.BLACK);
+        search.setHintTextColor(Tone.text(Color.GRAY));
+        search.setTextColor(Tone.text(Color.WHITE));
+        search.setBackgroundColor(Tone.fill(Color.BLACK));
         search.setSingleLine(true);
         search.setImeOptions(EditorInfo.IME_ACTION_GO);
         search.setPadding(48, 32, 48, 32);
@@ -917,8 +905,8 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         search.setCompoundDrawablePadding(24);
 
         int iconPx = (int) (16 * getResources().getDisplayMetrics().density);
-        searchIcon = getResources().getDrawable(R.drawable.ic_search, getTheme());
-        clearIcon = MiniIcons.cross(iconPx, Color.WHITE);
+        searchIcon = MiniIcons.inked(this, R.drawable.ic_search);
+        clearIcon = MiniIcons.cross(iconPx, Tone.text(Color.WHITE));
         updateSearchAffordance();
         search.setOnTouchListener((v, ev) -> {
             if (ev.getAction() == android.view.MotionEvent.ACTION_UP
@@ -1033,7 +1021,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         headerStrip = new VDragStrip(this);
         headerStrip.setOrientation(LinearLayout.HORIZONTAL);
         headerStrip.setGravity(Gravity.CENTER_VERTICAL);
-        headerStrip.setBackgroundColor(Color.BLACK);
+        headerStrip.setBackgroundColor(Tone.fill(Color.BLACK));
         headerStrip.setDragListener(new VDragStrip.Listener() {
             @Override public void onDragStart() { onHeaderDragStart(); }
             @Override public void onDragBy(float dy) { onHeaderDragBy(dy); }
@@ -1052,12 +1040,12 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         listView = new ListView(this);
-        listView.setBackgroundColor(Color.BLACK);
+        listView.setBackgroundColor(Tone.fill(Color.BLACK));
         listView.setDivider(null);
         listView.setDividerHeight(0);
         listView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         listView.setSelector(new ColorDrawable(Color.TRANSPARENT));
-        listView.setCacheColorHint(Color.BLACK);
+        listView.setCacheColorHint(Tone.fill(Color.BLACK));
         listView.setScrollingCacheEnabled(false);
 
         statsPanel = new StatsPanel(this);
@@ -1224,7 +1212,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
     private View divider() {
         View line = new View(this);
-        line.setBackgroundColor(Color.DKGRAY);
+        line.setBackgroundColor(Tone.fill(Color.DKGRAY));
         line.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 2));
         return line;
@@ -1431,16 +1419,16 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
         LinearLayout lines = new LinearLayout(this);
         lines.setOrientation(LinearLayout.VERTICAL);
-        chessMetaPlayers = chessText("", 15, Color.WHITE);
+        chessMetaPlayers = chessText("", 15, Tone.text(Color.WHITE));
         chessMetaPlayers.setTypeface(ChessStyle.font(this), android.graphics.Typeface.BOLD);
-        chessMetaEvent = chessText("", 12, Color.GRAY);
-        chessMetaOpening = chessText("", 12, Color.GRAY);
+        chessMetaEvent = chessText("", 12, Tone.text(Color.GRAY));
+        chessMetaOpening = chessText("", 12, Tone.text(Color.GRAY));
         lines.addView(chessMetaPlayers);
         lines.addView(chessMetaEvent);
         lines.addView(chessMetaOpening);
         chessMetaBlock.addView(lines, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        chessMetaResult = chessText("", 12, Color.WHITE);
+        chessMetaResult = chessText("", 12, Tone.text(Color.WHITE));
         chessMetaResult.setBackground(ChessStyle.box(this, Color.BLACK, 0xFF333333, 2f, UiKit.R_SM));
         chessMetaResult.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 3), UiKit.dp(this, 10), UiKit.dp(this, 3));
         chessMetaBlock.addView(chessMetaResult);
@@ -1459,10 +1447,10 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         // a game loaded from the library; a fresh/unloaded board stays as tight as before.
         chessPgnRow.setPadding(48, UiKit.dp(this, 10), 48, UiKit.dp(this, 18));
 
-        chessPgnStepper = chessText("", 12, Color.WHITE);
+        chessPgnStepper = chessText("", 12, Tone.text(Color.WHITE));
         chessPgnRow.addView(chessPgnStepper, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        chessPgnSourceChip = chessText("", 12, Color.WHITE);
+        chessPgnSourceChip = chessText("", 12, Tone.text(Color.WHITE));
         chessPgnSourceChip.setBackground(ChessStyle.press(this, Color.BLACK, Color.DKGRAY, 0xFF262626, 2f, UiKit.R_SM));
         chessPgnSourceChip.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 4), UiKit.dp(this, 10), UiKit.dp(this, 4));
         chessPgnSourceChip.setOnClickListener(v -> {
@@ -1545,7 +1533,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         chessTabButtons = new TextView[labels.length];
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
-            TextView tab = chessText(labels[i], 13, Color.WHITE);
+            TextView tab = chessText(labels[i], 13, Tone.text(Color.WHITE));
             tab.setGravity(Gravity.CENTER);
             tab.setPadding(0, UiKit.dp(this, 12), 0, UiKit.dp(this, 12));
             tab.setOnClickListener(v -> chessSelectTab(idx));
@@ -1609,7 +1597,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
             chessTabButtons[i].setBackground(on
                     ? ChessStyle.box(this, Color.WHITE, 0, 0f, UiKit.R_SM)
                     : ChessStyle.box(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_SM));
-            chessTabButtons[i].setTextColor(on ? ChessStyle.onAccent() : Color.WHITE);
+            chessTabButtons[i].setTextColor(on ? ChessStyle.onAccent() : Tone.text(Color.WHITE));
         }
     }
 
@@ -1672,7 +1660,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         LinearLayout status = new LinearLayout(this);
         status.setGravity(Gravity.CENTER_VERTICAL);
         status.setPadding(48, UiKit.dp(this, 16), 48, UiKit.dp(this, 12));
-        chessTurnLine = chessText("White to move", 17, Color.WHITE);
+        chessTurnLine = chessText("White to move", 17, Tone.text(Color.WHITE));
         status.addView(chessTurnLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         // 24dp — matches both icons' own 24x24 viewport exactly, so the drawn glyph fills the
@@ -1682,7 +1670,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         int iconBoxDp = 18;
 
         android.widget.ImageView chessFlipIcon = new android.widget.ImageView(this);
-        chessFlipIcon.setImageDrawable(getResources().getDrawable(R.drawable.ic_chess_flip, getTheme()));
+        chessFlipIcon.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_chess_flip));
         chessFlipIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         chessFlipIcon.setContentDescription("Flip board");
         chessFlipIcon.setOnClickListener(v -> chessBoard.toggleFlip());
@@ -1691,7 +1679,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         status.addView(chessFlipIcon, flipIconLp);
 
         chessResizeIcon = new android.widget.ImageView(this);
-        chessResizeIcon.setImageDrawable(getResources().getDrawable(R.drawable.ic_chess_resize, getTheme()));
+        chessResizeIcon.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_chess_resize));
         chessResizeIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         chessResizeIcon.setContentDescription("Resize board");
         chessResizeIcon.setOnClickListener(v -> chessShowResizeDialog());
@@ -1700,7 +1688,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         status.addView(chessResizeIcon, resizeIconLp);
 
         android.widget.ImageView chessSaveIcon = new android.widget.ImageView(this);
-        chessSaveIcon.setImageDrawable(getResources().getDrawable(R.drawable.ic_chess_save, getTheme()));
+        chessSaveIcon.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_chess_save));
         chessSaveIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         chessSaveIcon.setContentDescription("Save game to library");
         chessSaveIcon.setOnClickListener(v -> chessShowSaveSheet());
@@ -1709,7 +1697,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         status.addView(chessSaveIcon, saveIconLp);
 
         android.widget.ImageView chessNewBoardIcon = new android.widget.ImageView(this);
-        chessNewBoardIcon.setImageDrawable(getResources().getDrawable(R.drawable.ic_chess_new_board, getTheme()));
+        chessNewBoardIcon.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_chess_new_board));
         chessNewBoardIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         chessNewBoardIcon.setContentDescription("New board");
         chessNewBoardIcon.setOnClickListener(v -> VaultUi.confirm(this, "Go to a new board?", null,
@@ -1720,14 +1708,14 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         status.addView(chessNewBoardIcon, newBoardIconLp);
 
         android.widget.ImageView chessSettingsIcon = new android.widget.ImageView(this);
-        chessSettingsIcon.setImageDrawable(getResources().getDrawable(R.drawable.ic_chess_settings, getTheme()));
+        chessSettingsIcon.setImageDrawable(MiniIcons.inked(this, R.drawable.ic_chess_settings));
         chessSettingsIcon.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         chessSettingsIcon.setContentDescription("Chess settings");
         chessSettingsIcon.setOnClickListener(v -> chessOpenSettings());
         status.addView(chessSettingsIcon, new LinearLayout.LayoutParams(UiKit.dp(this, iconBoxDp), UiKit.dp(this, iconBoxDp)));
         chessFixedRows.addView(status);
 
-        chessOpeningLine = chessText("", 13, Color.WHITE);
+        chessOpeningLine = chessText("", 13, Tone.text(Color.WHITE));
         chessOpeningLine.setPadding(48, 0, 48, UiKit.dp(this, 8));
         chessOpeningLine.setSingleLine(true);
         chessOpeningLine.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1736,7 +1724,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
         chessEngineLines = new TextView[5]; // pool sized for the max "Variations shown" setting
         for (int i = 0; i < chessEngineLines.length; i++) {
-            TextView line = chessText("", 13, 0xFF8FBF8F);
+            TextView line = chessText("", 13, Tone.text(0xFF8FBF8F));
             line.setPadding(48, 0, 48, 0);
             line.setSingleLine(true);
             line.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1759,7 +1747,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         String[] labels = {"|‹", "‹", "›", "›|"};
         for (int i = 0; i < labels.length; i++) {
             final int action = i;
-            TextView button = chessText(labels[i], 18, Color.WHITE);
+            TextView button = chessText(labels[i], 18, Tone.text(Color.WHITE));
             // First/last icons line up with the moves grid's own left/right margin;
             // the two middle ones stay centered in their share of the row.
             if (i == 0) {
@@ -1896,7 +1884,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         return chessPuzzleSizing() ? chessBoardTabRowsH : h;
     }
 
-    /** The height the chess section has to fit its board in: the classic home, or Stage's page. */
+    /** The height the chess section has to fit its board in: the Minimal home, or Stage's page. */
     private int chessViewportPx() {
         View frame = homeFocusSink != null ? homeFocusSink : chessPanel;
         return frame == null ? 0 : frame.getHeight();
@@ -1970,7 +1958,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         root.setPadding(2, edgeInset, 2, edgeInset);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.92f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
         dialog.setOnDismissListener(d -> {
             chessAutoResize = autoResize[0];
@@ -2065,9 +2053,9 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(48, 32, 48, 32);
-        TextView labelView = chessText(label, 20, Color.WHITE);
+        TextView labelView = chessText(label, 20, Tone.text(Color.WHITE));
         row.addView(labelView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView value = chessText("", 20, 0xFF8FBF8F);
+        TextView value = chessText("", 20, Tone.text(0xFF8FBF8F));
         row.addView(value, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         valueOut[0] = value;
@@ -2219,7 +2207,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         root.setPadding(2, 32, 2, UiKit.dp(this, UiKit.R_MD));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         // Title and close share one top line — Import/Export/Imported games/Puzzles/Generate
@@ -2321,7 +2309,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         root.addView(body);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         render[0] = () -> {
@@ -2373,7 +2361,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
                             dialog.dismiss();
                             chessSaveAsNewGameMulti(new LinkedHashSet<>(selectedTargets), tagsHolder[0], resultHolder[0]);
                         }));
-                body.addView(chessColoredRow("+ New PGN", Color.WHITE, v -> {
+                body.addView(chessColoredRow("+ New PGN", Tone.text(Color.WHITE), v -> {
                     dialog.dismiss();
                     UiKit.textPrompt(this, "New PGN", "", "Create", true, name -> {
                         new Thread(() -> ChessLibrary.createSource(this, name)).start();
@@ -2386,7 +2374,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
                 rows.setOrientation(LinearLayout.VERTICAL);
                 for (ChessLibrary.SourceSummary s : sourceList) {
                     boolean sel = selectedTargets.contains(s.label);
-                    rows.addView(chessColoredRow(ChessStyle.mark(sel) + s.label, Color.WHITE, v -> {
+                    rows.addView(chessColoredRow(ChessStyle.mark(sel) + s.label, Tone.text(Color.WHITE), v -> {
                         if (!selectedTargets.remove(s.label)) selectedTargets.add(s.label);
                         render[0].run();
                     }));
@@ -2411,15 +2399,15 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(48, 20, 48, 20);
-        TextView back = chessText("←", 22, Color.WHITE);
+        TextView back = chessText("←", 22, Tone.text(Color.WHITE));
         back.setOnClickListener(v -> onBack.run());
         row.addView(back);
-        TextView titleView = chessText(title, 17, Color.WHITE);
+        TextView titleView = chessText(title, 17, Tone.text(Color.WHITE));
         titleView.setTypeface(ChessStyle.font(this), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         titleLp.leftMargin = UiKit.dp(this, 16);
         row.addView(titleView, titleLp);
-        TextView action = chessText(actionLabel, 17, Color.WHITE);
+        TextView action = chessText(actionLabel, 17, Tone.text(Color.WHITE));
         action.setTypeface(ChessStyle.font(this), android.graphics.Typeface.BOLD);
         action.setOnClickListener(v -> onAction.run());
         row.addView(action);
@@ -2503,7 +2491,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
     /** Matches {@code UiKit.promptRow}'s look — the app's one standard popup-row style. */
     private TextView chessSettingsRow(String label, View.OnClickListener listener) {
-        TextView row = chessText(label, 20, Color.WHITE);
+        TextView row = chessText(label, 20, Tone.text(Color.WHITE));
         row.setPadding(48, 32, 48, 32);
         StateListDrawable bg = new StateListDrawable();
         bg.addState(new int[]{android.R.attr.state_pressed}, UiKit.pressedFill());
@@ -2534,7 +2522,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
                 ViewGroup.LayoutParams.MATCH_PARENT, maxScrollerPx));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
@@ -2775,7 +2763,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
 
     private View chessRule() {
         View rule = new View(this);
-        rule.setBackgroundColor(Skin.pick(0xFF303030, 0x26FFFFFF));
+        rule.setBackgroundColor(Tone.fill(Skin.pick(0xFF303030, 0x26FFFFFF)));
         return rule;
     }
 
@@ -3234,7 +3222,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
     private TextView headerChevron(String glyph) {
         TextView t = new TextView(this);
         t.setText(glyph);
-        t.setTextColor(0xFF5C5C5C);
+        t.setTextColor(Tone.text(0xFF5C5C5C));
         t.setTextSize(15);
         t.setTypeface(Fonts.current(this));
         t.setGravity(Gravity.CENTER);
@@ -3286,7 +3274,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
                 }
                 v.setAlpha(0.55f);
                 v.setTranslationZ(12f);
-                ((TextView) v).setTextColor(Color.WHITE);
+                ((TextView) v).setTextColor(Tone.text(Color.WHITE));
                 return true;
             });
             tab.setOnTouchListener(this::onTabTouch);
@@ -3411,7 +3399,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         for (int i = 0; i < row.getChildCount(); i++) {
             TextView tab = (TextView) row.getChildAt(i);
             boolean active = tab.getTag() == homeMode;
-            tab.setTextColor(active ? Color.WHITE : Color.DKGRAY);
+            tab.setTextColor(active ? Tone.text(Color.WHITE) : Tone.text(Color.DKGRAY));
             tab.setTypeface(Typeface.create(base, active ? Typeface.BOLD : Typeface.NORMAL));
         }
     }
@@ -3451,7 +3439,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         TextView row = new TextView(this);
         row.setText(label);
         row.setBackground(rowBackground());
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setPadding(48, 40, 48, 40);
         row.setGravity(Gravity.START);
@@ -3464,7 +3452,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         drawable.addState(new int[]{android.R.attr.state_pressed}, UiKit.pressedFill());
         drawable.setEnterFadeDuration(120);
         drawable.setExitFadeDuration(120);
-        drawable.addState(new int[]{}, new ColorDrawable(Color.BLACK));
+        drawable.addState(new int[]{}, new ColorDrawable(Tone.fill(Color.BLACK)));
         return drawable;
     }
 
@@ -3485,7 +3473,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         });
 
         tipKicker = new TextView(this);
-        tipKicker.setTextColor(Color.parseColor("#5C5C5C"));
+        tipKicker.setTextColor(Tone.text(Color.parseColor("#5C5C5C")));
         tipKicker.setTextSize(11);
         tipKicker.setLetterSpacing(0.2f);
         tipKicker.setTypeface(georgia);
@@ -3493,7 +3481,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
         row.addView(tipKicker);
 
         tipBody = new TextView(this);
-        tipBody.setTextColor(Color.parseColor("#9A9A9A"));
+        tipBody.setTextColor(Tone.text(Color.parseColor("#9A9A9A")));
         tipBody.setTextSize(15);
         tipBody.setLineSpacing(6f, 1f);
         tipBody.setTypeface(georgia);
@@ -3515,8 +3503,8 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
             return;
         }
         boolean warn = entry.kind == Tips.Kind.WARNING;
-        tipKicker.setTextColor(Color.parseColor(warn ? "#B05A50" : "#5C5C5C"));
-        tipBody.setTextColor(Color.parseColor(warn ? "#C88F87" : "#9A9A9A"));
+        tipKicker.setTextColor(Tone.text(Color.parseColor(warn ? "#B05A50" : "#5C5C5C")));
+        tipBody.setTextColor(Tone.text(Color.parseColor(warn ? "#C88F87" : "#9A9A9A")));
         tipKicker.setText(entry.kicker());
         tipBody.setText(entry.text);
         tipRow.setVisibility(View.VISIBLE);
@@ -3566,7 +3554,7 @@ public class MainActivity extends Activity implements SelectionHost, SearchEngin
     private TextView optionRow(Typeface georgia, String label, View.OnClickListener listener) {
         TextView row = new TextView(this);
         row.setText(label);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(georgia);
         row.setPadding(48, 32, 48, 32);

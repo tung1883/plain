@@ -15,7 +15,7 @@ import java.util.List;
  * A recorder window: the full home Recorder section, in a panel. A take runs inline above the
  * list ({@link RecordingSurface}), so recording never leaves the workspace.
  */
-final class RecorderPanel extends PluginPanel implements StageLight {
+final class RecorderPanel extends PluginPanel {
 
     static final int REQ_MIC = 7702;
 
@@ -40,16 +40,10 @@ final class RecorderPanel extends PluginPanel implements StageLight {
         take = new RecordingSurface(ctx, this::onTakeDone);
         int pad = (int) (ctx.getResources().getDisplayMetrics().density * 16);
         take.setPadding(pad, pad, pad, pad);
+        if (Skin.cur().stage) take.setBackgroundColor(StagePalette.cur().page);
         take.setVisibility(View.GONE);
         ((LinearLayout) list.getParent()).addView(take, 0, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-    }
-
-    /** The take surface keeps its dark dials, on a panel of its own. */
-    @Override
-    public void useLightWindow() {
-        take.setBackgroundColor(0xFFF1F2F8);
-        take.setLight(true);
     }
 
     /** "+ New recording" or the live card: show the take here instead of opening a screen. */
@@ -79,7 +73,7 @@ final class RecorderPanel extends PluginPanel implements StageLight {
         closePlayer();
         String[] a = RecorderSection.playerArgs(activity(), id);
         player = new RecorderPlayerView(activity(), a[0], a[1], a[2], a[3], true, this::closePlayer);
-        player.setBackgroundColor(0xFFF1F2F8);
+        player.setBackgroundColor(StagePalette.cur().page);
         root.addView(player, new android.widget.FrameLayout.LayoutParams(-1, -1));
         return true;
     }

@@ -49,7 +49,7 @@ final class Panel extends LinearLayout {
 
         setOrientation(VERTICAL);
         int b = dp(2);
-        setBackground(UiKit.rounded(ctx, Skin.pick(Color.BLACK, 0xFF10141B), Skin.pick(0xFF5A5A5A, 0x59FFFFFF), b,
+        setBackground(UiKit.rounded(ctx, Tone.fill(Skin.pick(Color.BLACK, 0xFF10141B)), Tone.fill(Skin.pick(0xFF5A5A5A, 0x59FFFFFF)), b,
                 Skin.cur().stage ? UiKit.R_MD : UiKit.R_SM));
         setPadding(b, b, b, b); // keep the body off the border so the stroke shows
         UiKit.clipRounded(ctx, this, UiKit.R_SM);
@@ -59,8 +59,9 @@ final class Panel extends LinearLayout {
         // (e.g. the shell's ⌨) can reach into it.
         View inner = content.onCreate(ctx);
 
-        StageKind stageKind = Skin.cur().stage ? StageKind.of(content.kind()) : null;
-        boolean light = stageKind != null && stageKind.light();
+        // A terminal and a computer's screen stay dark in either mode.
+        boolean console = "shell".equals(content.kind()) || "screen".equals(content.kind());
+        boolean light = Skin.cur().light && !console;
 
         // --- title bar ------------------------------------------------
         LinearLayout bar = new LinearLayout(ctx);
@@ -68,14 +69,14 @@ final class Panel extends LinearLayout {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         float r = UiKit.dp(ctx, UiKit.R_SM) - b;
         android.graphics.drawable.GradientDrawable barBg = new android.graphics.drawable.GradientDrawable();
-        barBg.setColor(Skin.pick(0xFF141414, light ? 0xFFF8F9FD : 0xFF171D27));
+        barBg.setColor(light ? Skin.pick(0xFFEBEBEB, 0xFFF8F9FD) : Skin.pick(0xFF141414, 0xFF171D27));
         barBg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         bar.setBackground(barBg);
         bar.setPadding(dp(14), dp(9), dp(6), dp(9));
 
         titleView = new TextView(ctx);
         titleView.setText(content.title());
-        titleView.setTextColor(Skin.pick(0xFFE6E6E6, light ? StagePalette.LIGHT.ink : 0xFFD8E0F0));
+        titleView.setTextColor(light ? Skin.cur().ink : Skin.pick(0xFFE6E6E6, 0xFFD8E0F0));
         titleView.setTextSize(12.5f);
         titleView.setTypeface(Skin.cur().stage ? StageUi.font(ctx, 700) : Fonts.cascadiaMono(ctx));
         titleView.setSingleLine(true);
@@ -91,14 +92,9 @@ final class Panel extends LinearLayout {
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
         }
-        TextView minimise = barButton(ctx, "–", () -> host.onMinimizePanel(this));
-        TextView close = barButton(ctx, "×", () -> host.onClosePanel(this));
-        if (light) {
-            minimise.setTextColor(0xFF5B6478);
-            close.setTextColor(0xFF5B6478);
-        }
-        bar.addView(minimise);
-        bar.addView(close);
+        int glyph = light ? 0xFF5B6478 : 0xFFB0B0B0;
+        bar.addView(barButton(ctx, "–", glyph, () -> host.onMinimizePanel(this)));
+        bar.addView(barButton(ctx, "×", glyph, () -> host.onClosePanel(this)));
 
         bar.setOnTouchListener(this::onBarTouch);
         addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
@@ -106,17 +102,13 @@ final class Panel extends LinearLayout {
 
         // --- body -----------------------------------------------------
         FrameLayout body = new FrameLayout(ctx);
-        body.setBackgroundColor(Skin.pick(Color.BLACK, light ? 0xFFEDEFF7 : 0xFF10141B));
+        body.setBackgroundColor(light ? Skin.pick(Color.WHITE, 0xFFEDEFF7) : Skin.pick(Color.BLACK, 0xFF10141B));
         // Clip the content's own square corners so the panel's rounded border
         // shows at the bottom two corners.
         UiKit.clipRounded(ctx, body, UiKit.R_SM - 1);
         body.addView(inner, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        if (light) {
-            if (content instanceof StageLight) ((StageLight) content).useLightWindow();
-            StageWindowView.lighten(inner);
-        }
     }
 
     void refreshTitle() {
@@ -219,10 +211,10 @@ final class Panel extends LinearLayout {
         return false;
     }
 
-    private TextView barButton(Context ctx, String glyph, Runnable action) {
+    private TextView barButton(Context ctx, String glyph, int ink, Runnable action) {
         TextView t = new TextView(ctx);
         t.setText(glyph);
-        t.setTextColor(0xFFB0B0B0);
+        t.setTextColor(ink);
         t.setTextSize(16);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(12), dp(2), dp(12), dp(4));

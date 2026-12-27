@@ -103,15 +103,15 @@ final class MapSearchOverlay {
         LinearLayout p = new LinearLayout(activity);
         p.setOrientation(LinearLayout.HORIZONTAL);
         p.setGravity(Gravity.CENTER_VERTICAL);
-        p.setBackground(Skin.cur().stage ? StageUi.glass(activity, 0xF2FFFFFF, 0x24283250, 20)
-                : UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
+        p.setBackground(Skin.cur().stage ? StageUi.glass(activity, Tone.pale(0xF2FFFFFF), Tone.pale(0x24283250), 20)
+                : UiKit.rounded(activity, Tone.pale(Color.WHITE), Tone.pale(0xFFBBBBBB), 2f, UiKit.R_SM));
         p.setPadding(UiKit.dp(activity, 12), UiKit.dp(activity, 10),
                 UiKit.dp(activity, 12), UiKit.dp(activity, 10));
         p.addView(new PinIconView(activity, TO_COLOR), new LinearLayout.LayoutParams(
                 UiKit.dp(activity, 16), UiKit.dp(activity, 16)));
         TextView label = new TextView(activity);
         label.setText("Search");
-        label.setTextColor(0xFF555555);
+        label.setTextColor(Tone.pale(0xFF555555));
         label.setTypeface(Fonts.current(activity));
         label.setTextSize(13.5f);
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
@@ -125,7 +125,7 @@ final class MapSearchOverlay {
     private LinearLayout buildCard() {
         LinearLayout c = new LinearLayout(activity);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
+        c.setBackground(UiKit.rounded(activity, Tone.pale(Color.WHITE), Tone.pale(0xFFBBBBBB), 2f, UiKit.R_SM));
         c.setPadding(UiKit.dp(activity, 10), UiKit.dp(activity, 8),
                 UiKit.dp(activity, 10), UiKit.dp(activity, 8));
 
@@ -134,7 +134,7 @@ final class MapSearchOverlay {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(activity);
         title.setText("Directions");
-        title.setTextColor(0xFF888888);
+        title.setTextColor(Tone.pale(0xFF888888));
         title.setTypeface(Fonts.current(activity));
         title.setTextSize(12);
         head.addView(title, new LinearLayout.LayoutParams(
@@ -155,7 +155,7 @@ final class MapSearchOverlay {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         routeInfo = new TextView(activity);
-        routeInfo.setTextColor(Color.BLACK);
+        routeInfo.setTextColor(Tone.pale(Color.BLACK));
         routeInfo.setTextSize(13);
         routeInfo.setTypeface(Fonts.current(activity));
         routeInfo.setGravity(Gravity.CENTER);
@@ -175,7 +175,7 @@ final class MapSearchOverlay {
                 drawCloseIcon(canvas, getWidth(), getHeight());
             }
         };
-        x.setBackground(UiKit.rounded(activity, 0xFFF2F2F2, 0, 0f, 12f));
+        x.setBackground(UiKit.rounded(activity, Tone.pale(0xFFF2F2F2), 0, 0f, 12f));
         x.setOnClickListener(v -> setExpanded(false));
         return x;
     }
@@ -184,7 +184,7 @@ final class MapSearchOverlay {
      *  convention as {@code PinIconView}. */
     private static void drawCloseIcon(Canvas canvas, int w, int h) {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(0xFF777777);
+        paint.setColor(Tone.pale(0xFF777777));
         paint.setStrokeWidth(Math.min(w, h) / 10f);
         paint.setStrokeCap(Paint.Cap.ROUND);
         float pad = Math.min(w, h) * 0.3f;
@@ -212,8 +212,8 @@ final class MapSearchOverlay {
 
         EditText field = new EditText(activity);
         field.setHint(placeholder);
-        field.setTextColor(Color.BLACK);
-        field.setHintTextColor(0xFF999999);
+        field.setTextColor(Tone.pale(Color.BLACK));
+        field.setHintTextColor(Tone.pale(0xFF999999));
         field.setTypeface(Fonts.current(activity));
         field.setTextSize(14);
         field.setBackground(null);
@@ -241,7 +241,7 @@ final class MapSearchOverlay {
 
         TextView useCurrent = new TextView(activity);
         useCurrent.setText("My Location");
-        useCurrent.setTextColor(0xFF2D7FF9);
+        useCurrent.setTextColor(Tone.pale(0xFF2D7FF9));
         useCurrent.setTextSize(12);
         useCurrent.setTypeface(Fonts.current(activity));
         useCurrent.setPadding(UiKit.dp(activity, 6), 0, 0, 0);
@@ -255,7 +255,7 @@ final class MapSearchOverlay {
 
     private View divider() {
         View d = new View(activity);
-        d.setBackgroundColor(0xFFE0E0E0);
+        d.setBackgroundColor(Tone.pale(0xFFE0E0E0));
         d.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(activity, 1)));
         return d;
@@ -286,7 +286,7 @@ final class MapSearchOverlay {
         for (Place place : hits) {
             TextView row = new TextView(activity);
             row.setText(place.name);
-            row.setTextColor(Color.BLACK);
+            row.setTextColor(Tone.pale(Color.BLACK));
             row.setTypeface(Fonts.current(activity));
             row.setTextSize(14);
             row.setPadding(UiKit.dp(activity, 4), UiKit.dp(activity, 8),

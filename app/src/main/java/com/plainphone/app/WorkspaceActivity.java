@@ -73,7 +73,7 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
 
         TextView add = new TextView(this);
         add.setText("+");
-        add.setTextColor(Color.WHITE);
+        add.setTextColor(Tone.text(Color.WHITE));
         add.setTextSize(24);
         add.setTypeface(Fonts.cascadiaMono(this));
         add.setGravity(Gravity.CENTER);
@@ -111,7 +111,7 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
         taskbar.setPadding(dp(8), dp(6), dp(8), dp(6));
         taskbarScroller = new HorizontalScrollView(this);
         taskbarScroller.setHorizontalScrollBarEnabled(false);
-        taskbarScroller.setBackgroundColor(Skin.pick(0xFF0C0C0C, 0x33000000));
+        taskbarScroller.setBackgroundColor(Tone.fill(Skin.pick(0xFF0C0C0C, 0x33000000)));
         taskbarScroller.addView(taskbar);
         taskbarScroller.setVisibility(View.GONE);
         root.addView(taskbarScroller, new LinearLayout.LayoutParams(
@@ -300,7 +300,7 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
         final android.widget.EditText f = new android.widget.EditText(this);
         f.setText(initial == null ? "" : initial);
         f.setSelectAllOnFocus(true);
-        f.setTextColor(Color.WHITE);
+        f.setTextColor(Tone.text(Color.WHITE));
         int p = dp(16);
         f.setPadding(p, p, p, p);
         new android.app.AlertDialog.Builder(this)
@@ -454,11 +454,11 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
             hidden++;
             TextView chip = new TextView(this);
             chip.setText(p.content.title());
-            chip.setTextColor(0xFFD0D0D0);
+            chip.setTextColor(Tone.text(0xFFD0D0D0));
             chip.setTextSize(12);
             chip.setTypeface(Fonts.cascadiaMono(this));
             chip.setSingleLine(true);
-            chip.setBackground(UiKit.rounded(this, 0xFF1A1A1A, 0xFF2C2C2C, 1f, UiKit.R_XS));
+            chip.setBackground(UiKit.rounded(this, Tone.fill(0xFF1A1A1A), Tone.fill(0xFF2C2C2C), 1f, UiKit.R_XS));
             chip.setPadding(dp(14), dp(8), dp(14), dp(8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -486,7 +486,7 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
     private void buildPopup(View anchor, String[] items, Pick pick, int xoff, int grav) {
         LinearLayout menu = new LinearLayout(this);
         menu.setOrientation(LinearLayout.VERTICAL);
-        menu.setBackground(UiKit.rounded(this, Color.BLACK, Skin.pick(0xFF3A3A3A, 0x4DFFFFFF), 1.5f, UiKit.R_SM));
+        menu.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(Skin.pick(0xFF3A3A3A, 0x4DFFFFFF)), 1.5f, UiKit.R_SM));
         UiKit.clipRounded(this, menu, UiKit.R_SM);
         int pad = dp(6);
         menu.setPadding(pad, pad, pad, pad);
@@ -498,7 +498,7 @@ public class WorkspaceActivity extends Activity implements DevService.StateListe
         for (String item : items) {
             TextView row = new TextView(this);
             row.setText(item);
-            row.setTextColor(0xFFE6E6E6);
+            row.setTextColor(Tone.text(0xFFE6E6E6));
             row.setTextSize(14);
             row.setTypeface(Fonts.cascadiaMono(this));
             row.setPadding(dp(16), dp(12), dp(16), dp(12));

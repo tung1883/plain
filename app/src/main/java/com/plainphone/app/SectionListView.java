@@ -16,7 +16,7 @@ import java.util.List;
  * (Notes / To-do / Recorder) use this so they match the normal UI.
  */
 @SuppressLint("ViewConstructor")
-final class SectionListView extends ListView implements StageLight {
+final class SectionListView extends ListView {
 
     interface Provider {
         void fill(List<Object> rows);
@@ -58,11 +58,6 @@ final class SectionListView extends ListView implements StageLight {
 
     private SearchResult resultAt(int position) {
         return stage != null ? stage.resultAt(position) : adapter.resultAt(position);
-    }
-
-    @Override
-    public void useLightWindow() {
-        if (stage != null) stage.setPalette(StagePalette.LIGHT);
     }
 
     @Override

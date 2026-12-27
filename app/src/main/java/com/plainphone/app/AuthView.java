@@ -180,7 +180,7 @@ final class AuthView extends FrameLayout {
             b.code.setText(code.length() > 1 ? code.substring(0, mid) + " " + code.substring(mid) : code);
             int left = Totp.secondsLeft(now, b.account.uri.period);
             b.left.setText(left + "s");
-            b.left.setTextColor(left <= 5 ? 0xFFFF6B6B : Skin.cur().dim);
+            b.left.setTextColor(left <= 5 ? Tone.text(0xFFFF6B6B) : Skin.cur().dim);
         }
     }
 

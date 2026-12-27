@@ -71,7 +71,7 @@ public class AutoCodeActivity extends Activity {
         code.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         code.setMinLines(14);
-        code.setBackground(UiKit.rounded(this, Skin.pick(0xFF000000, 0x8C141A30), CloudUi.edge(), 1f, 12));
+        code.setBackground(UiKit.rounded(this, Tone.fill(Skin.pick(0xFF000000, 0x8C141A30)), CloudUi.edge(), 1f, 12));
         int pad = CloudUi.dp(this, 12);
         code.setPadding(pad, pad, pad, pad);
         column.addView(code, CloudUi.spaced(this, 10));

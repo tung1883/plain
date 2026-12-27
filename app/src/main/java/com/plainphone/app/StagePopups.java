@@ -15,6 +15,8 @@ import android.widget.TextView;
  */
 final class StagePopups {
 
+    private static final int TILE_COLUMNS = 4;
+
     private final FrameLayout host;
     private FrameLayout open;
 
@@ -42,10 +44,10 @@ final class StagePopups {
         return true;
     }
 
-    /** A dark frosted card sitting above the dock, with a heading. */
+    /** A card sitting above the dock, with a heading. */
     Card bottom(String heading, String aside) {
         Context c = host.getContext();
-        Card card = new Card(c, false);
+        Card card = new Card(c);
         card.heading(heading, aside);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP, Gravity.BOTTOM);
         p.leftMargin = p.rightMargin = dp(11);
@@ -55,15 +57,15 @@ final class StagePopups {
         return card;
     }
 
-    /** A dark card in the middle of the screen, led by a picture and a name: the menu of one thing. */
+    /** A card in the middle of the screen, led by a picture and a name: the menu of one thing. */
     Card center(View face, CharSequence name) {
         Context c = host.getContext();
-        Card card = new Card(c, false);
+        Card card = new Card(c);
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(dp(9), dp(7), dp(9), dp(9));
         if (face != null) head.addView(face, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        TextView title = StageViews.line(c, name, 15, 0xFFFFFFFF, 700);
+        TextView title = StageViews.line(c, name, 15, card.ink, 700);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
         if (face != null) tp.leftMargin = dp(11);
         head.addView(title, tp);
@@ -74,10 +76,26 @@ final class StagePopups {
         return card;
     }
 
-    /** A light card dropping from the menu bar. */
+    /** A card in the middle of the screen with a heading and an x, no wider than {@code maxWidthDp}. */
+    Card middle(String heading, int maxWidthDp) {
+        Context c = host.getContext();
+        Card card = new Card(c);
+        LinearLayout line = card.heading(heading, null);
+        line.setPadding(dp(9), 0, 0, 0);
+        line.addView(StageViews.iconButton(c, StageIcon.CLOSE, Tone.text(0xB3FFFFFF), 14, "Close", this::dismiss),
+                new LinearLayout.LayoutParams(dp(42), dp(42)));
+        int across = host.getWidth() > 0 ? host.getWidth() : c.getResources().getDisplayMetrics().widthPixels;
+        int room = across - host.getPaddingLeft() - host.getPaddingRight() - 2 * dp(11);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.min(room, dp(maxWidthDp)), StageViews.WRAP, Gravity.CENTER);
+        p.topMargin = p.bottomMargin = dp(8);
+        show(card, p, 0x80080C1C);
+        return card;
+    }
+
+    /** A card dropping from the menu bar. */
     Card drop(String heading, int topPx) {
         Context c = host.getContext();
-        Card card = new Card(c, true);
+        Card card = new Card(c);
         card.heading(heading, null);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP, Gravity.TOP);
         p.leftMargin = p.rightMargin = dp(10);
@@ -91,7 +109,7 @@ final class StagePopups {
         dismiss();
         Context c = host.getContext();
         FrameLayout layer = new FrameLayout(c);
-        layer.setBackgroundColor(dim);
+        layer.setBackgroundColor(Tone.scrim(dim));
         layer.setOnClickListener(v -> dismiss());
         ScrollView scroll = new ScrollView(c);
         scroll.setBackground(card.background());
@@ -100,9 +118,6 @@ final class StagePopups {
         scroll.addView(card.rows);
         card.rows.setClickable(true);   // taps between rows must not fall through to the scrim
         layer.addView(scroll, p);
-        card.scroll = scroll;
-        card.place = p;
-        card.restBottom = p.bottomMargin;
         host.addView(layer, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         open = layer;
         changed.run();
@@ -115,24 +130,13 @@ final class StagePopups {
         final LinearLayout rows;
         /** Where new rows go: the card itself, or a part of it that can be rebuilt. */
         private LinearLayout dest;
-        ScrollView scroll;
-        FrameLayout.LayoutParams place;
-        int restBottom;
-
-        /** With the keyboard up the card drops to the screen's foot; the dock's gap is only for when it is down. */
-        void typing(boolean on) {
-            if (place == null || scroll == null) return;
-            place.bottomMargin = on ? dp(8) : restBottom;
-            scroll.setLayoutParams(place);
-        }
-        private final boolean light;
+        private final boolean light = Skin.cur().light;
         private final int ink;
         private final int dim;
 
-        private Card(Context c, boolean light) {
-            this.light = light;
-            this.ink = light ? 0xFF1B2030 : 0xFFFFFFFF;
-            this.dim = light ? 0xFF6A7488 : 0xA6FFFFFF;
+        private Card(Context c) {
+            this.ink = Skin.cur().ink;
+            this.dim = Skin.cur().dim;
             rows = new LinearLayout(c);
             rows.setOrientation(LinearLayout.VERTICAL);
             rows.setPadding(dp(9), dp(9), dp(9), dp(9));
@@ -168,15 +172,13 @@ final class StagePopups {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
             lp.setMargins(dp(4), 0, dp(4), dp(6));
             rows.addView(box, lp);
-            box.setOnFocusChangeListener((v, focused) -> typing(focused));
         }
 
         private Drawable background() {
-            return light ? StageUi.glass(host.getContext(), 0xF2FFFFFF, 0x40FFFFFF, 20)
-                    : StageUi.glass(host.getContext(), 0xF21C2238, 0x38FFFFFF, 22);
+            return StageUi.popup(host.getContext(), 22);
         }
 
-        private void heading(String heading, String aside) {
+        private LinearLayout heading(String heading, String aside) {
             Context c = host.getContext();
             LinearLayout line = new LinearLayout(c);
             line.setGravity(Gravity.CENTER_VERTICAL);
@@ -185,6 +187,7 @@ final class StagePopups {
                     new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
             if (aside != null) line.addView(StageViews.line(c, aside, 11, dim, 500));
             rows.addView(line);
+            return line;
         }
 
         /** A computer: tile, name, address, state. */
@@ -209,7 +212,7 @@ final class StagePopups {
         void action(String icon, String label, String detail, boolean destructive, Runnable click) {
             Context c = host.getContext();
             LinearLayout row = row(click);
-            int colour = destructive ? (light ? 0xFFD83A4A : 0xFFFF8A8A) : ink;
+            int colour = destructive ? (light ? 0xFFB9283A : 0xFFFF8A8A) : ink;
             row.addView(StageViews.icon(c, icon, colour, 2.1f, 18), new LinearLayout.LayoutParams(dp(18), dp(18)));
             row.addView(words(label, detail, colour), wordsParams());
             dest.addView(row);
@@ -231,12 +234,18 @@ final class StagePopups {
             dest.addView(t);
         }
 
-        /** Windows as a grid of tiles with their names under them. */
+        /** Windows as a grid of tiles with their names under them, in equal columns that fill the card. */
         void tiles(java.util.List<StageKind> kinds, java.util.function.Consumer<StageKind> click) {
             Context c = host.getContext();
-            FlowLayout flow = new FlowLayout(c, dp(4), dp(6));
-            flow.setPadding(dp(2), dp(2), dp(2), dp(2));
-            for (StageKind k : kinds) {
+            LinearLayout row = null;
+            for (int i = 0; i < kinds.size(); i++) {
+                StageKind k = kinds.get(i);
+                if (i % TILE_COLUMNS == 0) {
+                    row = new LinearLayout(c);
+                    LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
+                    if (i > 0) rp.topMargin = dp(6);
+                    dest.addView(row, rp);
+                }
                 LinearLayout cell = new LinearLayout(c);
                 cell.setOrientation(LinearLayout.VERTICAL);
                 cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -245,13 +254,16 @@ final class StagePopups {
                 cell.addView(StageViews.tile(c, k.top, k.bottom, k.icon, 46), new LinearLayout.LayoutParams(dp(46), dp(46)));
                 TextView name = StageViews.line(c, k.label, 11, ink, 600);
                 name.setGravity(Gravity.CENTER);
-                LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(dp(68), StageViews.WRAP);
+                LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
                 np.topMargin = dp(5);
                 cell.addView(name, np);
                 cell.setOnClickListener(v -> { dismiss(); click.accept(k); });
-                flow.addView(cell, new android.view.ViewGroup.LayoutParams(dp(72), android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+                row.addView(cell, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
             }
-            dest.addView(flow);
+            // Empty cells keep a short last row in line with the columns above it.
+            for (int i = kinds.size(); row != null && i % TILE_COLUMNS != 0; i++) {
+                row.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1f));
+            }
         }
 
         void divider() {

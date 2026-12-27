@@ -113,12 +113,12 @@ final class CloudPanel implements PanelContent {
                 line.addView(tile(a), tp);
             }
             for (int pad = n % cols; line != null && pad != 0 && pad < cols; pad++) line.addView(new View(ctx), new LinearLayout.LayoutParams(0, 1, 1f));
-            TextView add = StageViews.text(ctx, "+  Add a service", 13, StagePalette.DARK.dim, 700);
+            TextView add = StageViews.text(ctx, "+  Add a service", 13, StagePalette.cur().dim, 700);
             add.setGravity(Gravity.CENTER);
             add.setPadding(0, dp(16), 0, dp(16));
             GradientDrawable dash = new GradientDrawable();
             dash.setCornerRadius(dp(14));
-            dash.setStroke(dp(1), 0x55FFFFFF, dp(5), dp(4));
+            dash.setStroke(dp(1), Tone.fill(0x55FFFFFF), dp(5), dp(4));
             add.setBackground(dash);
             add.setOnClickListener(v -> ctx.startActivity(new Intent(ctx, CloudAddActivity.class)));
             LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
@@ -131,7 +131,7 @@ final class CloudPanel implements PanelContent {
     // --- one account, inside the window --------------------------------
 
     private TextView sectionHead(String label) {
-        TextView h = StageViews.text(ctx, label, 11, StagePalette.DARK.dim, 800);
+        TextView h = StageViews.text(ctx, label, 11, StagePalette.cur().dim, 800);
         h.setPadding(dp(4), dp(16), 0, dp(6));
         return h;
     }
@@ -141,9 +141,9 @@ final class CloudPanel implements PanelContent {
         CloudReport r = e.report;
         CloudReport.Health h = r == null ? CloudReport.Health.UNKNOWN : r.health();
 
-        TextView back = StageViews.text(ctx, a.displayKind() + "  ·  " + a.label, 14, 0xFFFFFFFF, 700);
+        TextView back = StageViews.text(ctx, a.displayKind() + "  ·  " + a.label, 14, Tone.text(0xFFFFFFFF), 700);
         back.setGravity(Gravity.CENTER_VERTICAL);
-        StageIcon arrow = new StageIcon(StageIcon.BACK, 0xFFFFFFFF, 2.2f);
+        StageIcon arrow = new StageIcon(StageIcon.BACK, Tone.text(0xFFFFFFFF), 2.2f);
         arrow.setBounds(0, 0, dp(18), dp(18));
         back.setCompoundDrawables(arrow, null, null, null);
         back.setCompoundDrawablePadding(dp(10));
@@ -152,20 +152,20 @@ final class CloudPanel implements PanelContent {
         column.addView(back);
 
         if (r == null) {
-            column.addView(StageViews.text(ctx, e.error != null ? "Could not load: " + e.error : "Loading…", 13, StagePalette.DARK.dim, 500));
+            column.addView(StageViews.text(ctx, e.error != null ? "Could not load: " + e.error : "Loading…", 13, StagePalette.cur().dim, 500));
             return;
         }
 
         LinearLayout head = new LinearLayout(ctx);
         head.setOrientation(LinearLayout.VERTICAL);
         head.setPadding(dp(14), dp(12), dp(14), dp(12));
-        head.setBackground(StageUi.glass(ctx, 0x24FFFFFF, h == CloudReport.Health.BAD ? 0xFFFF6B6B : h == CloudReport.Health.WARN ? 0xFFFFB347 : 0x38FFFFFF, 14));
+        head.setBackground(StageUi.glass(ctx, Tone.fill(0x24FFFFFF), h == CloudReport.Health.BAD ? 0xFFFF6B6B : h == CloudReport.Health.WARN ? 0xFFFFB347 : Tone.fill(0x38FFFFFF), 14));
         LinearLayout top = new LinearLayout(ctx);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(StageViews.text(ctx, r.value, 30, 0xFFFFFFFF, 800), new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+        top.addView(StageViews.text(ctx, r.value, 30, Tone.text(0xFFFFFFFF), 800), new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         top.addView(CloudUi.status(ctx, h, 20));
         head.addView(top);
-        head.addView(StageViews.text(ctx, r.label, 12.5f, StagePalette.DARK.dim, 500));
+        head.addView(StageViews.text(ctx, r.label, 12.5f, StagePalette.cur().dim, 500));
         if (r.trend != null && r.trend.length > 1) {
             Trend tr = new Trend(ctx, r.trend, 0xFF8F9BFF);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, dp(34));
@@ -186,8 +186,8 @@ final class CloudPanel implements PanelContent {
                 row.addView(StageViews.dot(ctx, i.health == CloudReport.Health.BAD ? 0xFFFF6B6B : StageViews.WARN, 10), new LinearLayout.LayoutParams(dp(10), dp(10)));
                 LinearLayout words = new LinearLayout(ctx);
                 words.setOrientation(LinearLayout.VERTICAL);
-                words.addView(StageViews.line(ctx, i.title, 14, 0xFFFFFFFF, 700));
-                if (i.detail != null && !i.detail.isEmpty()) words.addView(StageViews.line(ctx, i.detail, 11.5f, StagePalette.DARK.dim, 500));
+                words.addView(StageViews.line(ctx, i.title, 14, Tone.text(0xFFFFFFFF), 700));
+                if (i.detail != null && !i.detail.isEmpty()) words.addView(StageViews.line(ctx, i.detail, 11.5f, StagePalette.cur().dim, 500));
                 LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
                 wp.leftMargin = dp(12);
                 row.addView(words, wp);
@@ -210,9 +210,9 @@ final class CloudPanel implements PanelContent {
                 LinearLayout cell = new LinearLayout(ctx);
                 cell.setOrientation(LinearLayout.VERTICAL);
                 cell.setPadding(dp(12), dp(10), dp(12), dp(10));
-                cell.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 12));
-                cell.addView(StageViews.line(ctx, kpi.value, 17, 0xFFFFFFFF, 800));
-                cell.addView(StageViews.line(ctx, kpi.label, 11, StagePalette.DARK.dim, 500));
+                cell.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 12));
+                cell.addView(StageViews.line(ctx, kpi.value, 17, Tone.text(0xFFFFFFFF), 800));
+                cell.addView(StageViews.line(ctx, kpi.label, 11, StagePalette.cur().dim, 500));
                 LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
                 cp.leftMargin = k % 2 == 1 ? dp(8) : 0;
                 line.addView(cell, cp);
@@ -226,11 +226,11 @@ final class CloudPanel implements PanelContent {
                 box.setOrientation(LinearLayout.VERTICAL);
                 box.setPadding(dp(4), dp(4), dp(4), dp(8));
                 LinearLayout label = new LinearLayout(ctx);
-                label.addView(StageViews.line(ctx, m.label, 12.5f, 0xFFFFFFFF, 600), new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
-                label.addView(StageViews.line(ctx, m.value, 12.5f, StagePalette.DARK.dim, 600));
+                label.addView(StageViews.line(ctx, m.label, 12.5f, Tone.text(0xFFFFFFFF), 600), new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
+                label.addView(StageViews.line(ctx, m.value, 12.5f, StagePalette.cur().dim, 600));
                 box.addView(label);
                 LinearLayout track = new LinearLayout(ctx);
-                track.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x00000000, 4));
+                track.setBackground(StageUi.glass(ctx, Tone.fill(0x24FFFFFF), 0x00000000, 4));
                 View fill = new View(ctx);
                 fill.setBackground(StageUi.glass(ctx, m.part >= CloudReport.NEARLY_FULL ? 0xFFFFB347 : 0xFF8F9BFF, 0, 4));
                 track.addView(fill, new LinearLayout.LayoutParams(0, dp(7), (float) Math.max(0.001, m.part)));
@@ -247,10 +247,10 @@ final class CloudPanel implements PanelContent {
             for (int k = 0; k < Math.min(8, r.events.size()); k++) column.addView(CloudUi.eventRow(ctx, r.events.get(k)));
         }
 
-        TextView more = StageViews.text(ctx, "Logs and actions  ›", 13, 0xFFFFFFFF, 700);
+        TextView more = StageViews.text(ctx, "Logs and actions  ›", 13, Tone.text(0xFFFFFFFF), 700);
         more.setGravity(Gravity.CENTER);
         more.setPadding(0, dp(12), 0, dp(12));
-        more.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
+        more.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         more.setOnClickListener(v -> CloudUi.openService(ctx, a));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP);
         mp.topMargin = dp(16);
@@ -261,25 +261,25 @@ final class CloudPanel implements PanelContent {
         LinearLayout b = new LinearLayout(ctx);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setPadding(dp(14), dp(12), dp(14), dp(12));
-        b.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
+        b.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         View dot = StageViews.dot(ctx, need > 0 ? StageViews.WARN : StageViews.LIVE, 12);
         b.addView(dot, new LinearLayout.LayoutParams(dp(12), dp(12)));
         LinearLayout words = new LinearLayout(ctx);
         words.setOrientation(LinearLayout.VERTICAL);
         String head = empty ? "No services yet" : need == 0 ? "All clear" : need == 1 ? "1 thing needs you" : need + " things need you";
-        words.addView(StageViews.text(ctx, head, 14.5f, StagePalette.DARK.ink, 700));
+        words.addView(StageViews.text(ctx, head, 14.5f, StagePalette.cur().ink, 700));
         String sub = empty ? "Add GitHub, Vercel, Supabase and more" : need == 0 ? "Nothing failing right now" : first;
-        TextView s = StageViews.line(ctx, sub, 12, StagePalette.DARK.dim, 500);
+        TextView s = StageViews.line(ctx, sub, 12, StagePalette.cur().dim, 500);
         s.setPadding(0, dp(3), 0, 0);
         words.addView(s);
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f);
         wp.leftMargin = dp(12);
         b.addView(words, wp);
         if (need > 0 && firstBad != null) {
-            TextView open = StageViews.text(ctx, "Open", 13, 0xFFFFFFFF, 700);
+            TextView open = StageViews.text(ctx, "Open", 13, Tone.text(0xFFFFFFFF), 700);
             open.setGravity(Gravity.CENTER);
             open.setPadding(dp(14), dp(8), dp(14), dp(8));
-            open.setBackground(StageViews.pressable(ctx, 0x33FFFFFF, 0x40FFFFFF, 15));
+            open.setBackground(StageViews.pressable(ctx, Tone.fill(0x33FFFFFF), Tone.fill(0x40FFFFFF), 15));
             open.setOnClickListener(v -> { openId = firstBad; render(); });
             b.addView(open);
         }
@@ -290,25 +290,25 @@ final class CloudPanel implements PanelContent {
         CloudStore.Entry e = CloudStore.entry(a.id);
         CloudReport r = e.report;
         CloudReport.Health h = r == null ? CloudReport.Health.UNKNOWN : r.health();
-        int ring = h == CloudReport.Health.BAD ? 0xFFFF6B6B : h == CloudReport.Health.WARN ? 0xFFFFB347 : 0x38FFFFFF;
+        int ring = h == CloudReport.Health.BAD ? 0xFFFF6B6B : h == CloudReport.Health.WARN ? 0xFFFFB347 : Tone.fill(0x38FFFFFF);
         LinearLayout t = new LinearLayout(ctx);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(dp(12), dp(11), dp(12), dp(10));
-        GradientDrawable back = StageUi.glass(ctx, 0x24FFFFFF, ring, 14);
-        if (ring != 0x38FFFFFF) back.setStroke(dp(2), ring);
+        GradientDrawable back = StageUi.glass(ctx, Tone.fill(0x24FFFFFF), ring, 14);
+        if (h == CloudReport.Health.BAD || h == CloudReport.Health.WARN) back.setStroke(dp(2), ring);
         t.setBackground(back);
         LinearLayout head = new LinearLayout(ctx);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(StageViews.line(ctx, a.displayKind(), 13, StagePalette.DARK.ink, 700),
+        head.addView(StageViews.line(ctx, a.displayKind(), 13, StagePalette.cur().ink, 700),
                 new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
         head.addView(CloudUi.status(ctx, h, 14));
         t.addView(head);
-        TextView who = StageViews.line(ctx, a.label, 11, StagePalette.DARK.dim, 500);
+        TextView who = StageViews.line(ctx, a.label, 11, StagePalette.cur().dim, 500);
         who.setPadding(0, dp(2), 0, dp(6));
         t.addView(who);
         String value = r == null ? (e.error != null ? "offline" : "…") : r.value;
-        t.addView(StageViews.line(ctx, value, 22, StagePalette.DARK.ink, 800));
-        t.addView(StageViews.line(ctx, r == null ? (e.error != null ? "tap to retry" : "loading") : r.label, 11.5f, StagePalette.DARK.dim, 500));
+        t.addView(StageViews.line(ctx, value, 22, StagePalette.cur().ink, 800));
+        t.addView(StageViews.line(ctx, r == null ? (e.error != null ? "tap to retry" : "loading") : r.label, 11.5f, StagePalette.cur().dim, 500));
         if (r != null && r.trend != null && r.trend.length > 1) {
             Trend tr = new Trend(ctx, r.trend, h == CloudReport.Health.BAD ? 0xFFFF6B6B : 0xFF8F9BFF);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, dp(22));

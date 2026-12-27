@@ -22,7 +22,7 @@ import java.util.List;
  * by a {@link LockGate} whenever the vault is locked; re-gates live when the
  * vault auto-locks (a {@link VaultSession.Listener}).
  */
-final class VaultPanel implements PanelContent, VaultSession.Listener, StageLight, SelBarHost {
+final class VaultPanel implements PanelContent, VaultSession.Listener, SelBarHost {
 
     private Context ctx;
     private FrameLayout root;
@@ -41,7 +41,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
     private final java.util.LinkedHashSet<String> picked = new java.util.LinkedHashSet<>();
     private java.util.List<VaultStore.Entry> shown = new java.util.ArrayList<>();
     private String query = "";
-    private StagePalette pal = StagePalette.DARK;
+    private StagePalette pal = StagePalette.cur();
 
     @Override public String kind() { return "vault"; }
     @Override public String title() { return "Vault"; }
@@ -144,20 +144,6 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
 
     private int dp(float v) { return StageViews.dp(ctx, v); }
 
-    @Override
-    public void useLightWindow() {
-        pal = StagePalette.LIGHT;
-        if (browser != null) {
-            browser.setBackgroundColor(0xFFF1F2F8);
-            crumb.setTextColor(pal.dim);
-            searchBox.setTextColor(pal.ink);
-            searchBox.setHintTextColor(pal.dim);
-            searchBox.setBackground(StageUi.glass(ctx, 0xFFFFFFFF, 0x24283250, 14));
-            note.setTextColor(pal.dim);
-            load();
-        }
-    }
-
     private void buildBrowser() {
         browser = new LinearLayout(ctx);
         browser.setOrientation(LinearLayout.VERTICAL);
@@ -166,12 +152,12 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         strip.setGravity(Gravity.CENTER_VERTICAL);
         strip.setPadding(dp(14), dp(8), dp(14), dp(8));
         strip.setBackgroundColor(0x226D5EF5);
-        strip.addView(StageViews.icon(ctx, StageIcon.LOCK, StageUi.VIOLET, 2f, 15), new LinearLayout.LayoutParams(dp(15), dp(15)));
+        strip.addView(StageViews.icon(ctx, StageIcon.LOCK, Skin.cur().light ? 0xFF4B3DCA : 0xFFC9C2FF, 2f, 15), new LinearLayout.LayoutParams(dp(15), dp(15)));
         int auto = Config.getVaultAutoLockSeconds(ctx);
-        TextView state = StageViews.text(ctx, auto > 0 ? "Unlocked · locks after " + (auto % 60 == 0 ? (auto / 60) + " min" : auto + " s") : "Unlocked", 12.5f, StageUi.VIOLET, 700);
+        TextView state = StageViews.text(ctx, auto > 0 ? "Unlocked · locks after " + (auto % 60 == 0 ? (auto / 60) + " min" : auto + " s") : "Unlocked", 12.5f, Skin.cur().light ? 0xFF4B3DCA : 0xFFC9C2FF, 700);
         state.setPadding(dp(8), 0, 0, 0);
         strip.addView(state, new LinearLayout.LayoutParams(0, StageViews.WRAP, 1f));
-        TextView lockNow = StageViews.text(ctx, "Lock now", 12.5f, StageUi.VIOLET, 700);
+        TextView lockNow = StageViews.text(ctx, "Lock now", 12.5f, Skin.cur().light ? 0xFF4B3DCA : 0xFFC9C2FF, 700);
         lockNow.setPaintFlags(lockNow.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
         lockNow.setOnClickListener(v -> PluginLock.requestLock((android.app.Activity) ctx,
                 java.util.EnumSet.of(HomeMode.VAULT), this::refreshGate));
@@ -187,9 +173,9 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         searchBox.setSingleLine(true);
         searchBox.setTextSize(14);
         searchBox.setTypeface(StageUi.font(ctx, 500));
-        searchBox.setTextColor(StagePalette.DARK.ink);
-        searchBox.setHintTextColor(StagePalette.DARK.dim);
-        searchBox.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
+        searchBox.setTextColor(StagePalette.cur().ink);
+        searchBox.setHintTextColor(StagePalette.cur().dim);
+        searchBox.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         searchBox.setPadding(dp(14), dp(10), dp(14), dp(10));
         searchBox.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -200,7 +186,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         sp.setMargins(dp(10), dp(8), dp(10), dp(2));
         browser.addView(searchBox, sp);
 
-        crumb = StageViews.text(ctx, "Overview", 12.5f, StagePalette.DARK.dim, 700);
+        crumb = StageViews.text(ctx, "Overview", 12.5f, StagePalette.cur().dim, 700);
         crumb.setPadding(dp(14), dp(8), dp(14), dp(4));
         crumb.setOnClickListener(v -> { if (!trail.isEmpty()) { trail.remove(trail.size() - 1); load(); } });
         browser.addView(crumb);
@@ -249,7 +235,7 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         gridBox.addView(fab, fl);
         browser.addView(gridBox, new LinearLayout.LayoutParams(StageViews.MATCH, 0, 1f));
 
-        note = StageViews.text(ctx, "", 12, StagePalette.DARK.dim, 500);
+        note = StageViews.text(ctx, "", 12, StagePalette.cur().dim, 500);
         note.setPadding(dp(14), dp(10), dp(14), dp(10));
         note.setVisibility(View.GONE);
         browser.addView(note);
@@ -281,8 +267,8 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
         t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER_HORIZONTAL);
         t.setPadding(dp(6), dp(10), dp(6), dp(8));
-        GradientDrawable back = StageUi.glass(ctx, on ? 0x226D5EF5 : (pal.light ? 0xFFFFFFFF : 0x24FFFFFF),
-                on ? StageUi.VIOLET : (pal.light ? 0x1F283250 : 0x38FFFFFF), 14);
+        GradientDrawable back = StageUi.glass(ctx, on ? 0x226D5EF5 : (pal.box),
+                on ? StageUi.VIOLET : (pal.edge), 14);
         if (on) back.setStroke(dp(2), StageUi.VIOLET);
         t.setBackground(back);
         String mime = e.mimeType == null ? "" : e.mimeType;
@@ -357,7 +343,6 @@ final class VaultPanel implements PanelContent, VaultSession.Listener, StageLigh
                     exitSelection();
                 }, "Cancel", null)));
         selBar.bind(this, ids, actions);
-        selBar.useLightWindow();
     }
 
     private boolean anyFolder() {

@@ -35,14 +35,14 @@ final class HandwritingView extends View {
     HandwritingView(Context ctx) {
         super(ctx);
         setBackground(UiKit.rounded(ctx, PanelKit.KEY, PanelKit.LINE, 1f, 12));
-        line.setColor(0xFFFFFFFF);
+        line.setColor(PanelKit.fill(0xFFFFFFFF));
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(PanelKit.dp(ctx, 3));
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
-        hint.setColor(0xFF3C3C3C);
+        hint.setColor(PanelKit.fill(0xFF3C3C3C));
         hint.setLetterSpacing(0.1f);
-        base.setColor(0xFF2F2F2F);
+        base.setColor(PanelKit.fill(0xFF2F2F2F));
         base.setStyle(Paint.Style.STROKE);
         base.setStrokeWidth(PanelKit.dp(ctx, 1));
         base.setPathEffect(new android.graphics.DashPathEffect(

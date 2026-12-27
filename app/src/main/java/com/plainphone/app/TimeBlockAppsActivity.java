@@ -59,7 +59,7 @@ public class TimeBlockAppsActivity extends Activity {
                 TextView view = (TextView) super.getView(position, convertView, parent);
                 view.setText(labels.get(position));
                 view.setBackground(rowBackground());
-                view.setTextColor(Color.WHITE);
+                view.setTextColor(Tone.text(Color.WHITE));
                 view.setTextSize(20);
                 view.setPadding(48, 32, 48, 32);
                 view.setGravity(Gravity.START);

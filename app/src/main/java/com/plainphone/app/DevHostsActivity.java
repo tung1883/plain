@@ -46,19 +46,19 @@ public class DevHostsActivity extends Activity {
         font = Fonts.current(this);
         root.removeAllViews();
 
-        root.addView(row("+ Add device", "scan or paste a link", Color.GRAY,
+        root.addView(row("+ Add device", "scan or paste a link", Tone.text(Color.GRAY),
                 v -> startActivity(new Intent(this, DevPairActivity.class))));
 
         List<DevHost> hosts = DevHost.all(this);
         if (!hosts.isEmpty()) {
-            root.addView(row("Workspace", "windows across your devices", Color.WHITE,
+            root.addView(row("Workspace", "windows across your devices", Tone.text(Color.WHITE),
                     v -> startActivity(new Intent(this, WorkspaceActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))));
         }
         if (hosts.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText("No devices yet. Run “plaind pair” on a machine, then add it here.");
-            empty.setTextColor(Color.GRAY);
+            empty.setTextColor(Tone.text(Color.GRAY));
             empty.setTextSize(14);
             empty.setTypeface(font);
             empty.setPadding(48, 40, 48, 40);
@@ -69,7 +69,7 @@ public class DevHostsActivity extends Activity {
         for (DevHost host : hosts) {
             boolean live = DevService.isConnected(host.id);
             root.addView(row(host.label, live ? "connected · " + host.address() : host.address(),
-                    live ? Color.WHITE : Color.GRAY,
+                    live ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY),
                     v -> {
                         DevService.connect(this, host.id);
                         startActivity(new Intent(this, DevHostActivity.class)
@@ -114,7 +114,7 @@ public class DevHostsActivity extends Activity {
 
         TextView l = new TextView(this);
         l.setText(label);
-        l.setTextColor(Color.WHITE);
+        l.setTextColor(Tone.text(Color.WHITE));
         l.setTextSize(18);
         l.setTypeface(font);
         row.addView(l);

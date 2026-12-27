@@ -82,7 +82,7 @@ public class TodoSettingsActivity extends Activity {
     private TextView sectionHeader(String label) {
         TextView header = new TextView(this);
         header.setText(label.toUpperCase());
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(georgia);
@@ -114,7 +114,7 @@ public class TodoSettingsActivity extends Activity {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 40, 48, 40);
         view.setGravity(Gravity.START);

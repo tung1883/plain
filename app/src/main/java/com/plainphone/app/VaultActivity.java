@@ -296,7 +296,7 @@ public class VaultActivity extends Activity {
                 new LinearLayout.LayoutParams(UiKit.backWidth(this), UiKit.backHeight(this)));
 
         crumb = new TextView(this);
-        crumb.setTextColor(Color.WHITE);
+        crumb.setTextColor(Tone.text(Color.WHITE));
         crumb.setTextSize(19);
         crumb.setLetterSpacing(0.02f);
         crumb.setTypeface(font);
@@ -315,8 +315,8 @@ public class VaultActivity extends Activity {
 
         searchField = new EditText(this);
         searchField.setHint("Search vault");
-        searchField.setHintTextColor(Color.GRAY);
-        searchField.setTextColor(Color.WHITE);
+        searchField.setHintTextColor(Tone.text(Color.GRAY));
+        searchField.setTextColor(Tone.text(Color.WHITE));
         searchField.setTypeface(font);
         searchField.setTextSize(15);
         searchField.setSingleLine(true);
@@ -628,7 +628,7 @@ public class VaultActivity extends Activity {
 
         TextView count = new TextView(this);
         count.setText(selected.size() + " selected");
-        count.setTextColor(Color.WHITE);
+        count.setTextColor(Tone.text(Color.WHITE));
         count.setTextSize(13);
         count.setTypeface(font);
         count.setPadding(48, 36, 8, 12);
@@ -679,7 +679,7 @@ public class VaultActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("MOVE " + ids.size() + " ITEM" + (ids.size() == 1 ? "" : "S") + " TO…");
-        title.setTextColor(Color.GRAY);
+        title.setTextColor(Tone.text(Color.GRAY));
         title.setTextSize(13);
         title.setLetterSpacing(0.12f);
         title.setTypeface(font);
@@ -717,7 +717,7 @@ public class VaultActivity extends Activity {
 
         box.addView(hairline());
         moveFooter = new TextView(this);
-        moveFooter.setTextColor(Color.DKGRAY);
+        moveFooter.setTextColor(Tone.text(Color.DKGRAY));
         moveFooter.setTextSize(15);
         moveFooter.setTypeface(font);
         moveFooter.setText("Select a folder");
@@ -758,8 +758,8 @@ public class VaultActivity extends Activity {
         content.setGravity(Gravity.CENTER_VERTICAL);
         content.setPadding(dp(18) + depth * dp(26), dp(15), dp(20), dp(15));
 
-        int color = state == RowState.NORMAL ? Color.WHITE
-                : state == RowState.CURRENT ? 0xFF6E6E6E : 0xFF3D3D3D;
+        int color = state == RowState.NORMAL ? Tone.fill(Color.WHITE)
+                : state == RowState.CURRENT ? Tone.fill(0xFF6E6E6E) : Tone.fill(0xFF3D3D3D);
         ImageView icon = new ImageView(this);
         icon.setImageDrawable(MiniIcons.folder(dp(16), color));
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(16), dp(16));
@@ -799,18 +799,18 @@ public class VaultActivity extends Activity {
         }
         moveSelectedRow = row;
         moveSelectedDocId = docId;
-        row.setBackgroundColor(0xFF161616);
-        bar.setBackgroundColor(Color.WHITE);
+        row.setBackgroundColor(Tone.fill(0xFF161616));
+        bar.setBackgroundColor(Tone.fill(Color.WHITE));
         label.setTypeface(font, Typeface.BOLD);
 
         String name = docId.equals(VaultStore.ROOT_DOC_ID) ? "Vault" : shortNameOf(docId);
         moveFooter.setText("Move to " + name);
-        moveFooter.setTextColor(Color.WHITE);
+        moveFooter.setTextColor(Tone.text(Color.WHITE));
     }
 
     private View hairline() {
         View line = new View(this);
-        line.setBackgroundColor(0xFF222222);
+        line.setBackgroundColor(Tone.fill(0xFF222222));
         line.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 1));
         return line;
@@ -1077,7 +1077,7 @@ public class VaultActivity extends Activity {
 
         busyLabel = new TextView(this);
         busyLabel.setText(label);
-        busyLabel.setTextColor(Color.WHITE);
+        busyLabel.setTextColor(Tone.text(Color.WHITE));
         busyLabel.setTypeface(Fonts.current(this));
         busyLabel.setTextSize(15);
         busyLabel.setGravity(Gravity.CENTER);
@@ -1113,8 +1113,8 @@ public class VaultActivity extends Activity {
         EditText input = new EditText(this);
         input.setText(initial == null ? "" : initial);
         if (hint != null) input.setHint(hint);
-        input.setHintTextColor(Color.GRAY);
-        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Tone.text(Color.GRAY));
+        input.setTextColor(Tone.text(Color.WHITE));
         input.setTypeface(font);
         input.setTextSize(18);
         input.setSingleLine(true);
@@ -1147,7 +1147,7 @@ public class VaultActivity extends Activity {
         if (message != null) {
             TextView body = new TextView(this);
             body.setText(message);
-            body.setTextColor(Color.GRAY);
+            body.setTextColor(Tone.text(Color.GRAY));
             body.setTextSize(14);
             body.setTypeface(font);
             body.setPadding(48, 0, 48, 16);
@@ -1183,7 +1183,7 @@ public class VaultActivity extends Activity {
     private TextView readonlyNote(Typeface font, String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(Color.GRAY);
+        t.setTextColor(Tone.text(Color.GRAY));
         t.setTextSize(13);
         t.setTypeface(font);
         t.setPadding(48, 8, 48, 20);
@@ -1195,7 +1195,7 @@ public class VaultActivity extends Activity {
 
     private android.app.AlertDialog popupDialog(View content) {
         lastPopupScrim = UiKit.wrapScrim(this, content, 0.85f);
-        return new android.app.AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        return new android.app.AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(lastPopupScrim).create();
     }
 
@@ -1209,7 +1209,7 @@ public class VaultActivity extends Activity {
     private TextView actionRow(Typeface font, String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(18);
         view.setTypeface(font);
         view.setPadding(48, 28, 48, 28);
@@ -1221,7 +1221,7 @@ public class VaultActivity extends Activity {
     private TextView actionText(Typeface font, String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.GRAY);
+        view.setTextColor(Tone.text(Color.GRAY));
         view.setTextSize(13);
         view.setTypeface(font);
         view.setPadding(20, 36, 20, 12);
@@ -1233,7 +1233,7 @@ public class VaultActivity extends Activity {
     private TextView option(Typeface font, String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setTypeface(font);
         view.setPadding(48, 28, 48, 28);
@@ -1294,7 +1294,7 @@ public class VaultActivity extends Activity {
                 holder.more.setVisibility(View.GONE);
                 holder.bar.setVisibility(View.GONE);
                 holder.name.setText("↑  up");
-                holder.name.setTextColor(Color.GRAY);
+                holder.name.setTextColor(Tone.text(Color.GRAY));
                 holder.sub.setVisibility(View.GONE);
                 return row;
             }
@@ -1307,11 +1307,11 @@ public class VaultActivity extends Activity {
                 holder.check.setVisibility(View.GONE);
                 holder.more.setVisibility(View.GONE);
                 holder.name.setText(entry.name);
-                holder.name.setTextColor(Color.GRAY);
+                holder.name.setTextColor(Tone.text(Color.GRAY));
                 holder.thumb.setBackground(null);
-                holder.thumb.setImageDrawable(MiniIcons.folder(thumbPx, Color.DKGRAY));
+                holder.thumb.setImageDrawable(MiniIcons.folder(thumbPx, Tone.text(Color.DKGRAY)));
                 holder.sub.setText(importSubText(entry));
-                holder.sub.setTextColor(Color.GRAY);
+                holder.sub.setTextColor(Tone.text(Color.GRAY));
                 holder.sub.setVisibility(View.VISIBLE);
                 holder.bar.setVisibility(isRunningImport(entry) ? View.VISIBLE : View.GONE);
                 holder.bar.setProgress(importPct(entry));
@@ -1320,8 +1320,8 @@ public class VaultActivity extends Activity {
 
             holder.more.setVisibility(selecting ? View.GONE : View.VISIBLE);
             holder.name.setText(entry.name);
-            holder.name.setTextColor(Color.WHITE);
-            holder.sub.setTextColor(Color.GRAY);
+            holder.name.setTextColor(Tone.text(Color.WHITE));
+            holder.sub.setTextColor(Tone.text(Color.GRAY));
             if (entry.isDir) {
                 holder.sub.setVisibility(View.GONE);
             } else {
@@ -1338,7 +1338,7 @@ public class VaultActivity extends Activity {
                     && entry.mimeType.startsWith("image/");
             if (entry.isDir) {
                 holder.thumb.setBackground(null);
-                holder.thumb.setImageDrawable(MiniIcons.folder(thumbPx, Color.GRAY));
+                holder.thumb.setImageDrawable(MiniIcons.folder(thumbPx, Tone.text(Color.GRAY)));
             } else if (isImage) {
                 holder.thumb.setBackground(iconBox());
                 Bitmap hit = VaultThumbs.cached(entry.docId);
@@ -1358,7 +1358,7 @@ public class VaultActivity extends Activity {
                 }
             } else {
                 holder.thumb.setBackground(null);
-                holder.thumb.setImageDrawable(MiniIcons.file(thumbPx, Color.DKGRAY));
+                holder.thumb.setImageDrawable(MiniIcons.file(thumbPx, Tone.text(Color.DKGRAY)));
             }
             return row;
         }
@@ -1380,7 +1380,7 @@ public class VaultActivity extends Activity {
             row.setBackground(rowBg());
 
             TextView check = new TextView(VaultActivity.this);
-            check.setTextColor(Color.WHITE);
+            check.setTextColor(Tone.text(Color.WHITE));
             check.setTextSize(15);
             check.setTypeface(font);
             check.setVisibility(View.GONE);
@@ -1399,7 +1399,7 @@ public class VaultActivity extends Activity {
             text.setOrientation(LinearLayout.VERTICAL);
 
             TextView name = new TextView(VaultActivity.this);
-            name.setTextColor(Color.WHITE);
+            name.setTextColor(Tone.text(Color.WHITE));
             name.setTextSize(17);
             name.setTypeface(font);
             name.setSingleLine(true);
@@ -1407,7 +1407,7 @@ public class VaultActivity extends Activity {
             text.addView(name);
 
             TextView sub = new TextView(VaultActivity.this);
-            sub.setTextColor(Color.GRAY);
+            sub.setTextColor(Tone.text(Color.GRAY));
             sub.setTextSize(12);
             sub.setTypeface(font);
             text.addView(sub);
@@ -1426,7 +1426,7 @@ public class VaultActivity extends Activity {
 
             TextView more = new TextView(VaultActivity.this);
             more.setText("•••");
-            more.setTextColor(Color.GRAY);
+            more.setTextColor(Tone.text(Color.GRAY));
             more.setTextSize(14);
             more.setTypeface(font);
             more.setPadding(24, 16, 8, 16);
@@ -1455,8 +1455,8 @@ public class VaultActivity extends Activity {
 
         private GradientDrawable iconBox() {
             GradientDrawable box = new GradientDrawable();
-            box.setColor(Color.BLACK);
-            box.setStroke(2, Color.DKGRAY);
+            box.setColor(Tone.fill(Color.BLACK));
+            box.setStroke(2, Tone.fill(Color.DKGRAY));
             return box;
         }
     }

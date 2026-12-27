@@ -5,18 +5,13 @@ import android.content.Context;
 import android.view.View;
 import android.widget.TextView;
 
-/** Screen-time statistics as a Stage window. Behind the app-list lock, as on the classic home. */
-final class StageStatsContent implements PanelContent, StageLight {
+/** Screen-time statistics as a Stage window. Behind the app-list lock, as on the Minimal home. */
+final class StageStatsContent implements PanelContent {
 
     private Activity activity;
     private android.widget.FrameLayout root;
     private StatsPanel stats;
-    private StagePalette palette = StagePalette.DARK;
-
-    @Override
-    public void useLightWindow() {
-        palette = StagePalette.LIGHT;
-    }
+    private StagePalette palette = StagePalette.cur();
 
     @Override
     public View onCreate(Context ctx) {

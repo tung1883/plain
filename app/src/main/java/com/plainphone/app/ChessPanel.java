@@ -57,13 +57,13 @@ final class ChessPanel implements PanelContent {
         LinearLayout status = new LinearLayout(host);
         status.setGravity(Gravity.CENTER_VERTICAL);
         status.setPadding(48, UiKit.dp(host, 16), 48, UiKit.dp(host, 12));
-        turnLine = text("White to move", 17, Color.WHITE);
+        turnLine = text("White to move", 17, Tone.text(Color.WHITE));
         status.addView(turnLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        moveLine = text("Move 0 / 0", 15, 0xFFDDDDDD);
+        moveLine = text("Move 0 / 0", 15, Tone.text(0xFFDDDDDD));
         status.addView(moveLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         content.addView(status, matchWrap());
 
-        openingLine = text("", 13, Color.WHITE);
+        openingLine = text("", 13, Tone.text(Color.WHITE));
         openingLine.setPadding(48, 0, 48, UiKit.dp(host, 8));
         openingLine.setSingleLine(true);
         openingLine.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -72,7 +72,7 @@ final class ChessPanel implements PanelContent {
 
         engineLines = new TextView[3];
         for (int i = 0; i < engineLines.length; i++) {
-            TextView line = text("", 13, 0xFF8FBF8F);
+            TextView line = text("", 13, Tone.text(0xFF8FBF8F));
             line.setPadding(48, 0, 48, i == engineLines.length - 1 ? UiKit.dp(host, 10) : 0);
             line.setSingleLine(true);
             line.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -91,7 +91,7 @@ final class ChessPanel implements PanelContent {
             final int action = i;
             if (Skin.cur().stage) {
                 String[] icons = {StageIcon.SKIP_FIRST, StageIcon.CHEVRON_LEFT, StageIcon.CHEVRON_RIGHT, StageIcon.SKIP_LAST};
-                FrameLayout b = StageViews.iconButton(host, icons[i], 0xFFFFFFFF, 22, new String[]{"First move", "Previous", "Next", "Last move"}[i], () -> {
+                FrameLayout b = StageViews.iconButton(host, icons[i], Tone.text(0xFFFFFFFF), 22, new String[]{"First move", "Previous", "Next", "Last move"}[i], () -> {
                     if (action == 0) board.first();
                     else if (action == 1) board.previous();
                     else if (action == 2) board.next();
@@ -100,7 +100,7 @@ final class ChessPanel implements PanelContent {
                 transport.addView(b, new LinearLayout.LayoutParams(0, UiKit.dp(host, 42), 1f));
                 continue;
             }
-            TextView button = text(labels[i], 25, Color.WHITE);
+            TextView button = text(labels[i], 25, Tone.text(Color.WHITE));
             // First/last icons line up with the moves grid's own left/right margin;
             // the two middle ones stay centered in their share of the row.
             if (i == 0) {
@@ -132,14 +132,14 @@ final class ChessPanel implements PanelContent {
         LinearLayout actions = new LinearLayout(host);
         actions.setGravity(Gravity.CENTER_VERTICAL);
         actions.setPadding(0, UiKit.dp(host, 12), 0, 0);
-        TextView palette = text("◉", 25, Color.WHITE);
+        TextView palette = text("◉", 25, Tone.text(Color.WHITE));
         palette.setGravity(Gravity.CENTER);
         palette.setContentDescription("Choose chess theme");
         palette.setOnClickListener(v -> chooseThemeType());
         actions.addView(palette, new LinearLayout.LayoutParams(UiKit.dp(host, 44), UiKit.dp(host, 48)));
         content.addView(actions, matchWrap());
 
-        themeLine = text(selectedBoard + " · " + ChessBoardView.pretty(selectedPieces), 12, 0xFFAAAAAA);
+        themeLine = text(selectedBoard + " · " + ChessBoardView.pretty(selectedPieces), 12, Tone.text(0xFFAAAAAA));
         themeLine.setGravity(Gravity.RIGHT);
         themeLine.setPadding(0, UiKit.dp(host, 2), UiKit.dp(host, 6), 0);
         content.addView(themeLine, matchWrap());
@@ -175,11 +175,11 @@ final class ChessPanel implements PanelContent {
         View statusRow = content.getChildAt(0);
         if (statusRow instanceof LinearLayout) {
             LinearLayout line = (LinearLayout) statusRow;
-            line.addView(StageViews.iconButton(host, StageIcon.UNDO, 0xFFFFFFFF, 18, "Take back the last move", () -> {
+            line.addView(StageViews.iconButton(host, StageIcon.UNDO, Tone.text(0xFFFFFFFF), 18, "Take back the last move", () -> {
                 ChessBoardView.MoveNode n = board.currentNode();
                 if (n != null && n.parent != null) { board.previous(); board.deleteNode(n); }
             }), new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
-            line.addView(StageViews.iconButton(host, StageIcon.HINT, 0xFFFFFFFF, 18, "Hint", () -> {
+            line.addView(StageViews.iconButton(host, StageIcon.HINT, Tone.text(0xFFFFFFFF), 18, "Hint", () -> {
                 board.requestAnalysis();
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                     List<String> lines = board.engineSummary();
@@ -187,9 +187,9 @@ final class ChessPanel implements PanelContent {
                             android.widget.Toast.LENGTH_LONG).show();
                 }, 1500);
             }), new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
-            line.addView(StageViews.iconButton(host, StageIcon.SYNC, 0xFFFFFFFF, 18, "Flip the board", () -> board.toggleFlip()),
+            line.addView(StageViews.iconButton(host, StageIcon.SYNC, Tone.text(0xFFFFFFFF), 18, "Flip the board", () -> board.toggleFlip()),
                     new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
-            line.addView(StageViews.iconButton(host, StageIcon.GRID, 0xFFFFFFFF, 18, "Choose chess theme", this::chooseThemeType),
+            line.addView(StageViews.iconButton(host, StageIcon.GRID, Tone.text(0xFFFFFFFF), 18, "Choose chess theme", this::chooseThemeType),
                     new LinearLayout.LayoutParams(UiKit.dp(host, 38), UiKit.dp(host, 38)));
         }
         // The old theme row at the bottom is now the grid button above.
@@ -215,9 +215,9 @@ final class ChessPanel implements PanelContent {
 
         game = new LinearLayout(host);
         game.setOrientation(LinearLayout.VERTICAL);
-        TextView back = StageViews.text(host, "Chess", 14, 0xFFFFFFFF, 700);
+        TextView back = StageViews.text(host, "Chess", 14, Tone.text(0xFFFFFFFF), 700);
         back.setGravity(Gravity.CENTER_VERTICAL);
-        StageIcon arrow = new StageIcon(StageIcon.BACK, 0xFFFFFFFF, 2.2f);
+        StageIcon arrow = new StageIcon(StageIcon.BACK, Tone.text(0xFFFFFFFF), 2.2f);
         arrow.setBounds(0, 0, UiKit.dp(host, 18), UiKit.dp(host, 18));
         back.setCompoundDrawables(arrow, null, null, null);
         back.setCompoundDrawablePadding(UiKit.dp(host, 10));
@@ -286,7 +286,7 @@ final class ChessPanel implements PanelContent {
         LinearLayout card = new LinearLayout(host);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 12), UiKit.dp(host, 14), UiKit.dp(host, 12));
-        card.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 14));
+        card.setBackground(StageUi.glass(host, StagePalette.cur().box, StagePalette.cur().edge, 14));
         LinearLayout acc = new LinearLayout(host);
         acc.addView(accuracy("White", r.whiteAccuracy), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         acc.addView(accuracy("Black", r.blackAccuracy), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -304,7 +304,7 @@ final class ChessPanel implements PanelContent {
                     float top = (float) (mid - v * mid * 0.95f);
                     c.drawRect(i * w + 1, Math.min(top, mid), (i + 1) * w - 1, Math.max(top, mid) + 1, p);
                 }
-                p.setColor(0x55FFFFFF);
+                p.setColor(Tone.fill(0x55FFFFFF));
                 c.drawRect(0, mid, getWidth(), mid + 1, p);
             }
             @Override public boolean onTouchEvent(android.view.MotionEvent e) {
@@ -321,13 +321,13 @@ final class ChessPanel implements PanelContent {
         gp.topMargin = UiKit.dp(host, 10);
         card.addView(graph, gp);
         if (!r.moments.isEmpty()) {
-            TextView head = StageViews.text(host, "Key moments", 11, StagePalette.DARK.dim, 800);
+            TextView head = StageViews.text(host, "Key moments", 11, StagePalette.cur().dim, 800);
             head.setPadding(0, UiKit.dp(host, 12), 0, UiKit.dp(host, 2));
             card.addView(head);
             for (ChessReview.Moment m : r.moments) {
                 int colour = m.label.equals("Blunder") ? 0xFFFF6B6B : m.label.equals("Mistake") ? 0xFFFFB347 : 0xFFFFD25A;
                 TextView row = StageViews.text(host, "Move " + ((m.ply + 1) / 2) + (m.ply % 2 == 1 ? "" : "…") + " · " + m.label
-                        + "   " + MovesGrid.figurine(m.san), 13.5f, 0xFFFFFFFF, 600);
+                        + "   " + MovesGrid.figurine(m.san), 13.5f, Tone.text(0xFFFFFFFF), 600);
                 row.setPadding(0, UiKit.dp(host, 8), 0, UiKit.dp(host, 8));
                 row.setCompoundDrawablePadding(UiKit.dp(host, 8));
                 android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
@@ -347,8 +347,8 @@ final class ChessPanel implements PanelContent {
     private View accuracy(String who, double pct) {
         LinearLayout l = new LinearLayout(host);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.addView(StageViews.text(host, who, 11.5f, StagePalette.DARK.dim, 600));
-        l.addView(StageViews.text(host, Math.round(pct) + "% accuracy", 17, 0xFFFFFFFF, 800));
+        l.addView(StageViews.text(host, who, 11.5f, StagePalette.cur().dim, 600));
+        l.addView(StageViews.text(host, Math.round(pct) + "% accuracy", 17, Tone.text(0xFFFFFFFF), 800));
         return l;
     }
 
@@ -358,7 +358,7 @@ final class ChessPanel implements PanelContent {
         LinearLayout col = new LinearLayout(host);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(UiKit.dp(host, 12), UiKit.dp(host, 12), UiKit.dp(host, 12), UiKit.dp(host, 16));
-        TextView hello = StageViews.text(host, "Chess", 20, 0xFFFFFFFF, 800);
+        TextView hello = StageViews.text(host, "Chess", 20, Tone.text(0xFFFFFFFF), 800);
         hello.setPadding(UiKit.dp(host, 4), 0, 0, UiKit.dp(host, 10));
         col.addView(hello);
         String[][] cards = {
@@ -379,22 +379,22 @@ final class ChessPanel implements PanelContent {
             LinearLayout card = new LinearLayout(host);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(UiKit.dp(host, 14), UiKit.dp(host, 14), UiKit.dp(host, 14), UiKit.dp(host, 14));
-            card.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 16));
+            card.setBackground(StageUi.glass(host, StagePalette.cur().box, StagePalette.cur().edge, 16));
             FrameLayout tile = new FrameLayout(host);
             tile.setBackground(StageUi.glass(host, tint, tint, 12));
             tile.addView(StageViews.icon(host, cards[i][2], 0xFFFFFFFF, 2f, 22),
                     new FrameLayout.LayoutParams(UiKit.dp(host, 22), UiKit.dp(host, 22), Gravity.CENTER));
             card.addView(tile, new LinearLayout.LayoutParams(UiKit.dp(host, 42), UiKit.dp(host, 42)));
-            TextView t = StageViews.text(host, cards[i][0], 15, 0xFFFFFFFF, 700);
+            TextView t = StageViews.text(host, cards[i][0], 15, Tone.text(0xFFFFFFFF), 700);
             t.setPadding(0, UiKit.dp(host, 10), 0, 0);
             card.addView(t);
-            card.addView(StageViews.text(host, cards[i][1], 11.5f, StagePalette.DARK.dim, 500));
+            card.addView(StageViews.text(host, cards[i][1], 11.5f, StagePalette.cur().dim, 500));
             card.setOnClickListener(v -> openCard(which));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             cp.leftMargin = i % 2 == 1 ? UiKit.dp(host, 8) : 0;
             line.addView(card, cp);
         }
-        TextView recent = StageViews.text(host, "Recent games", 12, StagePalette.DARK.dim, 800);
+        TextView recent = StageViews.text(host, "Recent games", 12, StagePalette.cur().dim, 800);
         recent.setPadding(UiKit.dp(host, 4), UiKit.dp(host, 18), 0, UiKit.dp(host, 6));
         col.addView(recent);
         recentBox = new LinearLayout(host);
@@ -414,7 +414,7 @@ final class ChessPanel implements PanelContent {
             host.runOnUiThread(() -> {
                 recentBox.removeAllViews();
                 if (games.isEmpty()) {
-                    recentBox.addView(StageViews.text(host, "No games yet. Import a PGN in the Library.", 12.5f, StagePalette.DARK.dim, 500));
+                    recentBox.addView(StageViews.text(host, "No games yet. Import a PGN in the Library.", 12.5f, StagePalette.cur().dim, 500));
                     return;
                 }
                 for (int i = 0; i < Math.min(4, games.size()); i++) {
@@ -422,15 +422,15 @@ final class ChessPanel implements PanelContent {
                     LinearLayout row = new LinearLayout(host);
                     row.setGravity(Gravity.CENTER_VERTICAL);
                     row.setPadding(UiKit.dp(host, 12), UiKit.dp(host, 10), UiKit.dp(host, 12), UiKit.dp(host, 10));
-                    row.setBackground(StageUi.glass(host, 0x24FFFFFF, 0x38FFFFFF, 14));
+                    row.setBackground(StageUi.glass(host, StagePalette.cur().box, StagePalette.cur().edge, 14));
                     LinearLayout words = new LinearLayout(host);
                     words.setOrientation(LinearLayout.VERTICAL);
-                    words.addView(StageViews.line(host, g.white + " vs " + g.black, 14, 0xFFFFFFFF, 700));
+                    words.addView(StageViews.line(host, g.white + " vs " + g.black, 14, Tone.text(0xFFFFFFFF), 700));
                     String sub = (g.event == null || g.event.isEmpty() ? g.src : g.event)
                             + (g.date == null || g.date.isEmpty() || g.date.startsWith("?") ? "" : " · " + g.date);
-                    words.addView(StageViews.line(host, sub, 11.5f, StagePalette.DARK.dim, 500));
+                    words.addView(StageViews.line(host, sub, 11.5f, StagePalette.cur().dim, 500));
                     row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-                    row.addView(StageViews.text(host, g.result == null ? "" : g.result, 13, 0xFFFFFFFF, 800));
+                    row.addView(StageViews.text(host, g.result == null ? "" : g.result, 13, Tone.text(0xFFFFFFFF), 800));
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
                     lp.bottomMargin = UiKit.dp(host, 6);
                     row.setOnClickListener(v -> openGame(g.id));
@@ -503,7 +503,7 @@ final class ChessPanel implements PanelContent {
 
     private View rule() {
         View v = new View(host);
-        v.setBackgroundColor(0xFF303030);
+        v.setBackgroundColor(Tone.fill(0xFF303030));
         return v;
     }
 

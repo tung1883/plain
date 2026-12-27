@@ -122,7 +122,7 @@ public class DevHostActivity extends Activity implements DevService.StateListene
                 v -> startActivity(new Intent(this, DevSyncActivity.class)
                         .putExtra(EXTRA_HOST_ID, hostId))));
         root.addView(divider());
-        root.addView(action("Clipboard sync: " + clipModeLabel(host.clipMode), Color.WHITE, v -> {
+        root.addView(action("Clipboard sync: " + clipModeLabel(host.clipMode), Tone.text(Color.WHITE), v -> {
             host.clipMode = nextClipMode(host.clipMode);
             host.save(this, null);
             if (service != null) service.setClipMode(hostId, host.clipMode);
@@ -135,7 +135,7 @@ public class DevHostActivity extends Activity implements DevService.StateListene
                     v -> { if (service != null) service.pushClipboardOnce(hostId); }));
         }
         root.addView(divider());
-        root.addView(action("Disconnect", 0xFFC88F87, v -> {
+        root.addView(action("Disconnect", Tone.text(0xFFC88F87), v -> {
             DevService.disconnect(this, hostId);
             render();
         }));
@@ -156,7 +156,7 @@ public class DevHostActivity extends Activity implements DevService.StateListene
     private TextView status(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(Color.GRAY);
+        t.setTextColor(Tone.text(Color.GRAY));
         t.setTextSize(13);
         t.setTypeface(font);
         t.setPadding(48, 24, 48, 24);
@@ -188,7 +188,7 @@ public class DevHostActivity extends Activity implements DevService.StateListene
 
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(Tone.text(Color.WHITE));
         t.setTextSize(19);
         t.setTypeface(font);
         row.addView(t);

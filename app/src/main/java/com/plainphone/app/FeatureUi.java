@@ -62,6 +62,7 @@ final class FeatureUi {
         if (value != null) {
             TextView v = text(c, value, 15, Skin.cur().dim);
             v.setGravity(Gravity.END);
+            v.setPadding(dp(c, 12), 0, 0, 0);
             row.addView(v);
         }
         return row;
@@ -157,7 +158,7 @@ final class FeatureUi {
         }
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.9f);
         android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(
-                host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+                host, UiKit.dialogTheme()).setView(scrim).create();
         TextView ok = button(host, okLabel, true, () -> {
             String[] out = new String[fields.length];
             for (int i = 0; i < out.length; i++) out[i] = fields[i].getText().toString().trim();
@@ -209,7 +210,7 @@ final class FeatureUi {
         };
         fill[0].run();
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.92f);
-        dialog[0] = new android.app.AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+        dialog[0] = new android.app.AlertDialog.Builder(host, UiKit.dialogTheme()).setView(scrim).create();
         UiKit.finishCentered(dialog[0], scrim);
     }
 

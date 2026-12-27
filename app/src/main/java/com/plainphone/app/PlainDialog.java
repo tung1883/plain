@@ -38,7 +38,7 @@ final class PlainDialog {
         if (title != null) box.addView(UiKit.dialogTitle(host, title));
         firstBody = title == null ? 0 : 1;
         FrameLayout scrim = UiKit.wrapScrim(host, box, 0.85f);
-        dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog).setView(scrim).create();
+        dialog = new AlertDialog.Builder(host, UiKit.dialogTheme()).setView(scrim).create();
     }
 
     /** Opens the popup; {@code fill} builds its first body. */
@@ -69,7 +69,7 @@ final class PlainDialog {
 
         TextView l = new TextView(host);
         l.setText(label);
-        l.setTextColor(Color.WHITE);
+        l.setTextColor(Tone.text(Color.WHITE));
         l.setTextSize(20);
         l.setTypeface(font);
         row.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

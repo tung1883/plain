@@ -201,7 +201,7 @@ public class VaultSettingsActivity extends Activity {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 40, 48, 40);
         view.setGravity(Gravity.START);

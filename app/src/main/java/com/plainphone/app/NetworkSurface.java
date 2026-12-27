@@ -22,7 +22,7 @@ final class NetworkSurface extends MetricSurface {
     void render(Map<String, Object> f) {
         long rx = DevProtocol.num(f, "rx_total", 0);
         long tx = DevProtocol.num(f, "tx_total", 0);
-        body.addView(line("↓ " + Fmt.bytes(rx) + "      ↑ " + Fmt.bytes(tx), Color.WHITE));
+        body.addView(line("↓ " + Fmt.bytes(rx) + "      ↑ " + Fmt.bytes(tx), Tone.text(Color.WHITE)));
 
         List<Object> ifaces = DevProtocol.list(f, "ifaces");
         if (ifaces != null) {
@@ -30,9 +30,9 @@ final class NetworkSurface extends MetricSurface {
                 if (!(o instanceof Map)) continue;
                 Map<String, Object> d = (Map<String, Object>) o;
                 LinearLayout c = card();
-                c.addView(line(str(d, "name"), Color.WHITE));
+                c.addView(line(str(d, "name"), Tone.text(Color.WHITE)));
                 c.addView(line("↓ " + Fmt.rate(DevProtocol.dbl(d, "rx_bps", 0))
-                        + "   ↑ " + Fmt.rate(DevProtocol.dbl(d, "tx_bps", 0)), 0xFF8B8B8B));
+                        + "   ↑ " + Fmt.rate(DevProtocol.dbl(d, "tx_bps", 0)), Tone.text(0xFF8B8B8B)));
                 List<Object> addrs = DevProtocol.list(d, "addrs");
                 if (addrs != null && !addrs.isEmpty()) {
                     StringBuilder a = new StringBuilder();
@@ -40,10 +40,10 @@ final class NetworkSurface extends MetricSurface {
                         if (a.length() > 0) a.append("  ");
                         a.append(x);
                     }
-                    c.addView(line(a.toString(), 0xFF8B8B8B));
+                    c.addView(line(a.toString(), Tone.text(0xFF8B8B8B)));
                 }
                 long mtu = DevProtocol.num(d, "mtu", 0);
-                if (mtu > 0) c.addView(line("mtu " + mtu + "  ·  " + str(d, "mac"), 0xFF5A5A5A));
+                if (mtu > 0) c.addView(line("mtu " + mtu + "  ·  " + str(d, "mac"), Tone.text(0xFF5A5A5A)));
                 body.addView(c);
             }
         }
@@ -58,7 +58,7 @@ final class NetworkSurface extends MetricSurface {
                 String pid = pids != null && !pids.isEmpty() ? String.valueOf(pids.get(0)) : "-";
                 body.addView(keyval(
                         str(p, "proto") + "  " + str(p, "addr") + ":" + DevProtocol.num(p, "port", 0),
-                        "pid " + pid, 0xFF8B8B8B));
+                        "pid " + pid, Tone.fill(0xFF8B8B8B)));
             }
         }
     }

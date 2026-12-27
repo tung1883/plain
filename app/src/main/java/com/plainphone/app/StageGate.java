@@ -42,7 +42,7 @@ final class StageGate {
         protected void onDraw(Canvas c) {
             float inset = paint.getStrokeWidth() / 2f;
             box.set(inset, inset, getWidth() - inset, getHeight() - inset);
-            paint.setColor(0x33FFFFFF);
+            paint.setColor(Tone.fill(0x33FFFFFF));
             c.drawOval(box, paint);
             paint.setColor(StageViews.WARN);
             c.drawArc(box, -90, 360 * left, false, paint);
@@ -57,12 +57,12 @@ final class StageGate {
         this.activity = activity;
         ScrollView screen = new ScrollView(activity);
         screen.setFillViewport(true);
-        screen.setBackgroundColor(0x6B080C1C);
+        screen.setBackgroundColor(Tone.scrim(0x6B080C1C));
         FrameLayout centre = new FrameLayout(activity);
         card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setBackground(StageUi.glass(activity, 0xD91C2238, 0x38FFFFFF, 28));
+        card.setBackground(StageUi.glass(activity, Tone.fill(0xD91C2238), Tone.fill(0x38FFFFFF), 28));
         int pad = dp(24);
         card.setPadding(pad, dp(30), pad, pad);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.WRAP, Gravity.CENTER);
@@ -89,27 +89,27 @@ final class StageGate {
     }
 
     TextView title(CharSequence text) {
-        return line(text, 21, 0xFFFFFFFF, 800, 18);
+        return line(text, 21, Tone.text(0xFFFFFFFF), 800, 18);
     }
 
     TextView body(CharSequence text) {
-        return line(text, 14, 0xCCFFFFFF, 500, 8);
+        return line(text, 14, Tone.text(0xCCFFFFFF), 500, 8);
     }
 
     /** The big seconds count. */
     TextView count() {
-        return line("", 52, 0xFFFFFFFF, 800, 14);
+        return line("", 52, Tone.text(0xFFFFFFFF), 800, 14);
     }
 
     TextView hint(CharSequence text) {
-        return line(text, 11.5f, 0x99FFFFFF, 500, 14);
+        return line(text, 11.5f, Tone.text(0x99FFFFFF), 500, 14);
     }
 
     TextView button(String label, boolean primary, Runnable action) {
-        TextView b = StageViews.text(activity, label, 15, 0xFFFFFFFF, 700);
+        TextView b = StageViews.text(activity, label, 15, primary ? 0xFFFFFFFF : Skin.cur().ink, 700);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(StageViews.pressable(activity, primary ? StageUi.VIOLET : StageViews.GLASS,
-                primary ? StageUi.VIOLET : StageViews.GLASS_EDGE, 15));
+        b.setBackground(StageViews.pressable(activity, primary ? StageUi.VIOLET : StageViews.glass(),
+                primary ? StageUi.VIOLET : Skin.cur().outline, 15));
         b.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, dp(48));
         p.topMargin = dp(12);

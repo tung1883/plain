@@ -1,6 +1,7 @@
 package com.plainphone.app;
 
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
@@ -11,6 +12,18 @@ import android.graphics.drawable.Drawable;
 class MiniIcons {
 
     private MiniIcons() {}
+
+    /** One of the app's white line icons, in the current text colour. */
+    static Drawable inked(android.content.Context c, int icon) {
+        return inked(c, icon, Color.WHITE);
+    }
+
+    /** The same for an icon drawn in another colour on dark. */
+    static Drawable inked(android.content.Context c, int icon, int dark) {
+        Drawable d = c.getResources().getDrawable(icon, c.getTheme()).mutate();
+        d.setTint(Tone.text(dark));
+        return d;
+    }
 
     static Drawable magnifier(int sizePx, int color) {
         return new LineIcon(sizePx, color) {

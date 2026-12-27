@@ -145,7 +145,7 @@ final class KeyboardRoot extends LinearLayout {
             ground.setColor(PanelKit.BG);
             float r = PanelKit.dp(ctx, 20);
             ground.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-            ground.setStroke(PanelKit.dp(ctx, 1), 0x33FFFFFF);
+            ground.setStroke(PanelKit.dp(ctx, 1), PanelKit.fill(0x33FFFFFF));
             setBackground(ground);
             setClipToOutline(true);
         } else {
@@ -295,7 +295,7 @@ final class KeyboardRoot extends LinearLayout {
         for (int i = 0; i <= P_SEARCH; i++) bar.addView(icons[i], iconLp(ctx));
         readout = PanelKit.caption(ctx, "");
         readout.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        readout.setTextColor(Color.WHITE);
+        readout.setTextColor(PanelKit.text(Color.WHITE));
         readout.setPadding(0, 0, PanelKit.dp(ctx, 8), 0);
         bar.addView(readout, new LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         resize = new PanelKit.IconView(ctx, KeyIcons.RESIZE);
@@ -323,7 +323,7 @@ final class KeyboardRoot extends LinearLayout {
         composeText.setMinHeight(PanelKit.dp(ctx, 36));
         composeText.setGravity(Gravity.CENTER_VERTICAL);
         composeText.setPadding(PanelKit.dp(ctx, 10), 0, PanelKit.dp(ctx, 10), 0);
-        composeText.setBackground(UiKit.rounded(ctx, PanelKit.KEY, 0xFF555555, 1f, 8));
+        composeText.setBackground(UiKit.rounded(ctx, PanelKit.KEY, PanelKit.fill(0xFF555555), 1f, 8));
         composeBar.addView(composeText, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView done = PanelKit.chip(ctx, "Done", true, v -> finishCompose());
         LayoutParams doneLp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, PanelKit.dp(ctx, 36));
@@ -596,14 +596,14 @@ final class KeyboardRoot extends LinearLayout {
         Context ctx = getContext();
         FrameLayout sheet = new FrameLayout(ctx);
         View scrim = new View(ctx);
-        scrim.setBackgroundColor(0x99000000);
+        scrim.setBackgroundColor(0x99000000);   // both modes
         scrim.setOnClickListener(v -> dismissLanguagePicker());
         sheet.addView(scrim, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout list = new LinearLayout(ctx);
         list.setOrientation(VERTICAL);
-        list.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(0xFF333333, PanelKit.LINE), 1f, 12));
+        list.setBackground(UiKit.rounded(ctx, PanelKit.SHEET, PanelKit.pick(PanelKit.fill(0xFF333333), PanelKit.LINE), 1f, 12));
         list.setPadding(PanelKit.dp(ctx, 6), PanelKit.dp(ctx, 4), PanelKit.dp(ctx, 6), PanelKit.dp(ctx, 4));
         for (int i = 0; i < langs.size(); i++) {
             final int idx = i;
@@ -648,18 +648,18 @@ final class KeyboardRoot extends LinearLayout {
         LinearLayout row = new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(PanelKit.dp(ctx, 8), 0, PanelKit.dp(ctx, 8), 0);
-        row.setBackground(current ? UiKit.rounded(ctx, PanelKit.pick(0xFF1B1B1B, PanelKit.DOWN), 0, 0f, 8) : null);
+        row.setBackground(current ? UiKit.rounded(ctx, PanelKit.pick(PanelKit.fill(0xFF1B1B1B), PanelKit.DOWN), 0, 0f, 8) : null);
         TextView t = new TextView(ctx);
         t.setText(tag);
         t.setTextSize(9);
-        t.setTextColor(PanelKit.pick(0xFF888888, PanelKit.DIM));
+        t.setTextColor(PanelKit.pick(PanelKit.text(0xFF888888), PanelKit.DIM));
         t.setTypeface(PanelKit.font(ctx));
         t.setGravity(Gravity.CENTER);
         row.addView(t, new LayoutParams(PanelKit.dp(ctx, 28), ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView n = new TextView(ctx);
         n.setText(name);
         n.setTextSize(14);
-        n.setTextColor(current ? Color.WHITE : PanelKit.FG);
+        n.setTextColor(current ? PanelKit.text(Color.WHITE) : PanelKit.FG);
         n.setTypeface(PanelKit.font(ctx));
         n.setPadding(PanelKit.dp(ctx, 8), 0, 0, 0);
         row.addView(n, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -766,7 +766,7 @@ final class KeyboardRoot extends LinearLayout {
             composeText.setTextColor(PanelKit.DIM);
         } else {
             composeText.setText(compose.toString());
-            composeText.setTextColor(0xFFFFFFFF);
+            composeText.setTextColor(PanelKit.text(0xFFFFFFFF));
         }
     }
 

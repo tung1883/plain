@@ -76,7 +76,7 @@ final class StageCards {
             if (!text.isEmpty() && text.equals(text.toUpperCase(java.util.Locale.ROOT))) {
                 t.setText(text.charAt(0) + text.substring(1).toLowerCase(java.util.Locale.ROOT));
             }
-            t.setTextColor(0x99FFFFFF);
+            t.setTextColor(Tone.text(0x99FFFFFF));
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             t.setTypeface(StageUi.font(c, 700));
             t.setPadding(dp(c, 6), dp(c, 18), dp(c, 6), dp(c, 8));
@@ -85,7 +85,7 @@ final class StageCards {
         }
         if (!t.isClickable() && sp < 15f) {   // a footnote under a card
             t.setTag(R.id.stage_row, Boolean.FALSE);
-            t.setTextColor(0x99FFFFFF);
+            t.setTextColor(Tone.text(0x99FFFFFF));
             t.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
             return;
         }
@@ -181,14 +181,14 @@ final class StageCards {
             float mid = b.exactCenterY();
             if (on != null) {
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(on ? StageUi.VIOLET : 0x40FFFFFF);
+                paint.setColor(on ? StageUi.VIOLET : Tone.fill(0x40FFFFFF));
                 canvas.drawRoundRect(new RectF(b.left, mid - 12 * unit, b.left + 42 * unit, mid + 12 * unit),
                         12 * unit, 12 * unit, paint);
                 paint.setColor(0xFFFFFFFF);
                 canvas.drawCircle(b.left + (on ? 30 : 12) * unit, mid, 9 * unit, paint);
                 return;
             }
-            paint.setColor(0xB3FFFFFF);
+            paint.setColor(Tone.text(0xB3FFFFFF));
             if (text != null) {
                 paint.setStyle(Paint.Style.FILL);
                 canvas.drawText(text, b.left, mid - (paint.ascent() + paint.descent()) / 2f, paint);
@@ -220,11 +220,11 @@ final class StageCards {
                 RectF box = new RectF(0, Math.max(0, list.getChildAt(0).getTop()),
                         list.getWidth(), Math.min(list.getHeight(), list.getChildAt(count - 1).getBottom()));
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Skin.STAGE.card);
+                paint.setColor(Skin.cur().card);
                 canvas.drawRoundRect(box, 16 * unit, 16 * unit, paint);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1f, unit));
-                paint.setColor(Skin.STAGE.outline);
+                paint.setColor(Skin.cur().outline);
                 canvas.drawRoundRect(box, 16 * unit, 16 * unit, paint);
             }
 
@@ -271,13 +271,13 @@ final class StageCards {
                     column.getWidth() - column.getPaddingRight(), bottom.getBottom());
             float r = 16 * unit;
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Skin.STAGE.card);
+            paint.setColor(Skin.cur().card);
             canvas.drawRoundRect(box, r, r, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, unit));
-            paint.setColor(Skin.STAGE.outline);
+            paint.setColor(Skin.cur().outline);
             canvas.drawRoundRect(box, r, r, paint);
-            paint.setColor(Skin.STAGE.hair);
+            paint.setColor(Skin.cur().hair);
             for (int i = from + 1; i < to; i++) {
                 View v = column.getChildAt(i);
                 if (v.getVisibility() != View.GONE) {

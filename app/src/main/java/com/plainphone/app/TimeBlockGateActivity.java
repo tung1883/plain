@@ -60,7 +60,7 @@ public class TimeBlockGateActivity extends Activity {
         root.setPadding(48, 48, 48, 48);
 
         TextView text = new TextView(this);
-        text.setTextColor(Color.WHITE);
+        text.setTextColor(Tone.text(Color.WHITE));
         text.setTextSize(24);
         text.setGravity(Gravity.CENTER);
         text.setTypeface(georgia);

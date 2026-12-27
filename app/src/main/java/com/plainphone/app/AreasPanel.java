@@ -185,14 +185,14 @@ final class AreasPanel implements SelBarHost {
 
         if (selecting) {
             TextView box = text(selection.contains(r.id) ? "[x]" : "[ ]", 16,
-                    selection.contains(r.id) ? Color.WHITE : 0xFF777777);
+                    selection.contains(r.id) ? Tone.text(Color.WHITE) : Tone.text(0xFF777777));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.rightMargin = UiKit.dp(activity, 12);
             row.addView(box, lp);
         }
 
-        TextView name = text(r.name + (r.sizeMb > 0 ? "  (" + r.sizeMb + " MB)" : ""), 16, Color.WHITE);
+        TextView name = text(r.name + (r.sizeMb > 0 ? "  (" + r.sizeMb + " MB)" : ""), 16, Tone.text(Color.WHITE));
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         Integer pct = progress.get(r.id);
@@ -200,13 +200,13 @@ final class AreasPanel implements SelBarHost {
         int color;
         if (pct != null) {
             status = pct == WAITING ? "Waiting" : pct + "%";
-            color = pct == WAITING ? 0xFF808080 : Color.WHITE;
+            color = pct == WAITING ? Tone.fill(0xFF808080) : Tone.fill(Color.WHITE);
         } else if (r.installed) {
             status = "Installed";
-            color = 0xFF808080;
+            color = Tone.fill(0xFF808080);
         } else {
             status = "Download";
-            color = Color.WHITE;
+            color = Tone.fill(Color.WHITE);
         }
         row.addView(text(status, 13, color));
 
@@ -254,7 +254,7 @@ final class AreasPanel implements SelBarHost {
     }
 
     private TextView message(String s) {
-        TextView t = text(s, 14, 0xFFAAAAAA);
+        TextView t = text(s, 14, Tone.text(0xFFAAAAAA));
         t.setPadding(UiKit.dp(activity, 6), UiKit.dp(activity, 16), UiKit.dp(activity, 6), UiKit.dp(activity, 16));
         return t;
     }
@@ -265,7 +265,7 @@ final class AreasPanel implements SelBarHost {
         row.setPadding(UiKit.dp(activity, 6), UiKit.dp(activity, 16), UiKit.dp(activity, 6), UiKit.dp(activity, 16));
         ProgressBar spinner = UiKit.spinner(activity);
         row.addView(spinner, new LinearLayout.LayoutParams(UiKit.dp(activity, 18), UiKit.dp(activity, 18)));
-        TextView label = text("Loading the catalog...", 14, 0xFFAAAAAA);
+        TextView label = text("Loading the catalog...", 14, Tone.text(0xFFAAAAAA));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = UiKit.dp(activity, 12);

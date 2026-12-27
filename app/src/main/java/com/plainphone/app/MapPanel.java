@@ -136,8 +136,8 @@ final class MapPanel implements MapSearchOverlay.Host {
         // box on fonts that don't carry that codepoint, which is what made the first version
         // "look bad".
         locateButton = new FrameLayout(activity);
-        locateButton.setBackground(UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, 22f));
-        locateButton.addView(new PinIconView(activity), new FrameLayout.LayoutParams(
+        locateButton.setBackground(UiKit.rounded(activity, Tone.pale(Color.WHITE), Tone.pale(0xFFBBBBBB), 2f, 22f));
+        locateButton.addView(new PinIconView(activity, Tone.pale(Color.BLACK)), new FrameLayout.LayoutParams(
                 UiKit.dp(activity, 20), UiKit.dp(activity, 20), Gravity.CENTER));
         locateButton.setOnClickListener(v -> onLocateTapped());
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -163,7 +163,7 @@ final class MapPanel implements MapSearchOverlay.Host {
         // storage once and read it through plain file:// instead, which is the long-proven path.
         emptyHint = new TextView(activity);
         emptyHint.setText("No map yet.\nOpen the Areas tab and download one.");
-        emptyHint.setTextColor(0xFFAAAAAA);
+        emptyHint.setTextColor(Tone.text(0xFFAAAAAA));
         emptyHint.setTextSize(14);
         emptyHint.setGravity(Gravity.CENTER);
         emptyHint.setTypeface(Fonts.current(activity));
@@ -177,7 +177,7 @@ final class MapPanel implements MapSearchOverlay.Host {
     /** (Re)build the map from every area now on the phone. Called once at start, and again
      *  whenever an area is downloaded or deleted, so the change shows without recreating the
      *  home screen. With no areas the map is hidden and a hint says how to get one. */
-    private boolean darkMap;
+    private boolean darkMap = Skin.cur().stage && !Skin.cur().light;
 
     boolean isDark() { return darkMap; }
 
@@ -230,7 +230,7 @@ final class MapPanel implements MapSearchOverlay.Host {
                 // frame behind during a pan.
                 int pinPx = UiKit.dp(activity, 24);
                 style.addImage("pin-from", PinIconView.toBitmap(pinPx, PIN_FROM_COLOR));
-                style.addImage("pin-to", PinIconView.toBitmap(pinPx, PIN_TO_COLOR));
+                style.addImage("pin-to", PinIconView.toBitmap(pinPx, darkMap ? Color.WHITE : PIN_TO_COLOR));
                 if (hasLocationPermission()) enableLocation(true);
                 applyPendingPlace();   // after the move to the user's own position
             });
@@ -342,12 +342,12 @@ final class MapPanel implements MapSearchOverlay.Host {
         placeCard = new LinearLayout(activity);
         placeCard.setGravity(Gravity.CENTER_VERTICAL);
         placeCard.setPadding(UiKit.dp(activity, 14), UiKit.dp(activity, 12), UiKit.dp(activity, 10), UiKit.dp(activity, 12));
-        placeCard.setBackground(UiKit.rounded(activity, Color.WHITE, 0xFFBBBBBB, 2f, UiKit.R_SM));
+        placeCard.setBackground(UiKit.rounded(activity, Tone.pale(Color.WHITE), Tone.pale(0xFFBBBBBB), 2f, UiKit.R_SM));
         LinearLayout words = new LinearLayout(activity);
         words.setOrientation(LinearLayout.VERTICAL);
         TextView title = new TextView(activity);
         title.setText(name);
-        title.setTextColor(Color.BLACK);
+        title.setTextColor(Tone.pale(Color.BLACK));
         title.setTextSize(15);
         title.setTypeface(Fonts.current(activity));
         title.setSingleLine(true);
@@ -361,14 +361,14 @@ final class MapPanel implements MapSearchOverlay.Host {
             distance = km < 1 ? " · " + Math.round(km * 1000) + " m away" : String.format(java.util.Locale.US, " · %.1f km away", km);
         }
         sub.setText(String.format(java.util.Locale.US, "%.4f, %.4f", point.getLatitude(), point.getLongitude()) + distance);
-        sub.setTextColor(0xFF777777);
+        sub.setTextColor(Tone.pale(0xFF777777));
         sub.setTextSize(12);
         sub.setTypeface(Fonts.current(activity));
         words.addView(sub);
         placeCard.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView go = new TextView(activity);
         go.setText("Directions");
-        go.setTextColor(Color.WHITE);
+        go.setTextColor(Color.WHITE);   // both modes
         go.setTextSize(13);
         go.setTypeface(Fonts.current(activity));
         go.setGravity(Gravity.CENTER);

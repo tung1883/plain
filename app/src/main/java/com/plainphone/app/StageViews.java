@@ -16,8 +16,11 @@ final class StageViews {
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
-    static final int GLASS = 0x2EFFFFFF;
-    static final int GLASS_EDGE = 0x38FFFFFF;
+    /** Frosted fill of the small controls that sit straight on the wallpaper. */
+    static int glass() {
+        return Skin.cur().light ? 0x99FFFFFF : 0x2EFFFFFF;
+    }
+
     static final int LIVE = 0xFF2FCB8E;
     static final int OFFLINE = 0xFF8A94A6;
     static final int WARN = 0xFFFFB347;
@@ -68,7 +71,7 @@ final class StageViews {
     /** The settings gear for a window's title bar: lighter strokes than the other bar icons, whose glyphs are simpler. */
     static FrameLayout gearButton(Context c, String description, Runnable click) {
         FrameLayout b = new FrameLayout(c);
-        ImageView i = icon(c, StageIcon.GEAR, 0xFF9FB0CF, 1.55f, 14);
+        ImageView i = icon(c, StageIcon.GEAR, Tone.text(0xFF9FB0CF), 1.55f, 14);
         b.addView(i, new FrameLayout.LayoutParams(dp(c, 14), dp(c, 14), Gravity.CENTER));
         b.setContentDescription(description);
         b.setOnClickListener(v -> click.run());
@@ -77,8 +80,8 @@ final class StageViews {
 
     /** The round frosted button of the menu bar. */
     static FrameLayout roundButton(Context c, String spec, String description, Runnable click) {
-        FrameLayout b = iconButton(c, spec, 0xFFFFFFFF, 17, description, click);
-        b.setBackground(pressable(c, GLASS, GLASS_EDGE, 17));
+        FrameLayout b = iconButton(c, spec, Skin.cur().ink, 17, description, click);
+        b.setBackground(pressable(c, glass(), Skin.cur().outline, 17));
         return b;
     }
 
@@ -87,7 +90,7 @@ final class StageViews {
         GradientDrawable mask = new GradientDrawable();
         mask.setColor(0xFFFFFFFF);
         mask.setCornerRadius(dp(c, radiusDp));
-        return new RippleDrawable(android.content.res.ColorStateList.valueOf(0x40FFFFFF), shape, mask);
+        return new RippleDrawable(android.content.res.ColorStateList.valueOf(Skin.cur().light ? 0x24283250 : 0x40FFFFFF), shape, mask);
     }
 
     /** An app-like tile: a gradient rounded square with a white icon. */

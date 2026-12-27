@@ -43,11 +43,11 @@ final class StagePicker {
 
         LinearLayout big = new LinearLayout(a);
         big.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
-        TextView number = StageViews.text(a, String.valueOf(value), 64, 0xFFFFFFFF, 800);
+        TextView number = StageViews.text(a, String.valueOf(value), 64, Tone.text(0xFFFFFFFF), 800);
         number.setTypeface(StageUi.mono(a, 800));
         big.addView(number);
         if (!s.unit.isEmpty()) {
-            TextView unit = StageViews.text(a, " " + s.unit, 15, 0xB3FFFFFF, 600);
+            TextView unit = StageViews.text(a, " " + s.unit, 15, Tone.text(0xB3FFFFFF), 600);
             unit.setPadding(0, 0, 0, UiKit.dp(a, 8));
             big.addView(unit);
         }
@@ -61,10 +61,10 @@ final class StagePicker {
             FlowLayout chips = new FlowLayout(a, UiKit.dp(a, 8), UiKit.dp(a, 8));
             for (int preset : s.presets) {
                 boolean on = preset == value;
-                TextView chip = StageViews.text(a, s.presetLabel.apply(preset), 13, 0xFFFFFFFF, 700);
+                TextView chip = StageViews.text(a, s.presetLabel.apply(preset), 13, on ? 0xFFFFFFFF : Skin.cur().ink, 700);
                 chip.setPadding(UiKit.dp(a, 15), UiKit.dp(a, 10), UiKit.dp(a, 15), UiKit.dp(a, 10));
-                chip.setBackground(StageViews.pressable(a, on ? StageUi.VIOLET : 0x1FFFFFFF,
-                        on ? StageUi.VIOLET : 0x38FFFFFF, 18));
+                chip.setBackground(StageViews.pressable(a, on ? StageUi.VIOLET : Tone.fill(0x1FFFFFFF),
+                        on ? StageUi.VIOLET : Tone.fill(0x38FFFFFF), 18));
                 chip.setOnClickListener(v -> {
                     s.save.accept(preset);
                     redraw.run();

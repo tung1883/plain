@@ -77,7 +77,7 @@ public class LockedAppsActivity extends Activity {
                     row.setPadding(48, 30, 48, 30);
 
                     label = new TextView(LockedAppsActivity.this);
-                    label.setTextColor(Color.WHITE);
+                    label.setTextColor(Tone.text(Color.WHITE));
                     label.setTextSize(Skin.pick(20, 16));
                     label.setTypeface(font);
                     label.setGravity(Gravity.START);
@@ -97,7 +97,7 @@ public class LockedAppsActivity extends Activity {
                 label.setText(labels.get(position));
                 boolean locked = Config.getLockedPackages(LockedAppsActivity.this).contains(pkg);
                 UiKit.mark(mark, locked);
-                mark.setTextColor(locked ? Color.WHITE : Color.GRAY);
+                mark.setTextColor(locked ? Tone.text(Color.WHITE) : Tone.text(Color.GRAY));
                 return row;
             }
         };

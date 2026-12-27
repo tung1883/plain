@@ -17,7 +17,7 @@ import android.widget.TextView;
 import java.util.List;
 
 /** A notes window: the note list (home-section style) with an inline editor. */
-final class NotesPanel extends PluginPanel implements StageLight {
+final class NotesPanel extends PluginPanel {
 
     private LinearLayout editor;
     private EditText body;
@@ -41,12 +41,12 @@ final class NotesPanel extends PluginPanel implements StageLight {
     void afterRoot() {
         editor = new LinearLayout(ctx);
         editor.setOrientation(LinearLayout.VERTICAL);
-        editor.setBackgroundColor(Skin.cur().bg);
+        editor.setBackgroundColor(Skin.cur().stage ? StagePalette.cur().page : Skin.cur().bg);
         editor.setVisibility(View.GONE);
 
         TextView back = new TextView(ctx);
         back.setText("←  Notes");
-        back.setTextColor(Color.WHITE);
+        back.setTextColor(Tone.text(Color.WHITE));
         back.setTextSize(14);
         back.setTypeface(Fonts.current(ctx));
         back.setPadding(dp(20), dp(14), dp(20), dp(14));
@@ -69,7 +69,7 @@ final class NotesPanel extends PluginPanel implements StageLight {
         body = new EditText(ctx);
         body.setGravity(Gravity.TOP | Gravity.START);
         body.setBackground(null);
-        body.setTextColor(Color.WHITE);
+        body.setTextColor(Tone.text(Color.WHITE));
         body.setTextSize(16);
         body.setTypeface(Fonts.current(ctx));
         body.setPadding(dp(20), dp(16), dp(20), dp(20));
@@ -102,9 +102,9 @@ final class NotesPanel extends PluginPanel implements StageLight {
         search.setSingleLine(true);
         search.setTextSize(14);
         search.setTypeface(StageUi.font(ctx, 500));
-        search.setTextColor(StagePalette.DARK.ink);
-        search.setHintTextColor(StagePalette.DARK.dim);
-        search.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
+        search.setTextColor(StagePalette.cur().ink);
+        search.setHintTextColor(StagePalette.cur().dim);
+        search.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         search.setPadding(dp(14), dp(10), dp(14), dp(10));
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -115,10 +115,10 @@ final class NotesPanel extends PluginPanel implements StageLight {
             public void afterTextChanged(Editable s) {}
         });
         NotesSection.scope = "all";
-        scopeChip = StageViews.text(ctx, "All ▾", 12.5f, StagePalette.DARK.ink, 700);
+        scopeChip = StageViews.text(ctx, "All ▾", 12.5f, StagePalette.cur().ink, 700);
         scopeChip.setGravity(Gravity.CENTER);
         scopeChip.setPadding(dp(12), dp(8), dp(12), dp(8));
-        scopeChip.setBackground(StageUi.glass(ctx, 0x24FFFFFF, 0x38FFFFFF, 14));
+        scopeChip.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         scopeChip.setOnClickListener(v -> {
             String[] ids = {"all", "pinned", "sketches"};
             String[] names = {"All ▾", "Pinned ▾", "Sketches ▾"};
@@ -139,25 +139,6 @@ final class NotesPanel extends PluginPanel implements StageLight {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.setMargins(dp(10), dp(8), dp(10), dp(2));
         col.addView(searchLine, 1, p);
-    }
-
-    @Override
-    public void useLightWindow() {
-        if (search != null) {
-            scopeChip.setTextColor(StagePalette.LIGHT.ink);
-            scopeChip.setBackground(StageUi.glass(ctx, 0xFFFFFFFF, 0x24283250, 14));
-            search.setTextColor(StagePalette.LIGHT.ink);
-            search.setHintTextColor(StagePalette.LIGHT.dim);
-            search.setBackground(StageUi.glass(ctx, 0xFFFFFFFF, 0x24283250, 14));
-        }
-        editor.setBackgroundColor(0xFFF1F2F8);
-        TextView back = (TextView) editor.getChildAt(0);
-        back.setTextColor(StagePalette.LIGHT.dim);
-        if (back.getCompoundDrawables()[0] instanceof StageIcon) {
-            ((StageIcon) back.getCompoundDrawables()[0]).setColor(StagePalette.LIGHT.dim);
-        }
-        editor.getChildAt(1).setBackgroundColor(StagePalette.LIGHT.hair);
-        body.setTextColor(StagePalette.LIGHT.ink);
     }
 
     @Override

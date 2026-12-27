@@ -48,7 +48,7 @@ public class ChessPuzzleListActivity extends Activity implements SelBarHost {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         ListView list = new ListView(this);
-        list.setDivider(new ColorDrawable(Skin.pick(0xFF1C1C1C, 0x1FFFFFFF)));
+        list.setDivider(new ColorDrawable(Tone.fill(Skin.pick(0xFF1C1C1C, 0x1FFFFFFF))));
         list.setDividerHeight(1);
         list.setCacheColorHint(ChessStyle.ground());
         ChessStyle.listCard(list);
@@ -159,8 +159,8 @@ public class ChessPuzzleListActivity extends Activity implements SelBarHost {
         bg.setExitFadeDuration(120);
         bg.addState(new int[]{}, new ColorDrawable(Skin.cur().bg));
         row.setBackground(bg);
-        row.addView(text(16, Color.WHITE));
-        TextView sub = text(12, 0xFF8A8A8A);
+        row.addView(text(16, Tone.text(Color.WHITE)));
+        TextView sub = text(12, Tone.text(0xFF8A8A8A));
         sub.setPadding(0, UiKit.dp(this, 3), 0, 0);
         row.addView(sub);
         return row;

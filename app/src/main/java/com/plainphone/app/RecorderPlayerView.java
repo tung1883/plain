@@ -100,7 +100,7 @@ final class RecorderPlayerView extends FrameLayout {
     private final Activity host;
     private final Runnable onClose;
     private final boolean inWindow;
-    /** Colours: the pale window's when played inside one, otherwise the home style's. */
+    /** Colours: a Stage window's when played inside one, otherwise the screen's. */
     private final int INK, DIM, CARD, EDGE, SOFT, BG, HAIR;
 
     /** {@code onClose} runs when playback ends or the back arrow is tapped. */
@@ -110,14 +110,14 @@ final class RecorderPlayerView extends FrameLayout {
         this.host = host;
         this.onClose = onClose;
         this.inWindow = inWindow;
-        boolean pale = inWindow;
-        INK = pale ? StagePalette.LIGHT.ink : Skin.cur().ink;
-        DIM = pale ? StagePalette.LIGHT.dim : Skin.cur().dim;
-        CARD = pale ? 0xFFFFFFFF : Skin.STAGE.card;
-        EDGE = pale ? 0x24283250 : Skin.STAGE.outline;
-        SOFT = pale ? 0x14283250 : Skin.STAGE.press;
-        BG = pale ? 0xFFF1F2F8 : Skin.cur().bg;
-        HAIR = pale ? StagePalette.LIGHT.hair : Skin.cur().hair;
+        StagePalette window = StagePalette.cur();
+        INK = inWindow ? window.ink : Skin.cur().ink;
+        DIM = inWindow ? window.dim : Skin.cur().dim;
+        CARD = inWindow ? window.box : Skin.cur().card;
+        EDGE = inWindow ? window.edge : Skin.cur().outline;
+        SOFT = inWindow ? window.soft : Skin.cur().press;
+        BG = inWindow ? window.page : Skin.cur().bg;
+        HAIR = inWindow ? window.hair : Skin.cur().hair;
         font = Fonts.current(host);
         this.recId = recId;
         this.docId = docId;
@@ -250,7 +250,7 @@ final class RecorderPlayerView extends FrameLayout {
         LinearLayout headerBar = Skin.cur().stage ? playerHeader(title) : UiKit.header(host, title);
         TextView stopBtn = new TextView(host);
         stopBtn.setText("■");
-        stopBtn.setTextColor(0xFFE84C3D);
+        stopBtn.setTextColor(Tone.text(0xFFE84C3D));
         stopBtn.setTextSize(18);
         stopBtn.setTypeface(font);
         stopBtn.setGravity(Gravity.CENTER);
@@ -278,7 +278,7 @@ final class RecorderPlayerView extends FrameLayout {
 
         meta = new TextView(host);
         meta.setText(metaLine());
-        meta.setTextColor(0xFF7C7C7C);
+        meta.setTextColor(Tone.text(0xFF7C7C7C));
         meta.setTextSize(11);
         meta.setTypeface(font);
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(
@@ -288,7 +288,7 @@ final class RecorderPlayerView extends FrameLayout {
 
         playBtn = new TextView(host);
         playBtn.setText("❚❚");
-        playBtn.setTextColor(Color.WHITE);
+        playBtn.setTextColor(Tone.text(Color.WHITE));
         playBtn.setTextSize(30);
         playBtn.setTypeface(font);
         playBtn.setGravity(Gravity.CENTER);
@@ -474,7 +474,7 @@ final class RecorderPlayerView extends FrameLayout {
     private TextView smallTime(String s) {
         TextView t = new TextView(host);
         t.setText(s);
-        t.setTextColor(0xFF8A8A8A);
+        t.setTextColor(Tone.text(0xFF8A8A8A));
         t.setTextSize(11);
         t.setTypeface(font);
         return t;

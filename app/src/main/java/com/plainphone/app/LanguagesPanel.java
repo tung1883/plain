@@ -97,15 +97,15 @@ final class LanguagesPanel extends LinearLayout {
         TextView tag = new TextView(ctx);
         tag.setText(l.tag);
         tag.setTextSize(9);
-        tag.setTextColor(0xFF888888);
+        tag.setTextColor(PanelKit.text(0xFF888888));
         tag.setTypeface(PanelKit.font(ctx));
         tag.setPadding(PanelKit.dp(ctx, 4), 0, PanelKit.dp(ctx, 4), 0);
-        tag.setBackground(UiKit.rounded(ctx, 0x00000000, 0xFF333333, 1f, 5));
+        tag.setBackground(UiKit.rounded(ctx, 0x00000000, PanelKit.fill(0xFF333333), 1f, 5));
         line1.addView(tag);
         TextView name = new TextView(ctx);
         name.setText(l.nativeName);
         name.setTextSize(14);
-        name.setTextColor(on ? PanelKit.FG : 0xFF707070);
+        name.setTextColor(on ? PanelKit.FG : PanelKit.text(0xFF707070));
         name.setTypeface(PanelKit.font(ctx));
         name.setPadding(PanelKit.dp(ctx, 8), 0, 0, 0);
         line1.addView(name);
@@ -142,7 +142,7 @@ final class LanguagesPanel extends LinearLayout {
         row.addView(sw);
 
         View line = new View(ctx);
-        line.setBackgroundColor(PanelKit.pick(0xFF181818, PanelKit.LINE));
+        line.setBackgroundColor(PanelKit.pick(PanelKit.fill(0xFF181818), PanelKit.LINE));
         LinearLayout wrap = new LinearLayout(ctx);
         wrap.setOrientation(VERTICAL);
         wrap.setTag(row.getTag());
@@ -234,7 +234,7 @@ final class LanguagesPanel extends LinearLayout {
 
         Grip(Context c) {
             super(c);
-            p.setColor(0xFF666666);
+            p.setColor(PanelKit.fill(0xFF666666));
         }
 
         @Override

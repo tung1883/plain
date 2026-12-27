@@ -151,7 +151,7 @@ final class TranslatePanel extends FrameLayout {
         TextView t = new TextView(ctx);
         t.setTextSize(strong ? 14 : 13);
         t.setTypeface(PanelKit.font(ctx));
-        t.setTextColor(strong ? 0xFFFFFFFF : 0xFF9A9A9A);
+        t.setTextColor(strong ? PanelKit.text(0xFFFFFFFF) : PanelKit.text(0xFF9A9A9A));
         t.setPadding(PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 6), PanelKit.dp(ctx, 12), PanelKit.dp(ctx, 6));
         t.setMovementMethod(new android.text.method.ScrollingMovementMethod());
         return t;

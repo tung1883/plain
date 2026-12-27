@@ -13,38 +13,10 @@ final class HomeSwitch {
     /** How long Stage has to stay up before its start counts as good. */
     static final long SETTLE_MS = 4000;
 
-    /** Set while the user has stepped out to the classic list from Stage; lives only as long as the process. */
-    private static boolean classicRequested;
-
     private HomeSwitch() {}
 
     static boolean showsStage(Context context) {
-        return !classicRequested && Config.getHomeStyle(context) == HomeStyle.STAGE;
-    }
-
-    static boolean classicRequested() {
-        return classicRequested;
-    }
-
-    static void requestClassic(boolean on) {
-        classicRequested = on;
-    }
-
-    /** The classic section to land on next, or null for wherever the list was. */
-    private static String classicSection;
-
-    /** Step from Stage into the classic list, on {@code section}; pressing Home comes back. */
-    static void openClassic(android.app.Activity home, HomeMode section) {
-        classicRequested = true;
-        classicSection = section == null ? null : section.name();
-        home.recreate();
-    }
-
-    /** The section asked for by {@link #openClassic}, once. */
-    static String takeClassicSection() {
-        String section = classicSection;
-        classicSection = null;
-        return section;
+        return Config.getHomeStyle(context) == HomeStyle.STAGE;
     }
 
     static boolean shouldFallBack(int unsettledStarts) {

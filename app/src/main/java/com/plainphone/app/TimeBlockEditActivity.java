@@ -76,7 +76,7 @@ public class TimeBlockEditActivity extends Activity {
 
         EditText nameInput = new EditText(this);
         nameInput.setText(block.name);
-        nameInput.setTextColor(Color.WHITE);
+        nameInput.setTextColor(Tone.text(Color.WHITE));
         nameInput.setTypeface(georgia);
         nameInput.setSingleLine(true);
         UiKit.style(this, nameInput);
@@ -111,8 +111,8 @@ public class TimeBlockEditActivity extends Activity {
             day.setTextSize(18);
             day.setGravity(Gravity.CENTER);
             day.setPadding(24, 24, 24, 24);
-            day.setTextColor(on ? Color.BLACK : Color.WHITE);
-            day.setBackgroundColor(on ? Color.WHITE : Color.BLACK);
+            day.setTextColor(on ? Tone.text(Color.BLACK) : Tone.text(Color.WHITE));
+            day.setBackgroundColor(on ? Tone.fill(Color.WHITE) : Tone.fill(Color.BLACK));
             LinearLayout.LayoutParams dayParams = new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             dayParams.leftMargin = i == 0 ? 0 : 4;
@@ -185,7 +185,7 @@ public class TimeBlockEditActivity extends Activity {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(18);
         view.setPadding(0, 32, 0, 32);
         view.setGravity(Gravity.START);

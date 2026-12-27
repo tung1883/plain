@@ -10,7 +10,7 @@ import android.widget.TextView;
 import java.util.List;
 
 /** A to-do window: the full home To-do section, in a panel. */
-final class TodoPanel extends PluginPanel implements StageLight {
+final class TodoPanel extends PluginPanel {
 
     private static final String[] VIEWS = {"List", "Projects", "Calendar", "Day"};
     private int view;
@@ -38,6 +38,7 @@ final class TodoPanel extends PluginPanel implements StageLight {
         tabs.setPadding(dp(8), dp(6), dp(8), dp(4));
         col.addView(tabs, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         alt = new FrameLayout(ctx);
+        alt.setBackgroundColor(StagePalette.cur().page);
         alt.setVisibility(View.GONE);
         col.addView(alt, 2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         // The add line and the project chips, above the list.
@@ -48,9 +49,9 @@ final class TodoPanel extends PluginPanel implements StageLight {
         add.setSingleLine(true);
         add.setTextSize(14);
         add.setTypeface(StageUi.font(ctx, 500));
-        add.setTextColor(StagePalette.LIGHT.ink);
-        add.setHintTextColor(StagePalette.LIGHT.dim);
-        add.setBackground(StageUi.glass(ctx, 0xFFFFFFFF, 0x24283250, 14));
+        add.setTextColor(StagePalette.cur().ink);
+        add.setHintTextColor(StagePalette.cur().dim);
+        add.setBackground(StageUi.glass(ctx, StagePalette.cur().box, StagePalette.cur().edge, 14));
         add.setPadding(dp(14), dp(10), dp(14), dp(10));
         add.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         add.setOnEditorActionListener((v, id, e) -> {
@@ -87,19 +88,13 @@ final class TodoPanel extends PluginPanel implements StageLight {
     private void addChip(String label, String value) {
         boolean on = TodoSection.project.equals(value);
         String shown = value.isEmpty() ? label : label;
-        TextView c = StageViews.text(ctx, shown, 12.5f, on ? 0xFFFFFFFF : 0xFF283250, 700);
+        TextView c = StageViews.text(ctx, shown, 12.5f, on ? 0xFFFFFFFF : Tone.pale(0xFF283250), 700);
         c.setPadding(dp(13), dp(7), dp(13), dp(7));
-        c.setBackground(StageViews.pressable(ctx, on ? StageUi.VIOLET : 0xFFFFFFFF, on ? StageUi.VIOLET : 0x24283250, 15));
+        c.setBackground(StageViews.pressable(ctx, on ? StageUi.VIOLET : Tone.pale(0xFFFFFFFF), on ? StageUi.VIOLET : Tone.pale(0x24283250), 15));
         c.setOnClickListener(v -> { TodoSection.project = value; refresh(); });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.rightMargin = dp(6);
         chips.addView(c, lp);
-    }
-
-    @Override
-    public void useLightWindow() {
-        if (alt != null) alt.setBackgroundColor(0xFFF1F2F8);
-        showView(view);
     }
 
     private int dp(float v) { return StageViews.dp(ctx, v); }
@@ -110,7 +105,7 @@ final class TodoPanel extends PluginPanel implements StageLight {
         tabs.removeAllViews();
         for (int i = 0; i < VIEWS.length; i++) {
             final int at = i;
-            TextView t = StageViews.text(ctx, VIEWS[i], 12.5f, i == index ? 0xFFFFFFFF : 0xFF283250, 700);
+            TextView t = StageViews.text(ctx, VIEWS[i], 12.5f, i == index ? 0xFFFFFFFF : Tone.pale(0xFF283250), 700);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(8), 0, dp(8));
             if (i == index) t.setBackground(StageViews.pressable(ctx, StageUi.VIOLET, StageUi.VIOLET, 10));

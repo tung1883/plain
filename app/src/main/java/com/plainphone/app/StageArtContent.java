@@ -47,12 +47,12 @@ final class StageArtContent implements PanelContent {
         String id = ArtGallery.currentId(ctx);
         View art = id == null ? null : ArtKit.viewFor(ctx, id);
         FrameLayout frame = new FrameLayout(ctx);
-        frame.setBackground(StageUi.glass(ctx, 0x33000000, 0x30FFFFFF, 12));
+        frame.setBackground(StageUi.glass(ctx, Tone.fill(0x33000000), Tone.fill(0x30FFFFFF), 12));
         frame.setClipToOutline(true);
         if (art != null) {
             frame.addView(art, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         } else {
-            TextView none = StageViews.text(ctx, "No art selected", 13, 0xA6FFFFFF, 500);
+            TextView none = StageViews.text(ctx, "No art selected", 13, Tone.text(0xA6FFFFFF), 500);
             none.setGravity(Gravity.CENTER);
             frame.addView(none, new FrameLayout.LayoutParams(StageViews.MATCH, StageViews.MATCH));
         }
@@ -68,9 +68,9 @@ final class StageArtContent implements PanelContent {
         root.addView(segments);
 
         TextView choose = StageViews.text(ctx, allOff ? "Turn art on and choose" : "Choose art and slideshow",
-                13, 0xFFFFFFFF, 700);
+                13, Tone.text(0xFFFFFFFF), 700);
         choose.setGravity(Gravity.CENTER);
-        choose.setBackground(StageViews.pressable(ctx, StageViews.GLASS, StageViews.GLASS_EDGE, 12));
+        choose.setBackground(StageViews.pressable(ctx, StageViews.glass(), Skin.cur().outline, 12));
         choose.setOnClickListener(v -> ctx.startActivity(new Intent(ctx, PixelSceneActivity.class)));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(StageViews.MATCH, StageViews.dp(ctx, 38));
         p.topMargin = StageViews.dp(ctx, 8);
@@ -79,10 +79,10 @@ final class StageArtContent implements PanelContent {
 
     private void segment(LinearLayout row, String label, String value, String current) {
         boolean on = value.equals(current);
-        TextView t = StageViews.text(ctx, label, 12.5f, 0xFFFFFFFF, 700);
+        TextView t = StageViews.text(ctx, label, 12.5f, on ? 0xFFFFFFFF : Skin.cur().ink, 700);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(StageViews.pressable(ctx, on ? StageUi.VIOLET : StageViews.GLASS,
-                on ? StageUi.VIOLET : StageViews.GLASS_EDGE, 12));
+        t.setBackground(StageViews.pressable(ctx, on ? StageUi.VIOLET : StageViews.glass(),
+                on ? StageUi.VIOLET : Skin.cur().outline, 12));
         t.setOnClickListener(v -> {
             StageStore.setArtPlace(ctx, value);
             render();

@@ -114,7 +114,7 @@ public class RecorderSettingsActivity extends Activity {
         }
         TextView caption = new TextView(this);
         caption.setText("3GP always records at 8000 Hz.");
-        caption.setTextColor(0xFF6F6F6F);
+        caption.setTextColor(Tone.text(0xFF6F6F6F));
         caption.setTextSize(12);
         caption.setTypeface(font);
         caption.setPadding(48, 8, 48, 16);
@@ -139,7 +139,7 @@ public class RecorderSettingsActivity extends Activity {
 
     private AlertDialog dialog(LinearLayout box) {
         lastPopupScrim = UiKit.wrapScrim(this, box, 0.85f);
-        return new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        return new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(lastPopupScrim).create();
     }
 
@@ -150,13 +150,13 @@ public class RecorderSettingsActivity extends Activity {
     private TextView option(String label, boolean selected, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(selected ? Color.BLACK : Color.WHITE);
+        view.setTextColor(selected ? Tone.text(Color.BLACK) : Tone.text(Color.WHITE));
         view.setTextSize(16);
         view.setTypeface(font);
         view.setPadding(48, 30, 48, 30);
         view.setGravity(Gravity.START);
         if (selected) {
-            view.setBackgroundColor(Color.WHITE);
+            view.setBackgroundColor(Tone.fill(Color.WHITE));
         } else {
             StateListDrawable bg = new StateListDrawable();
             bg.addState(new int[]{android.R.attr.state_pressed}, UiKit.pressedFill());
@@ -172,7 +172,7 @@ public class RecorderSettingsActivity extends Activity {
     private TextView row(String label, View.OnClickListener listener) {
         TextView view = new TextView(this);
         view.setText(label);
-        view.setTextColor(Color.WHITE);
+        view.setTextColor(Tone.text(Color.WHITE));
         view.setTextSize(20);
         view.setPadding(48, 40, 48, 40);
         view.setGravity(Gravity.START);

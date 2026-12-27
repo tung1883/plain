@@ -340,7 +340,7 @@ final class MoneyView extends FrameLayout {
             box.setBackground(UiKit.dialogBackground(host));
             box.addView(qr);
             box.addView(FeatureUi.text(host, amount > 0 ? MoneyAmount.format(amount) : "Any amount", 18, Skin.cur().ink));
-            android.app.AlertDialog d = new android.app.AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+            android.app.AlertDialog d = new android.app.AlertDialog.Builder(host, UiKit.dialogTheme())
                     .setView(box).create();
             box.setOnClickListener(x -> d.dismiss());
             d.show();

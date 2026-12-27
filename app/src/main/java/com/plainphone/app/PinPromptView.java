@@ -96,7 +96,7 @@ class PinPromptView extends FrameLayout {
         this.submittable = submittable;
         stage = Config.getHomeStyle(context) == HomeStyle.STAGE;
         if (stage) setBackground(StageUi.wallpaper(context));
-        else setBackgroundColor(Color.BLACK);
+        else setBackgroundColor(Tone.fill(Color.BLACK));
 
         if (context instanceof android.app.Activity) {
             android.view.Window window = ((android.app.Activity) context).getWindow();
@@ -142,7 +142,7 @@ class PinPromptView extends FrameLayout {
 
         TextView promptView = new TextView(getContext());
         promptView.setText(prompt);
-        promptView.setTextColor(Color.WHITE);
+        promptView.setTextColor(Tone.text(Color.WHITE));
         promptView.setTextSize(20);
         promptView.setTypeface(font);
         promptView.setGravity(Gravity.CENTER);
@@ -152,7 +152,7 @@ class PinPromptView extends FrameLayout {
         info.addView(promptView, promptParams);
 
         display = new TextView(getContext());
-        display.setTextColor(Color.WHITE);
+        display.setTextColor(Tone.text(Color.WHITE));
         display.setTextSize(24);
         display.setTypeface(font);
         if (stage && masked) display.setTypeface(android.graphics.Typeface.DEFAULT);   // round dots
@@ -161,8 +161,8 @@ class PinPromptView extends FrameLayout {
         display.setMinWidth(dp(180));
         display.setMinHeight(dp(56));
         display.setPadding(dp(24), dp(12), dp(24), dp(12));
-        display.setBackground(stage ? StageUi.glass(getContext(), 0x24FFFFFF, 0x47FFFFFF, 16)
-                : UiKit.rounded(getContext(), Color.BLACK, Color.WHITE, dp(2), UiKit.R_SM));
+        display.setBackground(stage ? StageUi.glass(getContext(), Tone.fill(0x24FFFFFF), Tone.fill(0x47FFFFFF), 16)
+                : UiKit.rounded(getContext(), Tone.fill(Color.BLACK), Tone.fill(Color.WHITE), dp(2), UiKit.R_SM));
         LinearLayout.LayoutParams displayParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         displayParams.bottomMargin = dp(14);
@@ -170,7 +170,7 @@ class PinPromptView extends FrameLayout {
         updateDisplay();
 
         countdown = new TextView(getContext());
-        countdown.setTextColor(Color.GRAY);
+        countdown.setTextColor(Tone.text(Color.GRAY));
         countdown.setTextSize(13);
         countdown.setTypeface(font);
         countdown.setGravity(Gravity.CENTER);
@@ -231,7 +231,7 @@ class PinPromptView extends FrameLayout {
     private View keyButton(Context context, Typeface font, String label, int size, int margin, int textSize) {
         TextView key = new TextView(context);
         key.setText(label);
-        key.setTextColor(Color.WHITE);
+        key.setTextColor(Tone.text(Color.WHITE));
         key.setTextSize(textSize);
         key.setTypeface(font);
         key.setGravity(Gravity.CENTER);
@@ -362,14 +362,14 @@ class PinPromptView extends FrameLayout {
     private StateListDrawable pressBackground() {
         GradientDrawable pressed = new GradientDrawable();
         pressed.setShape(GradientDrawable.OVAL);
-        pressed.setColor(stage ? 0x66FFFFFF : 0xFF262626);   // grey: the list-row pill, see UiKit.pressedFill
+        pressed.setColor(stage ? Tone.fill(0x66FFFFFF) : Tone.fill(0xFF262626));   // grey: the list-row pill, see UiKit.pressedFill
         StateListDrawable bg = new StateListDrawable();
         bg.addState(new int[]{android.R.attr.state_pressed}, pressed);
         if (stage) {
             GradientDrawable idle = new GradientDrawable();
             idle.setShape(GradientDrawable.OVAL);
-            idle.setColor(0x1FFFFFFF);
-            idle.setStroke(Math.max(1, dp(1)), 0x38FFFFFF);
+            idle.setColor(Tone.fill(0x1FFFFFFF));
+            idle.setStroke(Math.max(1, dp(1)), Tone.fill(0x38FFFFFF));
             bg.addState(new int[]{}, idle);
         } else {
             bg.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));

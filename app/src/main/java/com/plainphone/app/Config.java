@@ -841,6 +841,14 @@ class Config {
         prefs(context).edit().putString("home_style", style.name()).apply();
     }
 
+    static Mode getMode(Context context) {
+        return Mode.parse(prefs(context).getString("mode", null));
+    }
+
+    static void setMode(Context context, Mode mode) {
+        prefs(context).edit().putString("mode", mode.name()).apply();
+    }
+
     static int getStageUnsettledStarts(Context context) {
         return prefs(context).getInt("stage_unsettled_starts", 0);
     }

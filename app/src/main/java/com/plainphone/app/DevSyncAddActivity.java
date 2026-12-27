@@ -108,7 +108,7 @@ public class DevSyncAddActivity extends Activity {
 
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setBackground(UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_MD));
+        list.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         UiKit.clipRounded(this, list, UiKit.R_MD);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -313,7 +313,7 @@ public class DevSyncAddActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_MD));
+        card.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         card.setPadding(UiKit.dp(this, 18), UiKit.dp(this, 18), UiKit.dp(this, 18), UiKit.dp(this, 18));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -324,13 +324,13 @@ public class DevSyncAddActivity extends Activity {
         textCol.setOrientation(LinearLayout.VERTICAL);
         TextView title = new TextView(this);
         title.setText("Delete files removed on the other side");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(15);
         title.setTypeface(font);
         textCol.addView(title);
         TextView sub = new TextView(this);
         sub.setText("When a file is deleted on the phone or the PC, remove it from the other side too on the next sync.");
-        sub.setTextColor(0xFF888888);
+        sub.setTextColor(Tone.text(0xFF888888));
         sub.setTextSize(12.5f);
         sub.setPadding(0, UiKit.dp(this, 4), 0, 0);
         sub.setTypeface(font);
@@ -351,7 +351,7 @@ public class DevSyncAddActivity extends Activity {
 
         LinearLayout warn = new LinearLayout(this);
         warn.setOrientation(LinearLayout.VERTICAL);
-        warn.setBackground(UiKit.rounded(this, 0xFF1C1414, 0xFF3A2A28, 2f, UiKit.R_MD));
+        warn.setBackground(UiKit.rounded(this, Tone.fill(0xFF1C1414), Tone.fill(0xFF3A2A28), 2f, UiKit.R_MD));
         warn.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 16), UiKit.dp(this, 16), UiKit.dp(this, 16));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -359,7 +359,7 @@ public class DevSyncAddActivity extends Activity {
         root.addView(warn, wp);
         TextView warnText = new TextView(this);
         warnText.setText("Off (default): deletions never propagate - a file only ever gets added or updated on the other side. On: a deletion is permanent on both devices. You can change this later from the pair's settings.");
-        warnText.setTextColor(0xFFC88F87);
+        warnText.setTextColor(Tone.text(0xFFC88F87));
         warnText.setTextSize(12.5f);
         warnText.setTypeface(font);
         warn.addView(warnText);
@@ -383,8 +383,8 @@ public class DevSyncAddActivity extends Activity {
         toggle.setText(on ? "On" : "Off");
         toggle.setTypeface(font);
         toggle.setTextSize(13);
-        toggle.setTextColor(on ? Color.BLACK : Color.WHITE);
-        toggle.setBackground(UiKit.rounded(this, on ? Color.WHITE : 0xFF2C2C2C, 0, 0, UiKit.R_PILL));
+        toggle.setTextColor(on ? Tone.text(Color.BLACK) : Tone.text(Color.WHITE));
+        toggle.setBackground(UiKit.rounded(this, on ? Tone.fill(Color.WHITE) : Tone.fill(0xFF2C2C2C), 0, 0, UiKit.R_PILL));
         toggle.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 8), UiKit.dp(this, 14), UiKit.dp(this, 8));
     }
 
@@ -401,7 +401,7 @@ public class DevSyncAddActivity extends Activity {
 
         LinearLayout group = new LinearLayout(this);
         group.setOrientation(LinearLayout.VERTICAL);
-        group.setBackground(UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_MD));
+        group.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         UiKit.clipRounded(this, group, UiKit.R_MD);
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -461,18 +461,18 @@ public class DevSyncAddActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(UiKit.dp(this, 34), UiKit.dp(this, 14), UiKit.dp(this, 16), UiKit.dp(this, 14));
-        row.setBackgroundColor(0xFF141414);
+        row.setBackgroundColor(Tone.fill(0xFF141414));
 
         TextView label = new TextView(this);
         label.setText("Time");
-        label.setTextColor(0xFF999999);
+        label.setTextColor(Tone.text(0xFF999999));
         label.setTextSize(13);
         label.setTypeface(font);
         row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView value = new TextView(this);
         value.setText(formatMinuteOfDay(dailyMinuteOfDay));
-        value.setTextColor(Color.WHITE);
+        value.setTextColor(Tone.text(Color.WHITE));
         value.setTextSize(15);
         value.setTypeface(font, Typeface.BOLD);
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
@@ -482,7 +482,7 @@ public class DevSyncAddActivity extends Activity {
 
         TextView chevron = new TextView(this);
         chevron.setText("›");
-        chevron.setTextColor(0xFF666666);
+        chevron.setTextColor(Tone.text(0xFF666666));
         chevron.setTextSize(16);
         row.addView(chevron);
 
@@ -527,7 +527,7 @@ public class DevSyncAddActivity extends Activity {
         root.setPadding(2, 32, 2, UiKit.dp(this, UiKit.R_MD));
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(this, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         root.addView(UiKit.dialogTitle(this, "Sync time"));
@@ -583,11 +583,11 @@ public class DevSyncAddActivity extends Activity {
         t.setTextSize(14.5f);
         t.setGravity(Gravity.CENTER);
         t.setTypeface(font, primary ? Typeface.BOLD : Typeface.NORMAL);
-        t.setTextColor(primary ? Color.BLACK : Color.WHITE);
+        t.setTextColor(primary ? Tone.text(Color.BLACK) : Tone.text(Color.WHITE));
         t.setPadding(0, UiKit.dp(this, 13), 0, UiKit.dp(this, 13));
         t.setBackground(primary
-                ? UiKit.rounded(this, Color.WHITE, 0, 0, UiKit.R_MD)
-                : UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_MD));
+                ? UiKit.rounded(this, Tone.fill(Color.WHITE), 0, 0, UiKit.R_MD)
+                : UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         t.setOnClickListener(onTap);
         return t;
     }
@@ -609,7 +609,7 @@ public class DevSyncAddActivity extends Activity {
     private TextView stepLabel(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(0xFF666666);
+        t.setTextColor(Tone.text(0xFF666666));
         t.setTextSize(12.5f);
         t.setLetterSpacing(0.05f);
         t.setTypeface(font);
@@ -619,7 +619,7 @@ public class DevSyncAddActivity extends Activity {
     private TextView sectionTitle(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(Tone.text(Color.WHITE));
         t.setTextSize(22);
         t.setTypeface(font, Typeface.BOLD);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
@@ -632,7 +632,7 @@ public class DevSyncAddActivity extends Activity {
     private TextView sectionSub(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(0xFF888888);
+        t.setTextColor(Tone.text(0xFF888888));
         t.setTextSize(13);
         t.setTypeface(font);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
@@ -648,7 +648,7 @@ public class DevSyncAddActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(UiKit.rounded(this, Color.BLACK, selected ? Color.WHITE : 0xFF2C2C2C, 3f, UiKit.R_MD));
+        row.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), selected ? Tone.fill(Color.WHITE) : Tone.fill(0xFF2C2C2C), 3f, UiKit.R_MD));
         row.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 16), UiKit.dp(this, 16), UiKit.dp(this, 16));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -659,13 +659,13 @@ public class DevSyncAddActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(Tone.text(Color.WHITE));
         t.setTextSize(15);
         t.setTypeface(font);
         col.addView(t);
         TextView s = new TextView(this);
         s.setText(sub);
-        s.setTextColor(0xFF999999);
+        s.setTextColor(Tone.text(0xFF999999));
         s.setTextSize(12);
         s.setTypeface(font);
         col.addView(s);
@@ -673,7 +673,7 @@ public class DevSyncAddActivity extends Activity {
 
         TextView dot = new TextView(this);
         dot.setText(selected ? "●" : "○");
-        dot.setTextColor(selected ? Color.WHITE : 0xFF444444);
+        dot.setTextColor(selected ? Tone.text(Color.WHITE) : Tone.text(0xFF444444));
         dot.setTextSize(16);
         row.addView(dot);
 
@@ -685,7 +685,7 @@ public class DevSyncAddActivity extends Activity {
     private TextView flatChoiceRow(String title, String sub, boolean selected) {
         TextView row = new TextView(this);
         row.setTypeface(font);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(14.5f);
         row.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 15), UiKit.dp(this, 16), UiKit.dp(this, 15));
         String prefix = selected ? "●  " : "○  ";
@@ -694,7 +694,7 @@ public class DevSyncAddActivity extends Activity {
             sb.append(prefix).append(title).append("\n");
             int subStart = sb.length();
             sb.append(sub);
-            sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF777777), subStart, sb.length(), 0);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(Tone.text(0xFF777777)), subStart, sb.length(), 0);
             sb.setSpan(new android.text.style.RelativeSizeSpan(0.85f), subStart, sb.length(), 0);
             row.setText(sb);
         } else {
@@ -715,7 +715,7 @@ public class DevSyncAddActivity extends Activity {
     private TextView plainRow(String title, String sub) {
         TextView row = new TextView(this);
         row.setTypeface(font);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(14.5f);
         row.setPadding(UiKit.dp(this, 16), UiKit.dp(this, 15), UiKit.dp(this, 16), UiKit.dp(this, 15));
         if (sub != null) {
@@ -723,7 +723,7 @@ public class DevSyncAddActivity extends Activity {
             sb.append(title).append("\n");
             int subStart = sb.length();
             sb.append(sub);
-            sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF777777), subStart, sb.length(), 0);
+            sb.setSpan(new android.text.style.ForegroundColorSpan(Tone.text(0xFF777777)), subStart, sb.length(), 0);
             sb.setSpan(new android.text.style.RelativeSizeSpan(0.85f), subStart, sb.length(), 0);
             row.setText(sb);
         } else {
@@ -752,11 +752,11 @@ public class DevSyncAddActivity extends Activity {
     private View continueButton(String label, Runnable onTap) {
         TextView button = new TextView(this);
         button.setText(label);
-        button.setTextColor(Color.BLACK);
+        button.setTextColor(Tone.text(Color.BLACK));
         button.setTextSize(15);
         button.setTypeface(font, Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.rounded(this, Color.WHITE, 0, 0, UiKit.R_MD));
+        button.setBackground(UiKit.rounded(this, Tone.fill(Color.WHITE), 0, 0, UiKit.R_MD));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 50));
         p.topMargin = UiKit.dp(this, 24);

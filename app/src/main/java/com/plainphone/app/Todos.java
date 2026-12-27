@@ -322,7 +322,7 @@ class Todos {
         root.addView(title);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         root.addView(optionRow(host, font, linked ? "Change file" : "Link file", v -> {
@@ -409,8 +409,8 @@ class Todos {
 
         EditText input = new EditText(host);
         input.setBackground(null);
-        input.setTextColor(Color.WHITE);
-        input.setHintTextColor(Color.GRAY);
+        input.setTextColor(Tone.text(Color.WHITE));
+        input.setHintTextColor(Tone.text(Color.GRAY));
         input.setHint("Buy milk +groceries");
         input.setTypeface(font);
         input.setTextSize(18);
@@ -422,7 +422,7 @@ class Todos {
         root.addView(input);
 
         android.widget.FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         Runnable add = () -> {
@@ -450,7 +450,7 @@ class Todos {
                                       View.OnClickListener listener) {
         TextView row = new TextView(context);
         row.setText(label);
-        row.setTextColor(Color.WHITE);
+        row.setTextColor(Tone.text(Color.WHITE));
         row.setTextSize(20);
         row.setTypeface(font);
         row.setPadding(48, 32, 48, 32);

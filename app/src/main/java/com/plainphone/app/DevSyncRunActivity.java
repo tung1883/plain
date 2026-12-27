@@ -96,7 +96,7 @@ public class DevSyncRunActivity extends Activity {
     private View progressCard(DevSyncJobs.Snapshot snap) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_MD));
+        card.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         card.setPadding(UiKit.dp(this, 18), UiKit.dp(this, 18), UiKit.dp(this, 18), UiKit.dp(this, 18));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -107,13 +107,13 @@ public class DevSyncRunActivity extends Activity {
         head.setOrientation(LinearLayout.HORIZONTAL);
         TextView title = new TextView(this);
         title.setText("Syncing…");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Tone.text(Color.WHITE));
         title.setTextSize(14);
         title.setTypeface(font);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView count = new TextView(this);
         count.setText(snap.doneFiles + " / " + snap.totalFiles + " files");
-        count.setTextColor(0xFF888888);
+        count.setTextColor(Tone.text(0xFF888888));
         count.setTextSize(12);
         count.setTypeface(font);
         head.addView(count);
@@ -126,7 +126,7 @@ public class DevSyncRunActivity extends Activity {
         trp.topMargin = UiKit.dp(this, 12);
         track.setLayoutParams(trp);
         View fill = new View(this);
-        fill.setBackgroundColor(Color.WHITE);
+        fill.setBackgroundColor(Tone.fill(Color.WHITE));
         int pct = snap.totalFiles > 0 ? Math.max(2, (int) (100L * snap.doneFiles / snap.totalFiles)) : 5;
         track.addView(fill, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, pct));
         View rest = new View(this);
@@ -137,7 +137,7 @@ public class DevSyncRunActivity extends Activity {
             TextView cur = new TextView(this);
             String arrow = "up".equals(snap.currentDirection) ? "↑ " : "down".equals(snap.currentDirection) ? "↓ " : "";
             cur.setText(arrow + snap.currentPath);
-            cur.setTextColor(0xFF666666);
+            cur.setTextColor(Tone.text(0xFF666666));
             cur.setTextSize(11.5f);
             cur.setTypeface(font);
             cur.setSingleLine(true);
@@ -168,8 +168,8 @@ public class DevSyncRunActivity extends Activity {
     private View statTile(String value, String label, boolean warn) {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setBackground(UiKit.rounded(this, warn ? 0xFF1C1414 : Color.BLACK,
-                warn ? 0xFF3A2A28 : 0xFF2C2C2C, 2f, UiKit.R_MD));
+        tile.setBackground(UiKit.rounded(this, warn ? Tone.fill(0xFF1C1414) : Tone.fill(Color.BLACK),
+                warn ? Tone.fill(0xFF3A2A28) : Tone.fill(0xFF2C2C2C), 2f, UiKit.R_MD));
         tile.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 14), UiKit.dp(this, 14), UiKit.dp(this, 14));
         android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams();
         lp.width = 0;
@@ -179,13 +179,13 @@ public class DevSyncRunActivity extends Activity {
         tile.setLayoutParams(lp);
         TextView v = new TextView(this);
         v.setText(value);
-        v.setTextColor(warn ? 0xFFC88F87 : Color.WHITE);
+        v.setTextColor(warn ? Tone.text(0xFFC88F87) : Tone.text(Color.WHITE));
         v.setTextSize(22);
         v.setTypeface(font, Typeface.BOLD);
         tile.addView(v);
         TextView l = new TextView(this);
         l.setText(label);
-        l.setTextColor(warn ? 0xFFC9A870 : 0xFF888888);
+        l.setTextColor(warn ? Tone.text(0xFFC9A870) : Tone.text(0xFF888888));
         l.setTextSize(12);
         l.setTypeface(font);
         tile.addView(l);
@@ -195,11 +195,11 @@ public class DevSyncRunActivity extends Activity {
     private View syncNowButton(boolean running) {
         TextView button = new TextView(this);
         button.setText(running ? "Syncing…" : "Sync now");
-        button.setTextColor(running ? 0xFF888888 : Color.BLACK);
+        button.setTextColor(running ? Tone.text(0xFF888888) : Tone.text(Color.BLACK));
         button.setTextSize(15);
         button.setTypeface(font, Typeface.BOLD);
         button.setGravity(Gravity.CENTER);
-        button.setBackground(UiKit.rounded(this, running ? 0xFF1C1C1C : Color.WHITE, 0, 0, UiKit.R_MD));
+        button.setBackground(UiKit.rounded(this, running ? Tone.fill(0xFF1C1C1C) : Tone.fill(Color.WHITE), 0, 0, UiKit.R_MD));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(this, 50));
         p.topMargin = UiKit.dp(this, 20);
@@ -219,7 +219,7 @@ public class DevSyncRunActivity extends Activity {
     private TextView meta(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextColor(0xFF888888);
+        t.setTextColor(Tone.text(0xFF888888));
         t.setTextSize(12.5f);
         t.setTypeface(font);
         return t;

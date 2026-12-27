@@ -63,7 +63,7 @@ final class CloudLogView extends LinearLayout {
         box.setTextSize(13);
         box.setTextColor(CloudUi.ink());
         box.setHintTextColor(CloudUi.dim());
-        box.setBackground(UiKit.rounded(activity, Skin.pick(0xFF000000, 0x8C141A30), CloudUi.edge(), 1f, 12));
+        box.setBackground(UiKit.rounded(activity, Tone.fill(Skin.pick(0xFF000000, 0x8C141A30)), CloudUi.edge(), 1f, 12));
         box.setPadding(CloudUi.dp(activity, 12), CloudUi.dp(activity, 9), CloudUi.dp(activity, 12),
                 CloudUi.dp(activity, 9));
         box.addTextChangedListener(new TextWatcher() {

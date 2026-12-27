@@ -41,9 +41,9 @@ enum StageKind {
         return this == GITHUB || this == VERCEL || this == SUPABASE;
     }
 
-    /** Whether the window is pale frosted glass rather than dark. */
+    /** Whether the window is pale: every kind in light mode, except the ones that show a computer. */
     boolean light() {
-        return this == NOTES || this == TODO || this == RECORDER || this == VAULT || this == STATS;
+        return Skin.cur().light && this != SHELL && this != SCREEN;
     }
 
     static StageKind of(String id) {

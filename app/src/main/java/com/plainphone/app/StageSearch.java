@@ -114,6 +114,8 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     private final Host host;
     private final SearchEngine engine;
     private final EditText input;
+    /** Empties the box; shown only while there is text in it. */
+    private final View clear;
     private final LinearLayout chips;
     private android.widget.HorizontalScrollView chipScroll;
     private TextView chevLeft, chevRight;
@@ -129,13 +131,13 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         this.apps = apps;
         this.host = host;
         this.engine = new SearchEngine(this);
-        setBackgroundColor(0x8C080C1C);
+        setBackgroundColor(Tone.scrim(0x8C080C1C));
         setOnClickListener(v -> host.closeOverlay());
 
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setClickable(true);
-        card.setBackground(StageUi.glass(activity, 0xF21C2238, 0x38FFFFFF, 22));
+        card.setBackground(StageUi.popup(activity, 22));
         card.setPadding(dp(10), dp(6), dp(10), dp(8));
         LayoutParams cp = new LayoutParams(StageViews.MATCH, StageViews.MATCH);
         cp.setMargins(dp(10), dp(44), dp(10), dp(10));
@@ -144,14 +146,14 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         LinearLayout line = new LinearLayout(activity);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setPadding(dp(8), 0, 0, 0);
-        line.addView(StageViews.icon(activity, StageIcon.SEARCH, 0xFFFFFFFF, 2f, 19),
+        line.addView(StageViews.icon(activity, StageIcon.SEARCH, Tone.text(0xFFFFFFFF), 2f, 19),
                 new LinearLayout.LayoutParams(dp(19), dp(19)));
         input = new EditText(activity);
         input.setBackground(null);
         input.setSingleLine(true);
         input.setHint("Search everything");
-        input.setHintTextColor(0x80FFFFFF);
-        input.setTextColor(0xFFFFFFFF);
+        input.setHintTextColor(Tone.text(0x80FFFFFF));
+        input.setTextColor(Tone.text(0xFFFFFFFF));
         input.setTextSize(18);
         input.setTypeface(StageUi.font(activity, 600));
         input.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
@@ -163,6 +165,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
+                updateClear();
                 engine.setQuery(s.toString());
                 // Keys that arrive faster than a result set can be drawn (holding backspace) share one drawing.
                 if (android.os.SystemClock.uptimeMillis() - renderedAt >= 60) render();
@@ -172,8 +175,10 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             }
         });
         line.addView(input, new LinearLayout.LayoutParams(0, StageViews.MATCH, 1f));
-        line.addView(StageViews.iconButton(activity, StageIcon.CLOSE, 0xB3FFFFFF, 14, "Close search",
-                host::closeOverlay), new LinearLayout.LayoutParams(dp(42), StageViews.MATCH));
+        clear = StageViews.iconButton(activity, StageIcon.CLOSE, Tone.text(0xB3FFFFFF), 14, "Clear search",
+                () -> input.setText(""));
+        line.addView(clear, new LinearLayout.LayoutParams(dp(42), StageViews.MATCH));
+        updateClear();
         card.addView(line, new LinearLayout.LayoutParams(StageViews.MATCH, dp(48)));
         card.addView(rule());
 
@@ -221,6 +226,11 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
             InputMethodManager ime = (InputMethodManager) activity.getSystemService(Activity.INPUT_METHOD_SERVICE);
             if (ime != null) ime.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
         });
+    }
+
+    /** Hidden, not gone, so the box keeps its width. */
+    private void updateClear() {
+        clear.setVisibility(input.length() > 0 ? VISIBLE : INVISIBLE);
     }
 
     void close() {
@@ -283,7 +293,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         for (int k = 0; k < n && !pending.isEmpty(); k++) {
             Object item = pending.remove(0);
             if (item instanceof String) {
-                TextView h = StageViews.line(activity, (String) item, 12, 0x8CFFFFFF, 700);
+                TextView h = StageViews.line(activity, (String) item, 12, Tone.text(0x8CFFFFFF), 700);
                 h.setPadding(dp(9), dp(11), dp(9), dp(5));
                 results.addView(h);
             } else {
@@ -294,7 +304,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     }
 
     private TextView chipChevron(String glyph) {
-        TextView t = StageViews.text(activity, glyph, 16, 0xA6FFFFFF, 700);
+        TextView t = StageViews.text(activity, glyph, 16, Tone.text(0xA6FFFFFF), 700);
         t.setGravity(Gravity.CENTER);
         t.setVisibility(INVISIBLE);   // the space is kept, so the line never shifts
         return t;
@@ -318,10 +328,10 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         chips.removeAllViews();
         for (Filter f : Filter.values()) {
             boolean on = f == filter;
-            TextView chip = StageViews.text(activity, f.label, 12, 0xFFFFFFFF, 700);
+            TextView chip = StageViews.text(activity, f.label, 12, on ? 0xFFFFFFFF : Skin.cur().ink, 700);
             chip.setPadding(dp(12), dp(7), dp(12), dp(7));
             chip.setBackground(StageViews.pressable(activity, on ? StageUi.VIOLET : 0,
-                    on ? StageUi.VIOLET : 0x47FFFFFF, 14));
+                    on ? StageUi.VIOLET : Tone.fill(0x47FFFFFF), 14));
             chip.setOnClickListener(v -> {
                 filter = f;
                 render();
@@ -524,11 +534,11 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
         LinearLayout words = new LinearLayout(activity);
         words.setOrientation(LinearLayout.VERTICAL);
-        TextView title = StageViews.line(activity, marked(r.title), 15, r.strike ? 0x80FFFFFF : 0xFFFFFFFF, 700);
+        TextView title = StageViews.line(activity, marked(r.title), 15, r.strike ? Tone.text(0x80FFFFFF) : Tone.text(0xFFFFFFFF), 700);
         if (r.strike) title.setPaintFlags(title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         words.addView(title);
         if (r.subtitle != null && !r.subtitle.isEmpty()) {
-            TextView sub = StageViews.text(activity, r.subtitle, 12, 0xB3FFFFFF, 500);
+            TextView sub = StageViews.text(activity, r.subtitle, 12, Tone.text(0xB3FFFFFF), 500);
             sub.setMaxLines(r.kind == SearchResult.Kind.CONTENT ? 2 : 1);
             sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
             sub.setPadding(0, dp(3), 0, 0);
@@ -551,9 +561,9 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     }
 
     private View inline(String label, Runnable run) {
-        TextView t = StageViews.text(activity, label, 12.5f, 0xFFFFFFFF, 700);
+        TextView t = StageViews.text(activity, label, 12.5f, Tone.text(0xFFFFFFFF), 700);
         t.setPadding(dp(10), dp(8), dp(10), dp(8));
-        t.setBackground(StageViews.pressable(activity, StageViews.GLASS, StageViews.GLASS_EDGE, 12));
+        t.setBackground(StageViews.pressable(activity, StageViews.glass(), Skin.cur().outline, 12));
         t.setOnClickListener(v -> run.run());
         return t;
     }
@@ -566,7 +576,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
         int at = folded.indexOf(typed);
         if (at < 0 || folded.length() != title.length()) return title;
         SpannableString s = new SpannableString(title);
-        s.setSpan(new ForegroundColorSpan(0xFFC9C2FF), at, at + typed.length(), 0);
+        s.setSpan(new ForegroundColorSpan(Tone.text(0xFFC9C2FF)), at, at + typed.length(), 0);
         s.setSpan(new UnderlineSpan(), at, at + typed.length(), 0);
         return s;
     }
@@ -579,7 +589,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
     }
 
     private void note(String text) {
-        TextView t = StageViews.text(activity, text, 13, 0x99FFFFFF, 600);
+        TextView t = StageViews.text(activity, text, 13, Tone.text(0x99FFFFFF), 600);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(30), 0, dp(30));
         results.addView(t);
@@ -587,7 +597,7 @@ final class StageSearch extends FrameLayout implements SearchEngine.Host {
 
     private View rule() {
         View v = new View(activity);
-        v.setBackgroundColor(0x24FFFFFF);
+        v.setBackgroundColor(Tone.fill(0x24FFFFFF));
         v.setLayoutParams(new LinearLayout.LayoutParams(StageViews.MATCH, 1));
         return v;
     }

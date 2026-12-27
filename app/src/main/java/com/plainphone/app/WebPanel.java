@@ -47,14 +47,14 @@ final class WebPanel implements PanelContent {
         LinearLayout bar = new LinearLayout(ctx);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(0xFF0E0E0E);
+        bar.setBackgroundColor(Tone.fill(0xFF0E0E0E));
         bar.setPadding(dp(ctx, 10), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6));
 
         urlBar = new EditText(ctx);
         urlBar.setSingleLine(true);
         urlBar.setHint("search or url");
-        urlBar.setHintTextColor(Color.GRAY);
-        urlBar.setTextColor(Color.WHITE);
+        urlBar.setHintTextColor(Tone.text(Color.GRAY));
+        urlBar.setTextColor(Tone.text(Color.WHITE));
         urlBar.setTextSize(12.5f);
         urlBar.setTypeface(Fonts.cascadiaMono(ctx));
         urlBar.setBackground(null);
@@ -133,7 +133,7 @@ final class WebPanel implements PanelContent {
     private TextView iconButton(Context ctx, String glyph, Runnable action) {
         TextView t = new TextView(ctx);
         t.setText(glyph);
-        t.setTextColor(0xFFC0C0C0);
+        t.setTextColor(Tone.text(0xFFC0C0C0));
         t.setTextSize(16);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(ctx, 12), dp(ctx, 2), dp(ctx, 12), dp(ctx, 4));

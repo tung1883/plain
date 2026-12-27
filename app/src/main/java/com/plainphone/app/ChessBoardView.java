@@ -535,7 +535,7 @@ final class ChessBoardView extends View {
             canvas.restoreToCount(clipSave);
             if (Config.getChessShowCoords(host)) {
                 coordPaint.setTextSize(UiKit.dp(host, 13));
-                coordPaint.setColor(0xFFBDBDBD);
+                coordPaint.setColor(Tone.text(0xFFBDBDBD));
                 coordPaint.setTextAlign(Paint.Align.CENTER);
                 for (int col = 0; col < 8; col++) canvas.drawText(String.valueOf((char)('a' + col)), margin + (flip(col) + .5f) * cell, margin + 8 * cell + UiKit.dp(host, 15), coordPaint);
                 coordPaint.setTextAlign(Paint.Align.RIGHT);

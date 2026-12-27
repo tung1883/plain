@@ -44,7 +44,7 @@ class SwipeSwitcher extends FrameLayout {
 
     SwipeSwitcher(Context context) {
         super(context);
-        setBackgroundColor(Color.BLACK);
+        setBackgroundColor(Tone.fill(Color.BLACK));
         ViewConfiguration vc = ViewConfiguration.get(context);
         slop = vc.getScaledTouchSlop();
         flingVelocity = vc.getScaledMinimumFlingVelocity() * 2;

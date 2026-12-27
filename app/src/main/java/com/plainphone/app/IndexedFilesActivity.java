@@ -64,7 +64,7 @@ public class IndexedFilesActivity extends Activity {
         ticker = new IndexStatusCard.Ticker(cardHolder, () -> IndexStatusCard.build(this, true, ticker::start, this::load));
         page.addView(cardHolder, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         page.addView(searchBox(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        count = text(13, GRAY);
+        count = text(13, Tone.text(GRAY));
         count.setPadding(48, 0, 48, UiKit.dp(this, 6));
         count.setVisibility(View.GONE);
         page.addView(count);
@@ -149,19 +149,19 @@ public class IndexedFilesActivity extends Activity {
     private View searchBox() {
         LinearLayout box = new LinearLayout(this);
         box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackground(UiKit.rounded(this, Color.BLACK, 0xFF2C2C2C, 1f, UiKit.R_MD));
+        box.setBackground(UiKit.rounded(this, Tone.fill(Color.BLACK), Tone.fill(0xFF2C2C2C), 1f, UiKit.R_MD));
         box.setPadding(UiKit.dp(this, 14), 0, UiKit.dp(this, 6), 0);
         EditText input = new EditText(this);
         input.setHint("Search indexed files");
-        input.setHintTextColor(0xFF555555);
-        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Tone.text(0xFF555555));
+        input.setTextColor(Tone.text(Color.WHITE));
         input.setTextSize(15);
         input.setTypeface(font);
         input.setSingleLine(true);
         input.setBackground(null);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         input.setPadding(0, UiKit.dp(this, 12), 0, UiKit.dp(this, 12));
-        TextView clear = text(20, GRAY);
+        TextView clear = text(20, Tone.text(GRAY));
         clear.setText("\u00d7");
         clear.setGravity(Gravity.CENTER);
         clear.setPadding(UiKit.dp(this, 10), 0, UiKit.dp(this, 10), 0);
@@ -217,14 +217,14 @@ public class IndexedFilesActivity extends Activity {
             row.setBackground(PlainDialog.rowBackground());
             int chev = UiKit.dp(this, 18);
             arrow = new ImageView(this);
-            arrow.setImageDrawable(MiniIcons.chevron(chev, 0xFF999999));
+            arrow.setImageDrawable(MiniIcons.chevron(chev, Tone.text(0xFF999999)));
             row.addView(arrow, new LinearLayout.LayoutParams(chev, chev));
-            name = text(18, Color.WHITE);
+            name = text(18, Tone.text(Color.WHITE));
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.END);
             name.setPadding(UiKit.dp(this, 8), 0, 0, 0);
             row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            count = text(14, GRAY);
+            count = text(14, Tone.text(GRAY));
             count.setSingleLine(true);
             count.setPadding(UiKit.dp(this, 12), 0, 0, 0);
             row.addView(count);
@@ -233,7 +233,7 @@ public class IndexedFilesActivity extends Activity {
         arrow.setRotation(r.open ? 90f : 0f);
         name.setText(r.folder.name);
         count.setText(r.folder.bad > 0 ? r.folder.total + " · " + r.folder.bad + " not read" : String.valueOf(r.folder.total));
-        count.setTextColor(r.folder.bad > 0 ? REASON : GRAY);
+        count.setTextColor(r.folder.bad > 0 ? Tone.text(REASON) : Tone.text(GRAY));
         return row;
     }
 
@@ -247,10 +247,10 @@ public class IndexedFilesActivity extends Activity {
         } else {
             row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
-            name = text(16, Color.WHITE);
+            name = text(16, Tone.text(Color.WHITE));
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-            why = text(13, REASON);
+            why = text(13, Tone.text(REASON));
             why.setMaxLines(3);
             why.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(name);
@@ -278,13 +278,13 @@ public class IndexedFilesActivity extends Activity {
         } else {
             row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
-            name = text(16, Color.WHITE);
+            name = text(16, Tone.text(Color.WHITE));
             name.setSingleLine(true);
             name.setEllipsize(TextUtils.TruncateAt.MIDDLE);
-            where = text(12, 0xFF666666);
+            where = text(12, Tone.text(0xFF666666));
             where.setSingleLine(true);
             where.setEllipsize(TextUtils.TruncateAt.START);
-            why = text(13, REASON);
+            why = text(13, Tone.text(REASON));
             why.setMaxLines(3);
             why.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(name);
@@ -309,8 +309,8 @@ public class IndexedFilesActivity extends Activity {
             if (w.isEmpty()) continue;
             int at = lower.indexOf(w);
             if (at < 0) continue;
-            out.setSpan(new BackgroundColorSpan(Color.WHITE), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            out.setSpan(new ForegroundColorSpan(Color.BLACK), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            out.setSpan(new BackgroundColorSpan(Tone.fill(Color.WHITE)), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            out.setSpan(new ForegroundColorSpan(Tone.text(Color.BLACK)), at, at + w.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return out;
     }

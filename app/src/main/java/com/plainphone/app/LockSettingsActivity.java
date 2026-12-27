@@ -65,18 +65,18 @@ public class LockSettingsActivity extends Activity {
         root.removeAllViews();
 
         boolean on = Config.isLocksEnabled(this);
-        root.addView(row("Lock", on ? "On" : "Off", on ? Color.WHITE : DIM, v -> toggleLock(on)));
+        root.addView(row("Lock", on ? "On" : "Off", on ? Tone.text(Color.WHITE) : Tone.text(DIM), v -> toggleLock(on)));
 
         if (!on) return;
 
         root.addView(row("Master PIN",
                 Config.isPinSet(this) ? "Set" : "Not set",
-                Config.isPinSet(this) ? MUTED : DIM,
+                Config.isPinSet(this) ? Tone.text(MUTED) : Tone.text(DIM),
                 v -> startActivity(new Intent(this, PinSetupActivity.class)
                         .putExtra(PinSetupActivity.EXTRA_LOCK_ID, "master"))));
 
         root.addView(row("Re-lock after",
-                RelockTimeActivity.fmt(Config.getRelockSeconds(this)), MUTED,
+                RelockTimeActivity.fmt(Config.getRelockSeconds(this)), Tone.text(MUTED),
                 v -> startActivity(new Intent(this, RelockTimeActivity.class))));
 
         root.addView(sectionHeader("What's locked"));
@@ -118,16 +118,16 @@ public class LockSettingsActivity extends Activity {
         int color;
         if (!enabled) {
             state = "Off";
-            color = DIM;
+            color = Tone.text(DIM);
         } else if ("settings".equals(id)) {
             state = "Master";
-            color = MUTED;
+            color = Tone.text(MUTED);
         } else if (Config.hasCustomPin(this, id)) {
             state = "Custom";
-            color = AMBER;
+            color = Tone.text(AMBER);
         } else {
             state = "Master";
-            color = MUTED;
+            color = Tone.text(MUTED);
         }
         String name = "applock".equals(id) ? "App lock" : label;
         root.addView(row(label, state, color, v -> startActivity(
@@ -151,7 +151,7 @@ public class LockSettingsActivity extends Activity {
 
         TextView l = new TextView(this);
         l.setText(label);
-        l.setTextColor(Color.WHITE);
+        l.setTextColor(Tone.text(Color.WHITE));
         l.setTextSize(18);
         l.setTypeface(font);
         row.addView(l, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -169,7 +169,7 @@ public class LockSettingsActivity extends Activity {
     private TextView sectionHeader(String label) {
         TextView header = new TextView(this);
         header.setText(label.toUpperCase());
-        header.setTextColor(Color.GRAY);
+        header.setTextColor(Tone.text(Color.GRAY));
         header.setTextSize(13);
         header.setLetterSpacing(0.15f);
         header.setTypeface(font);

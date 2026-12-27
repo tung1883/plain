@@ -32,7 +32,6 @@ import java.util.regex.Pattern;
 final class TodoViews {
 
     private static final int[] PROJECT_COLOURS = {0xFF6D5EF5, 0xFF1971C2, 0xFF2FCB8E, 0xFFF08C00, 0xFFE03131, 0xFF38D0C7};
-    private static final StagePalette P = StagePalette.LIGHT;
 
     private static YearMonth month = YearMonth.now();
     private static LocalDate selected = LocalDate.now();
@@ -69,7 +68,7 @@ final class TodoViews {
         v.setGravity(Gravity.CENTER);
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        if (done) g.setColor(StageViews.LIVE); else g.setStroke(dp(c, 2), P.dim);
+        if (done) g.setColor(StageViews.LIVE); else g.setStroke(dp(c, 2), StagePalette.cur().dim);
         v.setBackground(g);
         v.setOnClickListener(x -> toggle.run());
         return v;
@@ -90,7 +89,7 @@ final class TodoViews {
         for (int i = 0; i < all.size(); i++) by.computeIfAbsent(projectOf(all.get(i)), k -> new ArrayList<>()).add(i);
         int open = 0;
         for (Todo t : all) if (!t.done) open++;
-        TextView head = StageViews.text(c, by.size() + (by.size() == 1 ? " project" : " projects") + " · " + open + " open", 13, P.dim, 700);
+        TextView head = StageViews.text(c, by.size() + (by.size() == 1 ? " project" : " projects") + " · " + open + " open", 13, StagePalette.cur().dim, 700);
         head.setPadding(dp(c, 4), 0, 0, dp(c, 8));
         col.addView(head);
         int n = 0;
@@ -103,22 +102,22 @@ final class TodoViews {
             LinearLayout card = new LinearLayout(c);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
-            card.setBackground(StageUi.glass(c, 0xFFFFFFFF, 0x1F283250, 14));
+            card.setBackground(StageUi.glass(c, Tone.pale(0xFFFFFFFF), Tone.pale(0x1F283250), 14));
             LinearLayout top = new LinearLayout(c);
             top.setGravity(Gravity.CENTER_VERTICAL);
             View bar = new View(c);
             bar.setBackground(StageUi.glass(c, colour, colour, 3));
             top.addView(bar, new LinearLayout.LayoutParams(dp(c, 5), dp(c, 34)));
             LinearLayout words = column(c);
-            words.addView(StageViews.text(c, e.getKey(), 14.5f, P.ink, 700));
-            words.addView(StageViews.text(c, done + " of " + idx.size() + " done", 11.5f, P.dim, 500));
+            words.addView(StageViews.text(c, e.getKey(), 14.5f, StagePalette.cur().ink, 700));
+            words.addView(StageViews.text(c, done + " of " + idx.size() + " done", 11.5f, StagePalette.cur().dim, 500));
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             wp.leftMargin = dp(c, 10);
             top.addView(words, wp);
-            top.addView(StageViews.text(c, pct + "%", 13, P.ink, 700));
+            top.addView(StageViews.text(c, pct + "%", 13, StagePalette.cur().ink, 700));
             card.addView(top);
             LinearLayout track = new LinearLayout(c);
-            track.setBackground(StageUi.glass(c, 0x1A283250, 0x00000000, 4));
+            track.setBackground(StageUi.glass(c, Tone.pale(0x1A283250), Tone.pale(0x00000000), 4));
             View fill = new View(c);
             fill.setBackground(StageUi.glass(c, colour, colour, 4));
             track.addView(fill, new LinearLayout.LayoutParams(0, dp(c, 7), Math.max(0.001f, pct)));
@@ -136,13 +135,13 @@ final class TodoViews {
                     final int index = i;
                     row.addView(tick(c, t.done, () -> { Todos.toggleDone(c, index); refresh.run(); }),
                             new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
-                    TextView title = StageViews.text(c, t.displayText(), 13.5f, t.done ? P.dim : P.ink, 600);
+                    TextView title = StageViews.text(c, t.displayText(), 13.5f, t.done ? StagePalette.cur().dim : StagePalette.cur().ink, 600);
                     if (t.done) title.setPaintFlags(title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
                     lp.leftMargin = dp(c, 10);
                     row.addView(title, lp);
                     String due = t.dueDate();
-                    if (due != null) row.addView(StageViews.text(c, due, 11, P.dim, 600));
+                    if (due != null) row.addView(StageViews.text(c, due, 11, StagePalette.cur().dim, 600));
                     card.addView(row);
                 }
             }
@@ -154,7 +153,7 @@ final class TodoViews {
             cp.topMargin = dp(c, 8);
             col.addView(card, cp);
         }
-        if (by.isEmpty()) col.addView(StageViews.text(c, "No tasks yet.", 13, P.dim, 500));
+        if (by.isEmpty()) col.addView(StageViews.text(c, "No tasks yet.", 13, StagePalette.cur().dim, 500));
         return scroll(c, col);
     }
 
@@ -166,13 +165,13 @@ final class TodoViews {
 
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = StageViews.text(c, month.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.getYear(), 16, P.ink, 800);
+        TextView title = StageViews.text(c, month.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + month.getYear(), 16, StagePalette.cur().ink, 800);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(nav(c, "‹", () -> { month = month.minusMonths(1); refresh.run(); }), new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36)));
-        TextView today = StageViews.text(c, "Today", 12.5f, P.ink, 700);
+        TextView today = StageViews.text(c, "Today", 12.5f, StagePalette.cur().ink, 700);
         today.setGravity(Gravity.CENTER);
         today.setPadding(dp(c, 12), dp(c, 7), dp(c, 12), dp(c, 7));
-        today.setBackground(StageUi.glass(c, 0xFFFFFFFF, 0x24283250, 14));
+        today.setBackground(StageUi.glass(c, StagePalette.cur().box, StagePalette.cur().edge, 14));
         today.setOnClickListener(v -> { month = YearMonth.now(); selected = LocalDate.now(); refresh.run(); });
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tp.leftMargin = dp(c, 6);
@@ -183,7 +182,7 @@ final class TodoViews {
 
         LinearLayout names = new LinearLayout(c);
         for (String d : new String[]{"M", "T", "W", "T", "F", "S", "S"}) {
-            TextView t = StageViews.text(c, d, 11, P.dim, 700);
+            TextView t = StageViews.text(c, d, 11, StagePalette.cur().dim, 700);
             t.setGravity(Gravity.CENTER);
             names.addView(t, new LinearLayout.LayoutParams(0, dp(c, 24), 1f));
         }
@@ -214,7 +213,9 @@ final class TodoViews {
             if (on) g.setColor(StageUi.VIOLET);
             else if (isToday) g.setStroke(dp(c, 2), StageUi.VIOLET);
             cell.setBackground(g);
-            cell.addView(StageViews.text(c, String.valueOf(dayNo), 13, on ? 0xFFFFFFFF : P.ink, isToday || on ? 800 : 500));
+            TextView number = StageViews.text(c, String.valueOf(dayNo), 13, on ? 0xFFFFFFFF : StagePalette.cur().ink, isToday || on ? 800 : 500);
+            number.setGravity(Gravity.CENTER);
+            cell.addView(number);
             LinearLayout dots = new LinearLayout(c);
             dots.setGravity(Gravity.CENTER);
             int shown = 0;
@@ -237,7 +238,7 @@ final class TodoViews {
         }
 
         TextView sec = StageViews.text(c, (selected.equals(LocalDate.now()) ? "TODAY · " : "") + selected.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.getDefault()).toUpperCase(Locale.getDefault())
-                + " " + selected.getDayOfMonth() + " " + selected.getMonth().getDisplayName(TextStyle.SHORT, Locale.getDefault()).toUpperCase(Locale.getDefault()), 11.5f, P.dim, 800);
+                + " " + selected.getDayOfMonth() + " " + selected.getMonth().getDisplayName(TextStyle.SHORT, Locale.getDefault()).toUpperCase(Locale.getDefault()), 11.5f, StagePalette.cur().dim, 800);
         sec.setPadding(dp(c, 4), dp(c, 14), 0, dp(c, 4));
         col.addView(sec);
         int count = 0;
@@ -250,18 +251,18 @@ final class TodoViews {
             line.setGravity(Gravity.CENTER_VERTICAL);
             line.setPadding(0, dp(c, 9), 0, dp(c, 9));
             line.addView(tick(c, t.done, () -> { Todos.toggleDone(c, index); refresh.run(); }), new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
-            TextView tt = StageViews.text(c, t.displayText(), 14, t.done ? P.dim : P.ink, 600);
+            TextView tt = StageViews.text(c, t.displayText(), 14, t.done ? StagePalette.cur().dim : StagePalette.cur().ink, 600);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             lp.leftMargin = dp(c, 10);
             line.addView(tt, lp);
             col.addView(line);
         }
-        if (count == 0) col.addView(StageViews.text(c, "Nothing due. Add due:" + selected + " to a task.", 12.5f, P.dim, 500));
+        if (count == 0) col.addView(StageViews.text(c, "Nothing due. Add due:" + selected + " to a task.", 12.5f, StagePalette.cur().dim, 500));
         return scroll(c, col);
     }
 
     private static TextView nav(Context c, String glyph, Runnable go) {
-        TextView t = StageViews.text(c, glyph, 22, P.ink, 700);
+        TextView t = StageViews.text(c, glyph, 22, StagePalette.cur().ink, 700);
         t.setGravity(Gravity.CENTER);
         t.setOnClickListener(v -> go.run());
         return t;
@@ -311,12 +312,12 @@ final class TodoViews {
         LinearLayout head = new LinearLayout(c);
         head.setGravity(Gravity.CENTER_VERTICAL);
         String label = (today ? "Today · " : "") + day.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + day.getDayOfMonth() + " " + day.getMonth().getDisplayName(TextStyle.SHORT, Locale.getDefault());
-        head.addView(StageViews.text(c, label, 16, P.ink, 800), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(StageViews.text(c, label, 16, StagePalette.cur().ink, 800), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         head.addView(nav(c, "‹", () -> { day = day.minusDays(1); openRow = -1; refresh.run(); }), new LinearLayout.LayoutParams(dp(c, 36), dp(c, 36)));
-        TextView t0 = StageViews.text(c, "Today", 12.5f, P.ink, 700);
+        TextView t0 = StageViews.text(c, "Today", 12.5f, StagePalette.cur().ink, 700);
         t0.setGravity(Gravity.CENTER);
         t0.setPadding(dp(c, 12), dp(c, 7), dp(c, 12), dp(c, 7));
-        t0.setBackground(StageUi.glass(c, 0xFFFFFFFF, 0x24283250, 14));
+        t0.setBackground(StageUi.glass(c, StagePalette.cur().box, StagePalette.cur().edge, 14));
         t0.setOnClickListener(v -> { day = LocalDate.now(); openRow = -1; refresh.run(); });
         LinearLayout.LayoutParams t0p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         t0p.leftMargin = t0p.rightMargin = dp(c, 6);
@@ -329,9 +330,9 @@ final class TodoViews {
         add.setSingleLine(true);
         add.setTextSize(13.5f);
         add.setTypeface(StageUi.font(c, 500));
-        add.setTextColor(P.ink);
-        add.setHintTextColor(P.dim);
-        add.setBackground(StageUi.glass(c, 0xFFFFFFFF, 0x24283250, 14));
+        add.setTextColor(StagePalette.cur().ink);
+        add.setHintTextColor(StagePalette.cur().dim);
+        add.setBackground(StageUi.glass(c, StagePalette.cur().box, StagePalette.cur().edge, 14));
         add.setPadding(dp(c, 14), dp(c, 10), dp(c, 14), dp(c, 10));
         add.setImeOptions(EditorInfo.IME_ACTION_DONE);
         add.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -379,7 +380,7 @@ final class TodoViews {
         }
         if (!nowDone) col.addView(nowLine(c, nowMin));
         if (scheduled.isEmpty()) {
-            TextView none = StageViews.text(c, "Nothing planned. Type a time above.", 12.5f, P.dim, 500);
+            TextView none = StageViews.text(c, "Nothing planned. Type a time above.", 12.5f, StagePalette.cur().dim, 500);
             none.setPadding(dp(c, 4), dp(c, 8), 0, 0);
             col.addView(none);
         }
@@ -399,7 +400,7 @@ final class TodoViews {
             return x.compareTo(y);
         });
         if (!unscheduled.isEmpty()) {
-            TextView sec = StageViews.text(c, "NOT SCHEDULED · SUGGESTED", 11, P.dim, 800);
+            TextView sec = StageViews.text(c, "NOT SCHEDULED · SUGGESTED", 11, StagePalette.cur().dim, 800);
             sec.setPadding(dp(c, 4), dp(c, 16), 0, dp(c, 4));
             col.addView(sec);
             List<int[]> taken = new ArrayList<>();
@@ -423,9 +424,9 @@ final class TodoViews {
         LinearLayout l = new LinearLayout(c);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setPadding(0, dp(c, 3), 0, dp(c, 3));
-        l.addView(StageViews.text(c, "now", 11, 0xFFD83A4A, 800), new LinearLayout.LayoutParams(dp(c, 44), ViewGroup.LayoutParams.WRAP_CONTENT));
+        l.addView(StageViews.text(c, "now", 11, Tone.pale(0xFFD83A4A), 800), new LinearLayout.LayoutParams(dp(c, 44), ViewGroup.LayoutParams.WRAP_CONTENT));
         View line = new View(c);
-        line.setBackgroundColor(0xFFD83A4A);
+        line.setBackgroundColor(Tone.pale(0xFFD83A4A));
         l.addView(line, new LinearLayout.LayoutParams(0, dp(c, 2), 1f));
         return l;
     }
@@ -436,16 +437,16 @@ final class TodoViews {
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rp.topMargin = gap > 0 && gap < 600 ? Math.min(dp(c, 36), gap / 4 * dp(c, 1)) : 0;
         row.setLayoutParams(rp);
-        TextView time = StageViews.text(c, clock(st), 13, P.dim, 500);
+        TextView time = StageViews.text(c, clock(st), 13, StagePalette.cur().dim, 500);
         time.setPadding(0, dp(c, 11), 0, 0);
         row.addView(time, new LinearLayout.LayoutParams(dp(c, 44), ViewGroup.LayoutParams.WRAP_CONTENT));
 
         FrameLayout rail = new FrameLayout(c);
         View lineV = new View(c);
-        lineV.setBackgroundColor(0x44283250);
+        lineV.setBackgroundColor(Tone.pale(0x44283250));
         rail.addView(lineV, new FrameLayout.LayoutParams(dp(c, 2), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL));
         View dot = new View(c);
-        dot.setBackground(StageUi.glass(c, t.done ? 0xFF8A94A6 : StageUi.VIOLET, 0xFFF1F2F8, 6));
+        dot.setBackground(StageUi.glass(c, t.done ? Tone.pale(0xFF8A94A6) : StageUi.VIOLET, Tone.pale(0xFFF1F2F8), 6));
         FrameLayout.LayoutParams dlp = new FrameLayout.LayoutParams(dp(c, 11), dp(c, 11), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
         dlp.topMargin = dp(c, 14);
         rail.addView(dot, dlp);
@@ -456,14 +457,14 @@ final class TodoViews {
         LinearLayout title = new LinearLayout(c);
         title.setGravity(Gravity.TOP);
         LinearLayout words = column(c);
-        TextView tt = StageViews.text(c, t.displayText(), 14.5f, t.done ? P.dim : P.ink, 600);
+        TextView tt = StageViews.text(c, t.displayText(), 14.5f, t.done ? StagePalette.cur().dim : StagePalette.cur().ink, 600);
         if (t.done) tt.setPaintFlags(tt.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         words.addView(tt);
-        words.addView(StageViews.text(c, "until " + clock(st + len) + " · " + length(len), 11.5f, P.dim, 500));
+        words.addView(StageViews.text(c, "until " + clock(st + len) + " · " + length(len), 11.5f, StagePalette.cur().dim, 500));
         title.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         title.addView(tick(c, t.done, () -> { Todos.toggleDone(c, index); refresh.run(); }), new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
         if (open) {
-            android.widget.FrameLayout x = StageViews.iconButton(c, StageIcon.CLOSE, 0xFFD83A4A, 14, "Unschedule", () -> {
+            android.widget.FrameLayout x = StageViews.iconButton(c, StageIcon.CLOSE, Tone.pale(0xFFD83A4A), 14, "Unschedule", () -> {
                 Todos.setTag(c, index, "at", null);
                 Todos.setTag(c, index, "len", null);
                 openRow = -1;
@@ -493,9 +494,9 @@ final class TodoViews {
         LinearLayout l = new LinearLayout(c);
         l.setGravity(Gravity.CENTER_VERTICAL);
         l.setPadding(0, dp(c, 3), 0, dp(c, 3));
-        l.addView(StageViews.text(c, label, 12, P.dim, 600), new LinearLayout.LayoutParams(dp(c, 54), ViewGroup.LayoutParams.WRAP_CONTENT));
+        l.addView(StageViews.text(c, label, 12, StagePalette.cur().dim, 600), new LinearLayout.LayoutParams(dp(c, 54), ViewGroup.LayoutParams.WRAP_CONTENT));
         l.addView(step(c, "−", minus), new LinearLayout.LayoutParams(dp(c, 28), dp(c, 28)));
-        TextView v = StageViews.text(c, value, 12.5f, P.ink, 700);
+        TextView v = StageViews.text(c, value, 12.5f, StagePalette.cur().ink, 700);
         v.setGravity(Gravity.CENTER);
         l.addView(v, new LinearLayout.LayoutParams(dp(c, 76), ViewGroup.LayoutParams.WRAP_CONTENT));
         l.addView(step(c, "+", plus), new LinearLayout.LayoutParams(dp(c, 28), dp(c, 28)));
@@ -503,9 +504,9 @@ final class TodoViews {
     }
 
     private static TextView step(Context c, String s, Runnable run) {
-        TextView t = StageViews.text(c, s, 15, P.ink, 800);
+        TextView t = StageViews.text(c, s, 15, StagePalette.cur().ink, 800);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(StageUi.glass(c, 0x14283250, 0x00000000, 8));
+        t.setBackground(StageUi.glass(c, Tone.pale(0x14283250), Tone.pale(0x00000000), 8));
         t.setOnClickListener(v -> run.run());
         return t;
     }
@@ -515,17 +516,17 @@ final class TodoViews {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(c, 4), dp(c, 9), dp(c, 4), dp(c, 9));
         LinearLayout words = column(c);
-        words.addView(StageViews.text(c, t.displayText(), 13.5f, P.ink, 600));
+        words.addView(StageViews.text(c, t.displayText(), 13.5f, StagePalette.cur().ink, 600));
         LocalDate due = dueOf(t);
-        words.addView(StageViews.text(c, (due == null ? "no deadline" : "due " + due) + " · next free hour", 11, P.dim, 500));
+        words.addView(StageViews.text(c, (due == null ? "no deadline" : "due " + due) + " · next free hour", 11, StagePalette.cur().dim, 500));
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (slot < 0) {
-            row.addView(StageViews.text(c, "no free hour", 11.5f, P.dim, 500));
+            row.addView(StageViews.text(c, "no free hour", 11.5f, StagePalette.cur().dim, 500));
         } else {
             LinearLayout right = column(c);
             right.setGravity(Gravity.END);
             right.addView(StageViews.text(c, clock(slot) + "–" + clock(slot + 60), 12.5f, StageUi.VIOLET, 700));
-            right.addView(StageViews.text(c, "add ▸", 11, P.dim, 500));
+            right.addView(StageViews.text(c, "add ▸", 11, StagePalette.cur().dim, 500));
             row.addView(right);
             row.setOnClickListener(v -> {
                 Todos.setTag(c, index, "due", day.toString());

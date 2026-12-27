@@ -37,20 +37,20 @@ final class ChessMetadataDialog {
         root.setPadding(2, 32, 2, UiKit.dp(host, UiKit.R_MD));
 
         FrameLayout scrim = UiKit.wrapScrim(host, root, 0.85f);
-        AlertDialog dialog = new AlertDialog.Builder(host, R.style.Theme_PlainPhone_RoundedDialog)
+        AlertDialog dialog = new AlertDialog.Builder(host, UiKit.dialogTheme())
                 .setView(scrim).create();
 
         LinearLayout headerRow = new LinearLayout(host);
         headerRow.setOrientation(LinearLayout.HORIZONTAL);
         headerRow.setGravity(Gravity.CENTER_VERTICAL);
         headerRow.setPadding(48, 20, 48, 20);
-        TextView back = text(host, "←", 22, Color.WHITE);
+        TextView back = text(host, "←", 22, Tone.text(Color.WHITE));
         back.setOnClickListener(v -> {
             dialog.dismiss();
             if (onDismiss != null) onDismiss.run();
         });
         headerRow.addView(back);
-        TextView title = text(host, "Edit", 17, Color.WHITE);
+        TextView title = text(host, "Edit", 17, Tone.text(Color.WHITE));
         title.setTypeface(ChessStyle.font(host), android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -58,7 +58,7 @@ final class ChessMetadataDialog {
         headerRow.addView(title, titleLp);
         View spacer = new View(host);
         headerRow.addView(spacer, new LinearLayout.LayoutParams(0, 0, 1f));
-        TextView save = text(host, "Save", 16, Color.WHITE);
+        TextView save = text(host, "Save", 16, Tone.text(Color.WHITE));
         save.setTypeface(ChessStyle.font(host), android.graphics.Typeface.BOLD);
         headerRow.addView(save);
         root.addView(headerRow);
@@ -96,14 +96,14 @@ final class ChessMetadataDialog {
         LinearLayout resultWrap = new LinearLayout(host);
         resultWrap.setOrientation(LinearLayout.VERTICAL);
         resultWrap.setPadding(UiKit.dp(host, 20), UiKit.dp(host, 14), UiKit.dp(host, 20), UiKit.dp(host, 20));
-        resultWrap.addView(text(host, "RESULT", 11, 0xFF6E6E6E));
+        resultWrap.addView(text(host, "RESULT", 11, Tone.text(0xFF6E6E6E)));
         LinearLayout resultRow = new LinearLayout(host);
         resultRow.setOrientation(LinearLayout.HORIZONTAL);
         resultRow.setPadding(0, UiKit.dp(host, 6), 0, 0);
         TextView[] resultButtons = new TextView[resultValues.length];
         Runnable[] renderResults = new Runnable[1];
         for (int i = 0; i < resultValues.length; i++) {
-            TextView btn = text(host, resultLabels[i], 13, Color.WHITE);
+            TextView btn = text(host, resultLabels[i], 13, Tone.text(Color.WHITE));
             btn.setGravity(Gravity.CENTER);
             btn.setPadding(0, UiKit.dp(host, 8), 0, UiKit.dp(host, 8));
             final String value = resultValues[i];
@@ -119,7 +119,7 @@ final class ChessMetadataDialog {
                 resultButtons[i].setBackground(on
                         ? ChessStyle.box(host, Color.WHITE, 0, 0f, UiKit.R_SM)
                         : ChessStyle.box(host, Color.BLACK, 0xFF2C2C2C, 2f, UiKit.R_SM));
-                resultButtons[i].setTextColor(on ? ChessStyle.onAccent() : Color.WHITE);
+                resultButtons[i].setTextColor(on ? ChessStyle.onAccent() : Tone.text(Color.WHITE));
             }
         };
         renderResults[0].run();
@@ -170,13 +170,13 @@ final class ChessMetadataDialog {
     }
 
     private static EditText fieldInto(Activity host, LinearLayout wrap, String label, String value, String hint) {
-        wrap.addView(text(host, label, 11, 0xFF6E6E6E));
+        wrap.addView(text(host, label, 11, Tone.text(0xFF6E6E6E)));
         EditText input = new EditText(host);
         input.setText(value == null ? "" : value);
         input.setHint(hint);
-        input.setHintTextColor(0xFF5A5A5A);
+        input.setHintTextColor(Tone.text(0xFF5A5A5A));
         input.setBackground(null);
-        input.setTextColor(Color.WHITE);
+        input.setTextColor(Tone.text(Color.WHITE));
         input.setTypeface(ChessStyle.font(host));
         input.setTextSize(16);
         input.setSingleLine(true);

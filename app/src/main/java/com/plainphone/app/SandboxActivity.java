@@ -96,10 +96,10 @@ public class SandboxActivity extends Activity {
                 | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         code.setTypeface(Typeface.MONOSPACE);
         code.setTextSize(TypedValue.COMPLEX_UNIT_SP, codeSp);
-        code.setTextColor(0xFFEEEEEE);
-        code.setHintTextColor(0xFF555555);
+        code.setTextColor(Tone.text(0xFFEEEEEE));
+        code.setHintTextColor(Tone.text(0xFF555555));
         GradientDrawable box = new GradientDrawable();
-        box.setColor(0xFF2A2A2A);
+        box.setColor(Tone.fill(0xFF2A2A2A));
         box.setCornerRadius(dp(14));
         code.setBackground(box);
         code.setGravity(Gravity.TOP | Gravity.START);
@@ -184,7 +184,7 @@ public class SandboxActivity extends Activity {
         output = new TextView(this);
         output.setTypeface(Typeface.MONOSPACE);
         output.setTextSize(12);
-        output.setTextColor(0xFFB5B5B5);
+        output.setTextColor(Tone.text(0xFFB5B5B5));
         output.setText("Output appears here.");
         ScrollView scroll = new ScrollView(this);
         scroll.addView(output);
@@ -253,22 +253,22 @@ public class SandboxActivity extends Activity {
         for (int i = 0; i < actions.getChildCount(); i++) {
             Button b = (Button) actions.getChildAt(i);
             boolean run = b == runBtn;
-            b.setTextColor(0xFFFFFFFF);
+            b.setTextColor(run ? 0xFFFFFFFF : Skin.cur().ink);
             b.setTypeface(StageUi.font(this, 700));
             b.setTextSize(13);
             b.setMinWidth(0);
             b.setMinimumWidth(0);
-            b.setBackground(StageViews.pressable(this, run ? StageUi.VIOLET : 0x1FFFFFFF,
-                    run ? StageUi.VIOLET : 0x40FFFFFF, 17));
+            b.setBackground(StageViews.pressable(this, run ? StageUi.VIOLET : Tone.fill(0x1FFFFFFF),
+                    run ? StageUi.VIOLET : Tone.fill(0x40FFFFFF), 17));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(34), 1f);
             p.leftMargin = i == 0 ? 0 : dp(6);
             b.setLayoutParams(p);
         }
         actions.setPadding(0, 0, 0, dp(10));
         code.setTypeface(StageUi.mono(this, 500));
-        code.setBackground(StageUi.glass(this, 0xFF10141B, 0x40FFFFFF, 16));
+        code.setBackground(StageUi.glass(this, Skin.cur().light ? 0xFFFBFBFF : 0xFF10141B, Tone.fill(0x40FFFFFF), 16));
         output.setTypeface(StageUi.mono(this, 500));
-        outputScroll.setBackground(StageUi.glass(this, 0x8C141A30, 0x38FFFFFF, 16));
+        outputScroll.setBackground(StageUi.glass(this, Tone.fill(0x8C141A30), Tone.fill(0x38FFFFFF), 16));
         output.setPadding(dp(12), dp(12), dp(12), dp(12));
     }
 
@@ -277,7 +277,7 @@ public class SandboxActivity extends Activity {
         b.setText(label);
         b.setTypeface(Fonts.current(this));
         b.setAllCaps(false);
-        b.setTextColor(0xFF9E9E9E);
+        b.setTextColor(Tone.text(0xFF9E9E9E));
         b.setBackground(null);
         b.setStateListAnimator(null);
         return b;
@@ -318,7 +318,7 @@ public class SandboxActivity extends Activity {
                 if (isFinishing()) return;
                 setBusy(false, null);
                 output.setText(r.output.isEmpty() ? (r.ok ? "[no output]" : "[failed]") : r.output);
-                output.setTextColor(r.ok ? 0xFFB5B5B5 : 0xFFE57373);
+                output.setTextColor(r.ok ? Tone.text(0xFFB5B5B5) : Tone.text(0xFFE57373));
                 if (gen == editGen && (lintOnly || !r.ok)) markProblems(r.output, r.ok);
             });
         }, lintOnly ? "sandbox-lint" : "sandbox-run").start();
@@ -349,7 +349,7 @@ public class SandboxActivity extends Activity {
                 markProblems(r.output, r.ok);
                 if (outputIsLint) {
                     output.setText(r.ok ? "no issues" : r.output);
-                    output.setTextColor(r.ok ? 0xFFB5B5B5 : 0xFFE57373);
+                    output.setTextColor(r.ok ? Tone.text(0xFFB5B5B5) : Tone.text(0xFFE57373));
                 }
             });
         }, "sandbox-autolint").start();

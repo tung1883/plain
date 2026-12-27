@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * The Stage drawing of a section's rows (notes, to-dos, recordings and the rest). The sections
- * build the same {@link SearchResult} rows as for the classic list; here, plain actions become a
+ * build the same {@link SearchResult} rows as for the Minimal list; here, plain actions become a
  * strip of pills and each kind of item gets its own layout.
  */
 final class StageSectionAdapter extends BaseAdapter {
@@ -36,7 +36,7 @@ final class StageSectionAdapter extends BaseAdapter {
     private final Context context;
     private final List<Object> source;
     private final List<Object> shown = new ArrayList<>();
-    private StagePalette palette = StagePalette.DARK;
+    private StagePalette palette = StagePalette.cur();
     private SectionListView.OnLongPress longPress;
     /** Note cards per row: two in a narrow window, three in a wide one. */
     private int columns = 2;
@@ -246,8 +246,8 @@ final class StageSectionAdapter extends BaseAdapter {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(12), dp(11), dp(12), dp(10));
         boolean on = r.showCheck && r.checked;
-        GradientDrawable back = fill(on ? 0x226D5EF5 : 0xFFFFFFFF, 14);
-        back.setStroke(dp(2), on ? StageUi.VIOLET : note.pinned ? 0x556D5EF5 : 0x1F283250);
+        GradientDrawable back = fill(on ? 0x226D5EF5 : palette.box, 14);
+        back.setStroke(dp(2), on ? StageUi.VIOLET : note.pinned ? 0x806D5EF5 : palette.edge);
         card.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x336D5EF5), back, fill(0xFFFFFFFF, 14)));
         card.setMinimumHeight(dp(96));
         LinearLayout head = new LinearLayout(context);
@@ -330,7 +330,7 @@ final class StageSectionAdapter extends BaseAdapter {
         for (String tag : tags) title = title.replace(tag, "").trim().replaceAll("\\s{2,}", " ");
         if (it.todo.priority != 0 && !it.todo.done) {
             int colour = it.todo.priority == 'A' ? 0xFFE0445A : it.todo.priority == 'B' ? 0xFFE08A12 : 0xFF3D6FE0;
-            TextView badge = StageViews.text(context, String.valueOf(it.todo.priority), 10.5f, colour, 800);
+            TextView badge = StageViews.text(context, String.valueOf(it.todo.priority), 10.5f, palette.light ? Tone.readable(colour, Tone.LIGHT_GROUND) : colour, 800);
             badge.setPadding(dp(6), dp(3), dp(6), dp(3));
             badge.setBackground(fill(colour & 0x00FFFFFF | 0x24000000, 6));
             LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(StageViews.WRAP, StageViews.WRAP);
@@ -354,8 +354,8 @@ final class StageSectionAdapter extends BaseAdapter {
         for (String tag : tags) {
             if (shownTags++ == 2) break;
             boolean project = tag.startsWith("+");
-            int colour = project ? (palette.light ? StageUi.VIOLET : 0xFFC9C2FF)
-                    : (palette.light ? 0xFFD9700C : StageViews.WARN);
+            int colour = project ? (palette.light ? 0xFF4B3DCA : 0xFFC9C2FF)
+                    : (palette.light ? 0xFF944A00 : StageViews.WARN);
             TextView chip = StageViews.line(context, tag, 10.5f, colour, 700);
             chip.setPadding(dp(8), dp(4), dp(8), dp(4));
             chip.setMaxWidth(dp(90));
@@ -439,7 +439,7 @@ final class StageSectionAdapter extends BaseAdapter {
     }
 
     private View button(String label, Runnable run) {
-        TextView b = StageViews.text(context, label, 13, "■".equals(label) ? 0xFFE0445A : palette.ink, 700);
+        TextView b = StageViews.text(context, label, 13, "■".equals(label) ? Tone.text(0xFFE0445A) : palette.ink, 700);
         b.setGravity(Gravity.CENTER);
         b.setBackground(ripple(palette.soft, 17));
         b.setOnClickListener(v -> run.run());
