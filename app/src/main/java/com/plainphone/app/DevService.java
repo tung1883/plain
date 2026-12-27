@@ -17,6 +17,7 @@ import android.os.IBinder;
 import android.os.Looper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -199,17 +200,32 @@ public class DevService extends Service {
      * {@code reopen} is what tapping the notification should launch.
      */
     void setActivities(Object owner, Intent reopen, List<String[]> items) {
+        // publish() makes every listener report again, so passing on a report that changes nothing never ends.
         synchronized (acts) {
+            ActGroup was = acts.get(owner);
             if (items == null || items.isEmpty()) {
+                if (was == null) return;
                 acts.remove(owner);
                 actSeqs.remove(owner);
             } else {
+                if (was != null && sameItems(was.items, items) && link(was.reopen).equals(link(reopen))) return;
                 Long seq = actSeqs.get(owner);
                 if (seq == null) { seq = ++actSeq; actSeqs.put(owner, seq); }
                 acts.put(owner, new ActGroup(reopen, items, seq));
             }
         }
         publish();
+    }
+
+    static boolean sameItems(List<String[]> a, List<String[]> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) if (!Arrays.equals(a.get(i), b.get(i))) return false;
+        return true;
+    }
+
+    /** An intent as text, extras included, to compare by. */
+    private static String link(Intent intent) {
+        return intent == null ? "" : intent.toUri(Intent.URI_INTENT_SCHEME);
     }
 
     void clearActivities(Object owner) {
@@ -535,8 +551,13 @@ public class DevService extends Service {
 
     private void updateNotification() {
         if (links.isEmpty()) return;
-        getSystemService(NotificationManager.class).notify(NOTIF_ID, buildNotification());
+        String before = shown;
+        Notification n = buildNotification();
+        if (!shown.equals(before)) getSystemService(NotificationManager.class).notify(NOTIF_ID, n);
     }
+
+    /** What the notification says and opens, as last built. */
+    private String shown = "";
 
     private Notification buildNotification() {
         NotificationManager m = getSystemService(NotificationManager.class);
@@ -560,6 +581,7 @@ public class DevService extends Service {
         String text = detail != null ? detail : "Dev";
         Intent open = reopenIntent != null ? reopenIntent : new Intent(this, DevHostsActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        shown = title + '\n' + text + '\n' + link(open);
         Notification.Builder b = new Notification.Builder(this, CHANNEL_ID)
                 .setContentTitle(title)
                 .setContentText(text)
