@@ -16,9 +16,9 @@ import android.widget.TextView;
 final class SketchEditor extends LinearLayout {
 
     private static final int[] INKS = {0xFF1E1E1E, 0xFFE03131, 0xFF1971C2, 0xFF2F9E44, 0xFFF08C00};
-    private static final String[] TOOLS = {SketchView.SELECT, SketchView.PEN, SketchView.RECT,
+    private static final String[] TOOLS = {SketchView.HAND, SketchView.SELECT, SketchView.PEN, SketchView.RECT,
             SketchView.ELLIPSE, SketchView.ARROW, SketchView.TEXT, SketchView.ERASER};
-    private static final String[] ICONS = {StageIcon.CURSOR, StageIcon.PENCIL, StageIcon.RECT,
+    private static final String[] ICONS = {StageIcon.HAND, StageIcon.CURSOR, StageIcon.PENCIL, StageIcon.RECT,
             StageIcon.ELLIPSE, StageIcon.ARROW_DIAG, StageIcon.TYPE, StageIcon.ERASER};
 
     private final SketchView canvas;
@@ -30,6 +30,8 @@ final class SketchEditor extends LinearLayout {
     private final Runnable onBack;
     private final LinearLayout header;
     private final FrameLayout overlay;
+    /** The zoom, shown once the canvas was moved; a tap brings the whole drawing back. */
+    private final TextView zoom;
 
     SketchEditor(Context ctx, String title, String json, Runnable onChanged, Runnable onBack) {
         super(ctx);
@@ -45,6 +47,7 @@ final class SketchEditor extends LinearLayout {
                 if (!(ctx instanceof Activity)) return;
                 UiKit.textPrompt((Activity) ctx, "Text", "", "Add", words -> canvas.addText(x, y, words));
             }
+            @Override public void onViewMoved() { showZoom(); }
         });
         header = new LinearLayout(ctx);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -55,6 +58,16 @@ final class SketchEditor extends LinearLayout {
         holder.addView(canvas, cp);
         overlay = new FrameLayout(ctx);
         holder.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        zoom = StageViews.text(ctx, "", 12.5f, Tone.pale(0xFF1B2030), 700);
+        zoom.setGravity(Gravity.CENTER);
+        zoom.setPadding(dp(12), 0, dp(12), 0);
+        zoom.setBackground(StageViews.pressable(ctx, Tone.pale(0xF2FFFFFF), Tone.pale(0x24283250), 17));
+        zoom.setContentDescription("Show the whole drawing");
+        zoom.setOnClickListener(v -> canvas.showAll());
+        zoom.setVisibility(GONE);
+        FrameLayout.LayoutParams zp = new FrameLayout.LayoutParams(-2, dp(34), Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        zp.topMargin = dp(9);
+        holder.addView(zoom, zp);
         addView(holder, new LayoutParams(-1, 0, 1f));
         bar = new LinearLayout(ctx);
         bar.setOrientation(VERTICAL);
@@ -123,6 +136,11 @@ final class SketchEditor extends LinearLayout {
             rp.setMargins(0, StageViews.dp(c, 8), StageViews.dp(c, 8), 0);
             overlay.addView(right, rp);
         }
+    }
+
+    private void showZoom() {
+        zoom.setVisibility(canvas.viewAtStart() ? GONE : VISIBLE);
+        zoom.setText(canvas.zoomPercent() + "%  ·  Show all");
     }
 
     private int dp(float v) { return StageViews.dp(getContext(), v); }

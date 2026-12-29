@@ -68,6 +68,7 @@ final class StageIcon extends Drawable {
     static final String SEARCH = "C:11,11,7|P:M21 21l-4.3-4.3";
     static final String CLOSE = "P:M6 6l12 12M18 6L6 18";
     static final String CHEVRON_LEFT = "P:M15 6l-6 6 6 6";
+    static final String HAND = "P:M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15";
     static final String CURSOR = "P:M5 3l14 7-6 2-2 6z";
     static final String RECT = "R:4,6,16,12,2";
     static final String ELLIPSE = "P:M20 12a8 6 0 11-16 0 8 6 0 0116 0z";

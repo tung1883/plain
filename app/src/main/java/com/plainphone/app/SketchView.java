@@ -9,6 +9,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -19,12 +20,13 @@ import java.util.List;
 
 /**
  * A sketch canvas in the spirit of Excalidraw: pen, rectangle, ellipse, arrow, text and eraser,
- * a select tool that moves what you tap, undo and redo. Shapes live in a 320 x 440 logical space
- * and are stored as JSON on the note. Edges of boxes and ellipses wobble a little, like marker.
+ * a select tool that moves what you tap, undo and redo. The canvas has no edges: two fingers move and
+ * zoom it with any tool; one finger moves it with the hand tool, or on an empty spot with select. Shapes are
+ * stored as JSON on the note, in units where a new sketch shows 320 x 440. Edges of boxes and ellipses wobble a little, like marker.
  */
 final class SketchView extends View {
 
-    static final String SELECT = "select", PEN = "pen", RECT = "rect", ELLIPSE = "ellipse",
+    static final String HAND = "hand", SELECT = "select", PEN = "pen", RECT = "rect", ELLIPSE = "ellipse",
             ARROW = "arrow", TEXT = "text", ERASER = "eraser";
 
     static final float W = 320, H = 440;
@@ -33,6 +35,8 @@ final class SketchView extends View {
         void onChanged();
         /** The text tool was tapped at a logical point; the host asks for the words and calls {@link #addText}. */
         void onTextRequest(float x, float y);
+        /** Another part of the canvas is showing; the drawing itself is the same. */
+        void onViewMoved();
     }
 
     static final class Shape {
@@ -58,6 +62,12 @@ final class SketchView extends View {
     private int selected = -1;
     private float lastX, lastY;
     private boolean erasing, moving;
+    /** One finger, or two or more, are moving the canvas. */
+    private boolean panning, pinching;
+    private float downX, downY, panX, panY, spread;
+    private int wasSelected = -1;
+    /** The drawing when the finger came down. */
+    private String before = "[]";
 
     private String tool = PEN;
     private int color = 0xFF1E1E1E;
@@ -68,7 +78,8 @@ final class SketchView extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dots = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint box = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private float scale = 1, offX, offY;
+    private final SketchCamera camera = new SketchCamera();
+    private boolean framed;
 
     SketchView(Context c) {
         super(c);
@@ -97,6 +108,25 @@ final class SketchView extends View {
         if (selected >= 0 && selected < shapes.size()) { snap(); shapes.get(selected).w = w; changed(); }
     }
     float width() { return width; }
+    int zoomPercent() { return Math.round(camera.zoom() * 100); }
+    boolean viewAtStart() { return camera.atStart(); }
+
+    /** Bring the whole drawing into view. */
+    void showAll() {
+        camera.frame(boundsOf(shapes));
+        viewMoved();
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        super.onSizeChanged(w, h, oldW, oldH);
+        camera.size(w, h);
+        if (framed || w == 0 || h == 0) return;
+        framed = true;
+        camera.frame(boundsOf(shapes));
+        post(this::viewMoved);
+    }
+
     boolean canUndo() { return !undo.isEmpty(); }
     boolean canRedo() { return !redo.isEmpty(); }
     boolean hasSelection() { return selected >= 0 && selected < shapes.size(); }
@@ -135,8 +165,10 @@ final class SketchView extends View {
         changed();
     }
 
-    private void snap() {
-        undo.add(toJson());
+    private void snap() { snap(toJson()); }
+
+    private void snap(String drawing) {
+        undo.add(drawing);
         if (undo.size() > 60) undo.remove(0);
         redo.clear();
     }
@@ -207,12 +239,12 @@ final class SketchView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        scale = Math.min(getWidth() / W, getHeight() / H);
-        offX = (getWidth() - W * scale) / 2;
-        offY = (getHeight() - H * scale) / 2;
+        float scale = camera.scale(), offX = camera.left(), offY = camera.top();
+        // The dots belong to the canvas, so they move with it; zoomed far out only some are drawn.
         float step = 16 * scale;
-        for (float x = step / 2; x < getWidth(); x += step)
-            for (float y = step / 2; y < getHeight(); y += step) canvas.drawCircle(x, y, 1.2f, dots);
+        while (step < StageViews.dp(getContext(), 11)) step *= 2;
+        for (float x = offX - (float) Math.floor(offX / step) * step; x < getWidth(); x += step)
+            for (float y = offY - (float) Math.floor(offY / step) * step; y < getHeight(); y += step) canvas.drawCircle(x, y, 1.2f, dots);
         canvas.save();
         canvas.translate(offX, offY);
         canvas.scale(scale, scale);
@@ -237,11 +269,8 @@ final class SketchView extends View {
         bg.setColor(Color.WHITE);
         canvas.drawRect(into, bg);
         if (list.isEmpty()) return;
-        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
-        for (Shape s : list) {
-            float[] b = bounds(s);
-            minX = Math.min(minX, b[0]); minY = Math.min(minY, b[1]); maxX = Math.max(maxX, b[2]); maxY = Math.max(maxY, b[3]);
-        }
+        float[] all = boundsOf(list);
+        float minX = all[0], minY = all[1], maxX = all[2], maxY = all[3];
         float pad = 10;
         float sw = Math.max(20, maxX - minX + 2 * pad), sh = Math.max(20, maxY - minY + 2 * pad);
         float sc = Math.min(into.width() / sw, into.height() / sh);
@@ -332,6 +361,17 @@ final class SketchView extends View {
         }
     }
 
+    /** The box around every shape, or null without any. */
+    private static float[] boundsOf(List<Shape> list) {
+        float[] all = null;
+        for (Shape s : list) {
+            float[] b = bounds(s);
+            if (all == null) all = b;
+            else all = new float[]{Math.min(all[0], b[0]), Math.min(all[1], b[1]), Math.max(all[2], b[2]), Math.max(all[3], b[3])};
+        }
+        return all;
+    }
+
     private static float[] bounds(Shape s) {
         if (PEN.equals(s.t)) {
             float a = Float.MAX_VALUE, b = Float.MAX_VALUE, c = -Float.MAX_VALUE, d = -Float.MAX_VALUE;
@@ -343,7 +383,7 @@ final class SketchView extends View {
     }
 
     private boolean hit(Shape s, float x, float y) {
-        float pad = 9 / Math.max(.4f, scale) + 2;
+        float pad = 9 / Math.max(.4f, camera.scale()) + 2;
         float[] b = bounds(s);
         if (PEN.equals(s.t)) {
             for (float[] p : s.pts) if (Math.hypot(p[0] - x, p[1] - y) < pad + s.w) return true;
@@ -364,11 +404,14 @@ final class SketchView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
-        float x = (e.getX() - offX) / scale, y = (e.getY() - offY) / scale;
+        float x = camera.toCanvasX(e.getX()), y = camera.toCanvasY(e.getY());
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 getParent().requestDisallowInterceptTouchEvent(true);
                 lastX = x; lastY = y;
+                downX = panX = e.getX(); downY = panY = e.getY();
+                before = toJson();
+                pinching = panning = false;
                 if (PEN.equals(tool)) {
                     live = new Shape(); live.t = PEN; live.c = color; live.w = width;
                     live.pts = new ArrayList<>(); live.pts.add(new float[]{x, y});
@@ -376,21 +419,44 @@ final class SketchView extends View {
                     live = new Shape(); live.t = tool; live.c = color; live.w = width;
                     live.x1 = live.x2 = x; live.y1 = live.y2 = y;
                 } else if (ERASER.equals(tool)) {
-                    snap(); erasing = true; eraseAt(x, y);
+                    erasing = true; eraseAt(x, y);
+                } else if (HAND.equals(tool)) {
+                    panning = true;
                 } else if (SELECT.equals(tool)) {
+                    wasSelected = selected;
                     selected = -1;
                     for (int i = shapes.size() - 1; i >= 0; i--) if (hit(shapes.get(i), x, y)) { selected = i; break; }
-                    if (selected >= 0) { snap(); moving = true; }
+                    moving = selected >= 0;
+                    panning = !moving;
                     invalidate();
-                } else if (TEXT.equals(tool)) {
-                    if (listener != null) listener.onTextRequest(x, y);
                 }
                 return true;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                if (!pinching && startsPinch(e)) {
+                    dropGesture();
+                    pinching = true;
+                }
+                if (pinching) holdFingers(e, -1);
+                return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (pinching) holdFingers(e, e.getActionIndex());
+                else if (e.getActionIndex() == 0) finishGesture();   // the drawing finger left first
+                return true;
             case MotionEvent.ACTION_MOVE:
-                if (live != null) {
+                if (pinching) {
+                    float px = panX, py = panY, was = spread;
+                    holdFingers(e, -1);
+                    camera.pan(panX - px, panY - py);
+                    if (was > 0 && spread > 0) camera.zoomAt(panX, panY, spread / was);
+                    viewMoved();
+                } else if (panning) {
+                    camera.pan(e.getX() - panX, e.getY() - panY);
+                    panX = e.getX(); panY = e.getY();
+                    viewMoved();
+                } else if (live != null) {
                     if (PEN.equals(live.t)) {
                         float[] l = live.pts.get(live.pts.size() - 1);
-                        if (Math.hypot(x - l[0], y - l[1]) > 1.5f) live.pts.add(new float[]{x, y});
+                        if (Math.hypot(x - l[0], y - l[1]) > 1.5f / Math.max(1, camera.zoom())) live.pts.add(new float[]{x, y});
                     } else { live.x2 = x; live.y2 = y; }
                     invalidate();
                 } else if (erasing) {
@@ -405,20 +471,70 @@ final class SketchView extends View {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
+                if (TEXT.equals(tool) && !pinching && listener != null && !strayed(e)) listener.onTextRequest(x, y);
+                finishGesture();
+                return true;
             case MotionEvent.ACTION_CANCEL:
-                if (live != null) {
-                    boolean big = PEN.equals(live.t) || Math.hypot(live.x2 - live.x1, live.y2 - live.y1) > 4;
-                    if (big) { snap(); shapes.add(live); }
-                    live = null;
-                    changed();
-                } else if (erasing || moving) {
-                    erasing = false; moving = false;
-                    changed();
-                }
+                finishGesture();
                 return true;
             default:
                 return true;
         }
+    }
+
+    private boolean strayed(MotionEvent e) {
+        return Math.hypot(e.getX() - downX, e.getY() - downY) > 2 * ViewConfiguration.get(getContext()).getScaledTouchSlop();
+    }
+
+    /** A second finger moves the canvas, unless a stroke is well under way: then it is a resting hand. */
+    private boolean startsPinch(MotionEvent e) {
+        boolean drawing = live != null || erasing || moving;
+        return !drawing || e.getEventTime() - e.getDownTime() < 300 || !strayed(e);
+    }
+
+    /** Undo what the first finger did before the second one showed that the canvas was meant. */
+    private void dropGesture() {
+        live = null;
+        if (erasing || moving) shapes = parse(before);
+        if (SELECT.equals(tool)) selected = wasSelected;
+        erasing = moving = panning = false;
+        invalidate();
+    }
+
+    /** Remember the middle of the fingers and how far apart they are, without the one that is leaving. */
+    private void holdFingers(MotionEvent e, int leaving) {
+        float sx = 0, sy = 0;
+        int n = 0;
+        for (int i = 0; i < e.getPointerCount(); i++) {
+            if (i == leaving) continue;
+            sx += e.getX(i); sy += e.getY(i); n++;
+        }
+        panX = sx / n; panY = sy / n;
+        spread = 0;
+        if (n < 2) return;
+        for (int i = 0; i < e.getPointerCount(); i++)
+            if (i != leaving) spread += Math.hypot(e.getX(i) - panX, e.getY(i) - panY) / n;
+    }
+
+    private void finishGesture() {
+        if (live != null) {
+            boolean big = PEN.equals(live.t) || Math.hypot(live.x2 - live.x1, live.y2 - live.y1) > 4 / Math.max(1, camera.zoom());
+            if (big) { snap(); shapes.add(live); }
+            live = null;
+            changed();
+        } else if (erasing || moving) {
+            erasing = moving = false;
+            if (!before.equals(toJson())) snap(before);
+            changed();
+        } else if (panning && SELECT.equals(tool) && wasSelected >= 0) {
+            changed();   // the tap on empty canvas let go of a shape
+        }
+        panning = pinching = false;
+    }
+
+    private void viewMoved() {
+        invalidate();
+        if (listener != null) listener.onViewMoved();
     }
 
     private void eraseAt(float x, float y) {
